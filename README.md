@@ -47,3 +47,19 @@ Para mudar os textos, edite o objeto `L` em `index.html`.
 - A caixa "Usar termos site oficial" vem marcada. Como afiliado, o Google Ads pode reprovar anúncios que se apresentam como o site oficial da marca.
 - Em linhas com inserção de local o contador mostra `~`, porque o tamanho final depende de quem vê o anúncio.
 - Sueco, dinamarquês, finlandês e holandês não foram revisados por falante nativo.
+
+## Onde está no ar
+
+- VPS: https://snapads.108-174-151-220.sslip.io
+- Repositório: https://github.com/gustaOliveira0/snapads
+
+## Deploy
+
+```
+./deploy/enviar.sh                       # root@108.174.151.220 porta 22022
+./deploy/enviar.sh root@outro-host 22    # outro destino
+```
+
+O script envia `index.html` para `/var/www/snapads/` e recarrega o nginx. O vhost usado está em `deploy/nginx-snapads.conf` (site estático em `snapads.108-174-151-220.sslip.io`, certificado Let's Encrypt via `certbot certonly --webroot -w /var/www/html`).
+
+Esse vhost **não** é `default_server` — o `default_server` da máquina pertence ao easycookies e não deve ser tomado.
