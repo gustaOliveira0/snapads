@@ -1,3 +1,7 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SnapADS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +31,37 @@
 *{box-sizing:border-box}
 body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:20px 64px}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+header.top{position:sticky;top:0;z-index:10;background:var(--ground);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:calc(env(safe-area-inset-top,0px) + 12px) 12px;border-bottom:1px solid var(--line);margin-block:-20px 22px}
+@media (max-width:880px){header.top .tag{display:none}}
+@media (max-width:520px){
+  header.top{gap:8px;padding-block:calc(env(safe-area-inset-top,0px) + 8px) 8px}
+  header.top .logo{font-size:24px}
+  header.top .actions{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
+  header.top .btn{padding:7px 10px;font-size:13px;white-space:nowrap;flex:none}
+}
+dialog.help{width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0 / .35)}
+dialog.help::backdrop{background:rgb(10 14 20 / .55)}
+.help-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.help-head h2{font-family:var(--display);font-stretch:112%;font-weight:600;font-size:18px;margin:0}
+.help-body{padding:6px 18px 20px;font-size:14px}
+.help-body h3{font-family:var(--display);font-stretch:112%;font-weight:600;font-size:14px;margin:20px 0 8px;display:flex;gap:10px;align-items:center}
+.help-body h3 span{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--mono);font-size:12px;display:grid;place-items:center}
+.help-body p,.help-body li{color:var(--muted);margin:0 0 6px}
+.help-body b,.help-body code{color:var(--ink)}
+.help-body code{font-family:var(--mono);font-size:12px;background:var(--sunk);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.help-body ol,.help-body ul{margin:0 0 6px;padding-left:20px}
+.help-body table{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 6px}
+.help-body td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top;color:var(--muted)}
+.help-body td:first-child{white-space:nowrap;color:var(--ink);font-weight:600}
+.help-body .note{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:8px;padding:10px 12px;color:var(--ink)}
+@media (max-width:520px){
+  .help-body tr,.help-body td{display:block}
+  .help-body td{padding:0}
+  .help-body td:first-child{white-space:normal;border-top:1px solid var(--line);padding-top:8px}
+  .help-body td + td{border-top:0;padding:2px 0 8px}
+}
+.link-btn{border:0;background:none;padding:0;color:var(--link);font-size:12px;text-decoration:underline;text-transform:none;letter-spacing:0;font-family:var(--body);font-weight:500}
+#btn-sheet-go small{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:6px}
 .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .logo{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:30px;letter-spacing:-.02em;margin:0;line-height:1}
 .logo span{color:var(--accent)}
@@ -36,6 +70,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 button{font:inherit;cursor:pointer}
 .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:8px;font-weight:600;font-size:14px}
 .btn:hover{border-color:var(--muted)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+[hidden]{display:none !important}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.primary:hover{filter:brightness(1.06)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -43,7 +79,7 @@ button{font:inherit;cursor:pointer}
 .layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}}
 
-form.panel{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:18px;max-height:calc(100vh - 24px);overflow:auto}
+form.panel{position:sticky;top:calc(var(--bar-h,64px) + 12px);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:18px;max-height:calc(100vh - var(--bar-h,64px) - 24px);overflow:auto}
 @media (max-width:880px){form.panel{position:static;max-height:none}}
 fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
 legend{font-family:var(--display);font-stretch:112%;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;padding:0;display:flex;gap:8px;align-items:center}
@@ -55,6 +91,7 @@ legend .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 input[type=text],input[type=number],select{font:inherit;font-size:14px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:8px 10px;width:100%;min-width:0}
 .field.key input,.field.key select{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--surface)}
 .check{display:flex;align-items:center;gap:8px;font-size:14px;padding:8px 0}
+.check.field{flex-direction:row}
 .check input{width:18px;height:18px;accent-color:var(--accent)}
 .hint{font-size:12px;color:var(--muted);grid-column:1/-1;margin:0}
 .packs{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
@@ -103,6 +140,18 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 .warn{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 7px;font-size:11px;font-family:var(--body);font-weight:600;cursor:help}
 .rules{margin:0;padding:12px 16px 14px 32px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
 .rules a{color:var(--link)}
+.row.sheet{box-shadow:inset 3px 0 var(--accent)}
+#sheet{scroll-margin-top:calc(var(--bar-h,64px) + 12px)}
+.sheet-list{display:flex;flex-direction:column}
+.sheet-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.sheet-item:first-child{border-top:0}
+.sheet-item b{font-weight:600;overflow-wrap:anywhere}
+.sheet-item small{grid-column:1;color:var(--muted);font-size:12px}
+.sheet-item .btn{grid-column:2;grid-row:1/span 2;padding:6px 11px;font-size:13px}
+.files{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.files .btn{padding:7px 11px;font-size:13px}
+.files .btn small{font-family:var(--mono);color:var(--muted);font-weight:500;margin-left:4px}
+.btn.primary small{color:inherit}
 .copy.used{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .copy.done{background:var(--ok);border-color:var(--ok);color:var(--surface)}
 @media (max-width:520px){
@@ -126,6 +175,9 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     </div>
     <div class="actions">
       <button class="btn" id="btn-variation" type="button">Nova variação</button>
+      <button class="btn" id="btn-sheet-add" type="button">Adicionar à planilha</button>
+      <a class="btn" id="btn-sheet-go" href="#sheet" hidden>Planilha <small id="sheet-count"></small></a>
+      <button class="btn" type="button" data-help>Como usar a planilha</button>
       <button class="btn primary" id="btn-copy-all" type="button">Copiar tudo</button>
     </div>
   </header>
@@ -156,12 +208,97 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
         <label class="check field full" for="f-loc"><input type="checkbox" id="f-loc">Usar inserção de local {LOCATION}</label>
         <p class="hint">O Google troca pelo país/estado de quem vê o anúncio. O contador marca essas linhas com ~ e estima o tamanho pelo nome do país (e 12 caracteres para estado).</p>
       </fieldset>
+
+      <fieldset id="sheet-fields">
+        <legend>Planilha Google Ads <button class="link-btn" type="button" data-help>como funciona?</button></legend>
+        <div class="field full"><label for="s-campaign">Campanha</label><input type="text" id="s-campaign"></div>
+        <div class="field full"><label for="s-adgroup">Grupo de anúncios</label><input type="text" id="s-adgroup"></div>
+        <div class="field full"><label for="s-url">URL final</label><input type="text" id="s-url" inputmode="url" placeholder="https://"></div>
+        <div class="field"><label for="s-path1">Caminho 1</label><input type="text" id="s-path1" maxlength="15"></div>
+        <div class="field"><label for="s-path2">Caminho 2</label><input type="text" id="s-path2" maxlength="15"></div>
+        <label class="check field full" for="s-create"><input type="checkbox" id="s-create">Criar a campanha e o grupo</label>
+        <div class="field" data-create><label for="s-budget">Orçamento diário</label><input type="text" id="s-budget" inputmode="decimal" placeholder="20"></div>
+        <div class="field" data-create><label for="s-bid">Lances</label><select id="s-bid"><option>Maximize clicks</option><option>Maximize Conversions</option><option>Manual CPC</option></select></div>
+        <p class="hint">Sem marcar, a campanha e o grupo já precisam existir na conta com esse nome exato. Marcando, a campanha é criada pausada, só na Pesquisa Google, com o país e o idioma escolhidos acima.</p>
+      </fieldset>
     </form>
 
-    <main class="results" id="results" aria-live="polite"></main>
+    <main class="results">
+      <div class="results" id="results" aria-live="polite"></div>
+      <div id="sheet"></div>
+    </main>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+
+<dialog class="help" id="help" aria-labelledby="help-title">
+  <div class="help-head">
+    <h2 id="help-title">Como usar a planilha</h2>
+    <button class="btn" type="button" data-help-close>Fechar</button>
+  </div>
+  <div class="help-body">
+    <p class="note">A planilha não preenche a tela de criação de anúncio. Ela cria os anúncios <b>direto na sua conta</b> pelo upload em massa do Google Ads. Antes de aplicar, o Google mostra uma prévia de tudo o que vai mudar.</p>
+
+    <h3><span>1</span>Gere o anúncio</h3>
+    <p>Preencha o produto como sempre e use <b>Nova variação</b> até gostar dos textos. Pode editar qualquer linha: a planilha usa o texto que está na tela.</p>
+    <p>Um anúncio aceita no máximo 15 títulos. Os que vão para a planilha ficam com uma <b>barra laranja</b> à esquerda: 7 com o nome do produto e 8 sem.</p>
+
+    <h3><span>2</span>Diga onde o anúncio entra</h3>
+    <p>Na seção <b>Planilha Google Ads</b> do formulário:</p>
+    <ul>
+      <li><b>Campanha</b> e <b>Grupo de anúncios</b>: em branco, viram <code>Produto - PAÍS</code> e <code>Produto</code>.</li>
+      <li><b>URL final</b>: obrigatória, começando com <code>https://</code>. Os sitelinks usam essa mesma URL.</li>
+      <li><b>Caminho 1 e 2</b>: opcionais, até 15 caracteres cada (o <code>/oferta/hoje</code> que aparece no link).</li>
+    </ul>
+    <p>Então escolha uma das duas situações:</p>
+    <table>
+      <tr><td>Campanha nova</td><td>Marque <b>Criar a campanha e o grupo</b> e informe orçamento diário e lances. Ela é criada <b>pausada</b>, só na Pesquisa Google, com o país e o idioma do formulário.</td></tr>
+      <tr><td>Campanha que já existe</td><td>Deixe desmarcado e escreva o nome da campanha e do grupo <b>exatamente</b> como estão no Google Ads, com as mesmas maiúsculas e espaços.</td></tr>
+    </table>
+
+    <h3><span>3</span>Monte a fila</h3>
+    <p>Clique em <b>Adicionar à planilha</b>. Troque o produto ou o país, gere de novo e adicione outra vez. Cada clique vira um anúncio na lista do fim da página, e você pode subir várias campanhas de uma vez.</p>
+    <p>A fila fica salva <b>só neste navegador</b>, mesmo se você fechar a página.</p>
+
+    <h3><span>4</span>Baixe os arquivos</h3>
+    <p>Clique em <b>Baixar todos</b>. Cada tipo sai num arquivo, numerado na ordem de envio. Só aparecem os que têm conteúdo:</p>
+    <table>
+      <tr><td>Campanhas</td><td>Só quando você marcou "Criar a campanha e o grupo".</td></tr>
+      <tr><td>Grupos de anúncios</td><td>Idem.</td></tr>
+      <tr><td>Anúncios</td><td>Títulos, descrições, caminhos e URL final.</td></tr>
+      <tr><td>Sitelinks</td><td>No nível do grupo de anúncios.</td></tr>
+      <tr><td>Callouts</td><td>No nível do grupo de anúncios.</td></tr>
+      <tr><td>Snippets</td><td>Cabeçalho <code>Types</code>. Só vai quando há pelo menos 3 valores.</td></tr>
+    </table>
+    <p>O Chrome pode perguntar se permite baixar vários arquivos. Permita, ou baixe um por um nos botões numerados.</p>
+
+    <h3><span>5</span>Suba no Google Ads</h3>
+    <ol>
+      <li>No Google Ads, abra <b>Ferramentas</b> (ícone de chave) › <b>Ações em massa</b> › <b>Uploads</b>.</li>
+      <li>Clique no botão <b>+</b> e escolha o arquivo <b>1</b>.</li>
+      <li>Peça a <b>prévia</b> e confira se aparece algum erro.</li>
+      <li>Sem erros, clique em <b>Aplicar</b> e espere terminar.</li>
+      <li>Repita com o arquivo 2, depois o 3, e assim por diante. <b>A ordem importa</b>: o anúncio só entra num grupo que já existe, e o grupo só entra numa campanha que já existe.</li>
+    </ol>
+    <p>Os nomes dos botões do Google podem mudar um pouco com o tempo, mas o caminho é esse.</p>
+
+    <h3><span>6</span>Depois do upload</h3>
+    <ul>
+      <li><b>Palavras-chave</b>: o SnapADS não gera. Adicione no grupo antes de ativar a campanha.</li>
+      <li><b>Promoção e preço</b>: não têm modelo de upload em massa. Copie essas seções à mão.</li>
+      <li>Confira localização, idioma e orçamento, e só então <b>ative a campanha</b>.</li>
+      <li>Clique em <b>Limpar</b> na planilha. Subir o mesmo arquivo de novo cria tudo em dobro.</li>
+    </ul>
+
+    <h3><span>?</span>Deu erro na prévia</h3>
+    <table>
+      <tr><td>Campanha ou grupo não encontrado</td><td>O nome não bate com o da conta, ou você pulou o arquivo 1 ou 2.</td></tr>
+      <tr><td>Texto longo demais</td><td>Encurte a linha no SnapADS (o contador fica vermelho), remova o anúncio da fila e adicione de novo.</td></tr>
+      <tr><td>Sitelinks com a mesma URL</td><td>Abra o arquivo de sitelinks e troque a coluna <code>Final URL</code> por páginas diferentes do site.</td></tr>
+      <tr><td>Item duplicado</td><td>Esse arquivo já foi aplicado antes. Pode ignorar essas linhas.</td></tr>
+    </table>
+  </div>
+</dialog>
 
 <script>
 (function(){
@@ -169,28 +306,28 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 
 /* ---------- Mercados ---------- */
 const COUNTRIES = [
-  {id:"US", name:"Estados Unidos", lang:"en", locale:"en-US", cur:"USD", tag:"US"},
-  {id:"UK", name:"Reino Unido", lang:"en", locale:"en-GB", cur:"GBP", tag:"UK"},
-  {id:"CA", name:"Canadá", lang:"en", locale:"en-CA", cur:"CAD", tag:"Canada"},
-  {id:"AU", name:"Austrália", lang:"en", locale:"en-AU", cur:"AUD", tag:"Australia"},
-  {id:"NZ", name:"Nova Zelândia", lang:"en", locale:"en-NZ", cur:"NZD", tag:"NZ"},
-  {id:"IE", name:"Irlanda", lang:"en", locale:"en-IE", cur:"EUR", tag:"Ireland"},
-  {id:"ZA", name:"África do Sul", lang:"en", locale:"en-ZA", cur:"ZAR", tag:"SA"},
-  {id:"BR", name:"Brasil", lang:"pt", locale:"pt-BR", cur:"BRL", tag:"Brasil"},
-  {id:"PT", name:"Portugal", lang:"pt", locale:"pt-PT", cur:"EUR", tag:"Portugal"},
-  {id:"ES", name:"Espanha", lang:"es", locale:"es-ES", cur:"EUR", tag:"España"},
-  {id:"MX", name:"México", lang:"es", locale:"es-MX", cur:"MXN", tag:"México"},
-  {id:"CO", name:"Colômbia", lang:"es", locale:"es-CO", cur:"COP", tag:"Colombia"},
-  {id:"FR", name:"França", lang:"fr", locale:"fr-FR", cur:"EUR", tag:"France"},
-  {id:"DE", name:"Alemanha", lang:"de", locale:"de-DE", cur:"EUR", tag:"Deutschland"},
-  {id:"AT", name:"Áustria", lang:"de", locale:"de-AT", cur:"EUR", tag:"Österreich"},
-  {id:"CH", name:"Suíça", lang:"de", locale:"de-CH", cur:"CHF", tag:"Schweiz"},
-  {id:"IT", name:"Itália", lang:"it", locale:"it-IT", cur:"EUR", tag:"Italia"},
-  {id:"NL", name:"Holanda", lang:"nl", locale:"nl-NL", cur:"EUR", tag:"Nederland"},
-  {id:"BE", name:"Bélgica", lang:"nl", locale:"nl-BE", cur:"EUR", tag:"België"},
-  {id:"SE", name:"Suécia", lang:"sv", locale:"sv-SE", cur:"SEK", tag:"Sverige"},
-  {id:"DK", name:"Dinamarca", lang:"da", locale:"da-DK", cur:"DKK", tag:"Danmark"},
-  {id:"FI", name:"Finlândia", lang:"fi", locale:"fi-FI", cur:"EUR", tag:"Suomi"}
+  {id:"US", name:"Estados Unidos", lang:"en", locale:"en-US", cur:"USD", tag:"US", geo:"United States"},
+  {id:"UK", name:"Reino Unido", lang:"en", locale:"en-GB", cur:"GBP", tag:"UK", geo:"United Kingdom"},
+  {id:"CA", name:"Canadá", lang:"en", locale:"en-CA", cur:"CAD", tag:"Canada", geo:"Canada"},
+  {id:"AU", name:"Austrália", lang:"en", locale:"en-AU", cur:"AUD", tag:"Australia", geo:"Australia"},
+  {id:"NZ", name:"Nova Zelândia", lang:"en", locale:"en-NZ", cur:"NZD", tag:"NZ", geo:"New Zealand"},
+  {id:"IE", name:"Irlanda", lang:"en", locale:"en-IE", cur:"EUR", tag:"Ireland", geo:"Ireland"},
+  {id:"ZA", name:"África do Sul", lang:"en", locale:"en-ZA", cur:"ZAR", tag:"SA", geo:"South Africa"},
+  {id:"BR", name:"Brasil", lang:"pt", locale:"pt-BR", cur:"BRL", tag:"Brasil", geo:"Brazil"},
+  {id:"PT", name:"Portugal", lang:"pt", locale:"pt-PT", cur:"EUR", tag:"Portugal", geo:"Portugal"},
+  {id:"ES", name:"Espanha", lang:"es", locale:"es-ES", cur:"EUR", tag:"España", geo:"Spain"},
+  {id:"MX", name:"México", lang:"es", locale:"es-MX", cur:"MXN", tag:"México", geo:"Mexico"},
+  {id:"CO", name:"Colômbia", lang:"es", locale:"es-CO", cur:"COP", tag:"Colombia", geo:"Colombia"},
+  {id:"FR", name:"França", lang:"fr", locale:"fr-FR", cur:"EUR", tag:"France", geo:"France"},
+  {id:"DE", name:"Alemanha", lang:"de", locale:"de-DE", cur:"EUR", tag:"Deutschland", geo:"Germany"},
+  {id:"AT", name:"Áustria", lang:"de", locale:"de-AT", cur:"EUR", tag:"Österreich", geo:"Austria"},
+  {id:"CH", name:"Suíça", lang:"de", locale:"de-CH", cur:"CHF", tag:"Schweiz", geo:"Switzerland"},
+  {id:"IT", name:"Itália", lang:"it", locale:"it-IT", cur:"EUR", tag:"Italia", geo:"Italy"},
+  {id:"NL", name:"Holanda", lang:"nl", locale:"nl-NL", cur:"EUR", tag:"Nederland", geo:"Netherlands"},
+  {id:"BE", name:"Bélgica", lang:"nl", locale:"nl-BE", cur:"EUR", tag:"België", geo:"Belgium"},
+  {id:"SE", name:"Suécia", lang:"sv", locale:"sv-SE", cur:"SEK", tag:"Sverige", geo:"Sweden"},
+  {id:"DK", name:"Dinamarca", lang:"da", locale:"da-DK", cur:"DKK", tag:"Danmark", geo:"Denmark"},
+  {id:"FI", name:"Finlândia", lang:"fi", locale:"fi-FI", cur:"EUR", tag:"Suomi", geo:"Finland"}
 ];
 const CURRENCIES = ["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK"];
 const LANGS = {en:"English (en)", pt:"Português (pt)", es:"Español (es)", fr:"Français (fr)", de:"Deutsch (de)", it:"Italiano (it)", nl:"Nederlands (nl)", sv:"Svenska (sv)", da:"Dansk (da)", fi:"Suomi (fi)"};
@@ -901,7 +1038,7 @@ function render(){
     <div class="sp">Patrocinado</div>
     <div class="ph" id="pv-h"></div><p class="pd" id="pv-d"></p></div>`;
 
-  html += section("h","Títulos com o nome do produto", r.hp.length+"/10", "máx. 30 caracteres · sem repetir palavras demais",
+  html += section("h","Títulos com o nome do produto", r.hp.length+"/10", "máx. 30 caracteres · barra laranja: vai para a planilha (15 no total)",
     r.hp.map((s,i) => row("o-h-"+i, "", s, LIMITS.h, "headline")).join("") || `<p class="empty">Nenhum título coube no limite. Encurte o nome do produto.</p>`);
 
   html += section("k","Títulos sem o nome do produto", r.hk.length+"/15", "máx. 30 caracteres · ganchos de oferta",
@@ -943,6 +1080,9 @@ function render(){
     </ul></div></section>`;
 
   $("results").innerHTML = html;
+  $("s-campaign").placeholder = r.v.p + " - " + r.country.id;
+  $("s-adgroup").placeholder = r.v.p;
+  markSheet();
   updatePreview();
 }
 
@@ -1026,12 +1166,19 @@ $("results").addEventListener("input", e => {
   r.classList.remove("over","near");
   const st = rowState(inp.value, lim); if(st) r.classList.add(st);
   r.querySelector(".cnt").innerHTML = countHtml(inp.value, lim) + warnHtml(inp.value, r.dataset.kind);
+  markSheet();
   updatePreview();
 });
 $("btn-copy-all").addEventListener("click", async () => { const ok = await copyText(allText()); toast(ok ? "Tudo copiado" : "Não deu pra copiar. Tente de novo."); });
 $("btn-variation").addEventListener("click", () => { seed++; render(); toast("Nova variação gerada"); });
 
 $("form").addEventListener("input", e => {
+  // campos da planilha não mudam os textos, então não geram de novo
+  if(e.target.closest("#sheet-fields")){
+    if(e.target.id === "s-create") toggleCreate();
+    sheet.fields = readSheetFields(); saveSheet();
+    return;
+  }
   if(e.target.id === "f-country"){
     const c = COUNTRIES.find(x => x.id === e.target.value);
     if(c){ $("f-lang").value = c.lang; $("f-currency").value = c.cur; }
@@ -1042,7 +1189,179 @@ $("form").addEventListener("input", e => {
 });
 $("form").addEventListener("submit", e => e.preventDefault());
 
+/* ---------- Planilha (upload em massa do Google Ads) ----------
+   Colunas copiadas dos modelos oficiais de Ferramentas › Ações em massa › Uploads:
+   https://support.google.com/google-ads/answer/10702525
+   Cada tipo tem seu modelo, então sai um CSV por tipo, na ordem de envio.
+   O anúncio aceita no máximo 15 títulos: 7 com o nome do produto e 8 ganchos,
+   garantindo ao menos 3 sem inserção de local. */
+const STORE_SHEET = "snapads-sheet-v1";
+const SHEET_FIELDS = ["campaign","adgroup","url","path1","path2","budget","bid"];
+let sheet = {fields:{}, items:[]};
+try{ const s = JSON.parse(localStorage.getItem(STORE_SHEET)); if(s && Array.isArray(s.items)) sheet = {fields:s.fields || {}, items:s.items}; }catch(e){}
+function saveSheet(){ try{ localStorage.setItem(STORE_SHEET, JSON.stringify(sheet)); }catch(e){} }
+
+function readSheetFields(){
+  const o = {create:$("s-create").checked};
+  for(const k of SHEET_FIELDS) o[k] = $("s-"+k).value.trim();
+  return o;
+}
+function writeSheetFields(o){
+  for(const k of SHEET_FIELDS) if(o[k]) $("s-"+k).value = o[k];
+  $("s-create").checked = !!o.create;
+  toggleCreate();
+}
+function toggleCreate(){ document.querySelectorAll("[data-create]").forEach(el => el.hidden = !$("s-create").checked); }
+
+function sheetHeadlines(){
+  if(!model) return [];
+  const A = model.hp.map((_,i) => "o-h-"+i), B = model.hk.map((_,i) => "o-k-"+i);
+  const nA = Math.min(A.length, Math.max(7, 15 - B.length));
+  const ids = A.slice(0, nA).concat(B.slice(0, 15 - nA));
+  const loc = id => isEst(val(id));
+  const spare = A.slice(nA).concat(B.slice(15 - nA)).filter(id => !loc(id) && val(id).trim());
+  for(let i = ids.length - 1; i >= 0 && spare.length && ids.filter(id => !loc(id)).length < 3; i--)
+    if(loc(ids[i])) ids[i] = spare.shift();
+  return ids.filter(id => val(id).trim());
+}
+function markSheet(){
+  const on = new Set(sheetHeadlines());
+  document.querySelectorAll("#sec-h input.line, #sec-k input.line").forEach(inp => inp.closest(".row").classList.toggle("sheet", on.has(inp.id)));
+}
+
+function sheetAdd(){
+  if(!model) return;
+  const s = readSheetFields(), m = model;
+  const stop = (msg, id) => { toast(msg); if(id) $(id).focus(); };
+  if(!/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(s.url)) return stop("Preencha a URL final, começando com https://", "s-url");
+  if(s.create && !(parseNum(s.budget) > 0)) return stop("Preencha o orçamento diário da campanha.", "s-budget");
+
+  const headlines = sheetHeadlines().map(val);
+  const descs = m.descs.map((_,i) => val("o-d-"+i)).filter(Boolean);
+  if(headlines.length < 3 || descs.length < 2) return stop("O anúncio precisa de pelo menos 3 títulos e 2 descrições.");
+  const long = headlines.map(t => [t, LIMITS.h]).concat(descs.map(t => [t, LIMITS.d])).find(([t,l]) => !isEst(t) && effLen(t) > l);
+  if(long) return stop(`Passou do limite: "${long[0]}"`);
+
+  const f = toForm(lastRaw);
+  const item = {
+    campaign: s.campaign || $("s-campaign").placeholder,
+    adgroup: s.adgroup || $("s-adgroup").placeholder,
+    url: s.url,
+    path1: s.path1.replace(/\s+/g,"-"), path2: s.path2.replace(/\s+/g,"-"),
+    create: s.create ? {budget:parseNum(s.budget), bid:s.bid, lang:f.lang, geo:m.country.geo} : null,
+    headlines, descs,
+    sitelinks: m.sitelinks.map((_,i) => [0,1,2].map(j => val(`o-s-${i}-${j}`))).filter(g => g[0]),
+    callouts: m.callouts.map((_,i) => val("o-c-"+i)).filter(Boolean),
+    snippets: m.snippets.map((_,i) => val("o-n-"+i)).filter(Boolean)
+  };
+  const same = sheet.items.find(i => i.campaign === item.campaign && i.adgroup === item.adgroup && i.headlines.join() === item.headlines.join() && i.descs.join() === item.descs.join());
+  if(same) return stop("Esse anúncio já está na planilha.");
+  sheet.items.push(item); saveSheet(); renderSheet();
+  toast(`Adicionado: ${item.campaign} › ${item.adgroup}`);
+}
+
+function sheetFiles(){
+  const items = sheet.items;
+  const uniq = (rows, key) => { const seen = new Set(); return rows.filter(r => { const k = key(r).join("").toLowerCase(); return seen.has(k) ? false : seen.add(k); }); };
+  const pad = (arr, n) => arr.slice(0, n).concat(Array(Math.max(0, n - arr.length)).fill(""));
+  const created = items.filter(i => i.create);
+  const H = Array.from({length:15}, (_,i) => "Headline "+(i+1));
+  const files = [
+    {slug:"campanhas", label:"Campanhas",
+      head:["Action","Campaign status","Campaign","Campaign type","Networks","Budget","Budget type","Bid strategy type","Language","Location"],
+      rows: uniq(created.map(i => ["Add","Paused",i.campaign,"Search","Google search",i.create.budget.toFixed(2),"Daily",i.create.bid,i.create.lang,i.create.geo]), r => [r[2]])},
+    {slug:"grupos", label:"Grupos de anúncios",
+      head:["Action","Campaign","Ad group","Status"],
+      rows: uniq(created.map(i => ["Add",i.campaign,i.adgroup,"Enabled"]), r => [r[1],r[2]])},
+    {slug:"anuncios", label:"Anúncios",
+      head:["Action","Ad status","Campaign","Ad group","Ad type"].concat(H,["Description","Description 2","Description 3","Description 4","Path 1","Path 2","Final URL"]),
+      rows: items.map(i => ["Add","Enabled",i.campaign,i.adgroup,"Responsive search ad"].concat(pad(i.headlines,15), pad(i.descs,4), [i.path1,i.path2,i.url]))},
+    {slug:"sitelinks", label:"Sitelinks",
+      head:["Row Type","Action","Level","Campaign","Ad group","Sitelink text","Final URL","Description","Description 2"],
+      rows: uniq(items.flatMap(i => i.sitelinks.map(g => ["Sitelink","Add","Ad group",i.campaign,i.adgroup,g[0],i.url,g[1],g[2]])), r => [r[3],r[4],r[5]])},
+    {slug:"callouts", label:"Callouts",
+      head:["Row type","Action","Campaign","Ad group","Callout text"],
+      rows: uniq(items.flatMap(i => i.callouts.map(c => ["Callout extension","add",i.campaign,i.adgroup,c])), r => [r[2],r[3],r[4]])},
+    // cabeçalho do snippet é um valor fixo do Google, em inglês; exige de 3 a 10 valores
+    {slug:"snippets", label:"Snippets",
+      head:["Action","Campaign","Ad group","Structured snippet header","Structured snippet values"],
+      rows: uniq(items.filter(i => i.snippets.length >= 3).map(i => ["add",i.campaign,i.adgroup,"Types",i.snippets.slice(0,10).join(";")]), r => [r[1],r[2]])}
+  ].filter(f => f.rows.length);
+  files.forEach((f,k) => f.name = `snapads-${k+1}-${f.slug}.csv`);
+  return files;
+}
+function csv(head, rows){
+  const cell = c => { c = String(c ?? ""); return /[",\r\n]/.test(c) ? '"' + c.replace(/"/g,'""') + '"' : c; };
+  return "﻿" + [head].concat(rows).map(r => r.map(cell).join(",")).join("\r\n") + "\r\n";
+}
+function download(name, text){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"text/csv;charset=utf-8"}));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function renderSheet(){
+  const n = sheet.items.length;
+  $("btn-sheet-go").hidden = !n;
+  $("sheet-count").textContent = n;
+  if(!n){ $("sheet").innerHTML = ""; return; }
+  const files = sheetFiles();
+  const items = sheet.items.map((i,k) => `<div class="sheet-item">
+      <b>${esc(i.campaign)} › ${esc(i.adgroup)}</b>
+      <small>${i.headlines.length} títulos · ${i.descs.length} descrições · ${i.sitelinks.length} sitelinks · ${i.callouts.length} callouts · ${i.snippets.length >= 3 ? i.snippets.length+" snippets" : "sem snippets"}${i.create ? " · cria a campanha" : ""}</small>
+      <button class="btn" type="button" data-sheet-del="${k}">Remover</button>
+    </div>`).join("");
+  $("sheet").innerHTML = `<section class="sec" id="sec-sheet">
+    <div class="sec-head"><h2>Planilha Google Ads <small>${n} ${n === 1 ? "anúncio" : "anúncios"}</small></h2>
+      <div class="actions"><button class="btn" type="button" data-help>Como usar</button><button class="btn" type="button" data-sheet-clear>Limpar</button><button class="btn primary" type="button" data-sheet-all>Baixar todos</button></div>
+    </div>
+    <div class="sheet-list">${items}</div>
+    <div class="files">${files.map((f,k) => `<button class="btn" type="button" data-sheet-file="${k}">${k+1}. ${f.label} <small>${f.rows.length}</small></button>`).join("")}</div>
+    <ul class="rules">
+      <li>Envie em <b>Ferramentas › Ações em massa › Uploads</b>, um arquivo por vez e na ordem dos números. Confira a prévia antes de aplicar.</li>
+      <li>Os sitelinks usam a URL final do anúncio. Se o Google reclamar de sitelinks com a mesma página, troque a URL no arquivo.</li>
+      <li>Promoção e preço não têm modelo de upload em massa. Continue copiando essas seções.</li>
+      <li>Ao baixar todos, o navegador pode pedir permissão para salvar vários arquivos.</li>
+    </ul></section>`;
+}
+
+$("sheet").addEventListener("click", e => {
+  const del = e.target.closest("[data-sheet-del]");
+  if(del){ sheet.items.splice(+del.dataset.sheetDel, 1); saveSheet(); renderSheet(); return; }
+  const one = e.target.closest("[data-sheet-file]");
+  if(one){ const f = sheetFiles()[+one.dataset.sheetFile]; if(f) download(f.name, csv(f.head, f.rows)); return; }
+  if(e.target.closest("[data-sheet-all]")){
+    sheetFiles().forEach((f,k) => setTimeout(() => download(f.name, csv(f.head, f.rows)), k * 400));
+    return;
+  }
+  const clr = e.target.closest("[data-sheet-clear]");
+  if(clr){
+    // dois cliques, para não apagar a fila sem querer
+    if(!clr.dataset.armed){ clr.dataset.armed = "1"; clr.textContent = "Clique de novo para limpar"; setTimeout(() => { delete clr.dataset.armed; clr.textContent = "Limpar"; }, 3000); return; }
+    sheet.items = []; saveSheet(); renderSheet(); toast("Planilha limpa");
+  }
+});
+$("btn-sheet-add").addEventListener("click", sheetAdd);
+
+/* ---------- Ajuda ---------- */
+const help = $("help");
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-help]")){ help.showModal(); help.scrollTop = 0; return; }
+  // fecha no botão ou clicando fora da caixa
+  if(e.target.closest("[data-help-close]") || e.target === help) help.close();
+});
+
+// a barra do topo fica fixa; o formulário gruda logo abaixo dela
+const bar = document.querySelector("header.top");
+const setBar = () => document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px");
+if(window.ResizeObserver) new ResizeObserver(setBar).observe(bar);
+setBar();
+
+writeSheetFields(sheet.fields);
 render();
+renderSheet();
 
 })();
 </script>

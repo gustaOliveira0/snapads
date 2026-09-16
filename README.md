@@ -34,6 +34,27 @@ Na escolha dos títulos, uma palavra relevante aparece no máximo 2 vezes no con
 
 Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, sueco, dinamarquês e finlandês. Mercados: 22 países, com a moeda e o idioma preenchidos automaticamente.
 
+## Planilha para o Google Ads
+
+Em vez de copiar linha por linha, dá para subir os anúncios pelo upload em massa do Google Ads (*Ferramentas › Ações em massa › Uploads*).
+
+O botão **Como usar a planilha** abre o passo a passo completo dentro do próprio SnapADS, inclusive o que fazer quando a prévia do Google mostra erro.
+
+1. Preencha a seção **Planilha Google Ads** do formulário: campanha, grupo de anúncios, URL final e caminhos. Campanha e grupo em branco viram `Produto - PAÍS` e `Produto`.
+2. Clique em **Adicionar à planilha**. Repita para outros produtos ou países: a fila fica salva no navegador.
+3. Clique em **Baixar todos** e envie os arquivos um por vez, na ordem dos números.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `snapads-N-campanhas.csv` | só se "Criar a campanha e o grupo" estiver marcado: Pesquisa, pausada, orçamento diário, lances, idioma e país |
+| `snapads-N-grupos.csv` | idem, o grupo de anúncios |
+| `snapads-N-anuncios.csv` | anúncio responsivo com 15 títulos, 4 descrições, caminhos e URL final |
+| `snapads-N-sitelinks.csv` | sitelinks no nível do grupo, com a URL final do anúncio |
+| `snapads-N-callouts.csv` | callouts no nível do grupo |
+| `snapads-N-snippets.csv` | snippet estruturado com cabeçalho `Types` (precisa de 3 a 10 valores) |
+
+As colunas seguem os modelos oficiais do Google (https://support.google.com/google-ads/answer/10702525). O anúncio aceita no máximo 15 títulos, então vão para a planilha 7 com o nome do produto e 8 ganchos, sempre com pelo menos 3 sem inserção de local. Na tela, esses títulos ficam marcados com uma barra laranja. Promoção e preço não têm modelo de upload em massa e continuam sendo copiados à mão.
+
 ## Uso
 
 ```
