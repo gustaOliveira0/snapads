@@ -87,6 +87,10 @@ dialog.pick{width:min(460px,calc(100vw - 32px))}
 .views a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
 .views small{font-family:var(--mono);font-size:12px;margin-left:4px;color:var(--accent)}
 body[data-view="sheets"] #btn-variation,body[data-view="sheets"] #btn-sheet-add,body[data-view="sheets"] #btn-copy-all{display:none}
+.who{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-right:4px;white-space:nowrap}
+.who #who{max-width:22ch;overflow:hidden;text-overflow:ellipsis}
+.who .link-btn{font-size:13px}
+.keybox{display:block;font-family:var(--mono);font-size:13px;background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:9px 10px;overflow-wrap:anywhere;user-select:all}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .stat b{display:block;font-family:var(--mono);font-size:24px;font-weight:500;line-height:1.1}
@@ -290,6 +294,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       </nav>
     </div>
     <div class="actions">
+      <span class="who"><span id="who"></span><button class="link-btn" type="button" data-logout>Sair</button></span>
       <button class="btn" id="btn-variation" type="button">Nova variação</button>
       <button class="btn" id="btn-sheet-add" type="button">Adicionar à planilha</button>
       <button class="btn primary" id="btn-copy-all" type="button">Copiar tudo</button>
@@ -399,17 +404,15 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 
     <h3><span>1</span>Preparação (uma vez só)</h3>
     <ol>
-      <li><b>Pegue a chave.</b> Ela fica no servidor do SnapADS. Quem tem acesso ao servidor pega com:<br><code>ssh -p 22022 root@108.174.151.220 cat /etc/snapads/fila.env</code><br>A chave é o que vem depois de <code>SNAPADS_KEY=</code>. Não compartilhe: ela dá acesso à fila.</li>
-      <li><b>Abra a aba Planilhas.</b> No topo, ao lado de <b>Gerador</b>, clique em <b>Planilhas</b>. No fim da tela fica o campo <b>Chave do SnapADS</b>.</li>
-      <li><b>Salve a chave.</b> Cole a chave e clique em <b>Salvar</b>. A partir daí suas planilhas ficam guardadas no servidor.</li>
-      <li><b>Copie o script.</b> Clique em <b>Copiar script do Google Ads</b>. Ele já vai com o endereço e a chave.</li>
+      <li><b>Sua chave já está na conta.</b> Cada conta do SnapADS tem uma chave própria, que liga o app ao script da sua MCC. Você não precisa digitar nem guardar: ela aparece em <b>Sua conta</b>, no fim da aba <b>Planilhas</b>. Se esquecer, use <b>Esqueci minha chave</b> na tela de login, ou o link em <b>Sua conta</b>, e ela chega no seu email.</li>
+      <li><b>Copie o script.</b> Na aba <b>Planilhas</b>, em <b>Sua conta</b>, clique em <b>Copiar script do Google Ads</b>. Ele já vai com o endereço e a sua chave.</li>
       <li><b>Instale na MCC.</b>
         <ol>
           <li>Entre no Google Ads na <b>conta administradora (MCC)</b>, não numa conta comum.</li>
           <li>Abra <b>Ferramentas › Ações em massa › Scripts</b> e clique no <b>+</b>.</li>
           <li>Apague o código de exemplo, cole o script e dê um nome, como "SnapADS".</li>
           <li>Clique em <b>Autorizar</b> e aceite as permissões.</li>
-          <li>Clique em <b>Executar</b>. O registro deve mostrar <code>Fila vazia.</code> Se mostrar "Chave inválida", salve a chave e copie o script de novo.</li>
+          <li>Clique em <b>Executar</b>. O registro deve mostrar <code>Fila vazia.</code> Se mostrar "Chave inválida", copie o script de novo pelo SnapADS e cole por cima.</li>
           <li>Em <b>Frequência</b>, escolha <b>A cada hora</b> e salve.</li>
         </ol>
       </li>
@@ -453,7 +456,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <ul>
       <li>Enviar <b>não apaga</b> nada: cada anúncio fica marcado como <b>enviado</b>, com a data. O próximo envio da mesma planilha manda só os novos.</li>
       <li>Editar um anúncio já enviado <b>não muda o Google Ads</b>: ele fica marcado como "editado após o envio". Para criar a versão editada, clique em <b>Enviar de novo</b> e envie.</li>
-      <li>Com a chave salva, as planilhas ficam <b>guardadas no servidor</b> (selo "✓ salvo no servidor"). Elas continuam lá se você limpar o navegador, e aparecem em qualquer navegador onde você salvar a mesma chave. Sem a chave, ficam só neste navegador.</li>
+      <li>As planilhas ficam <b>guardadas no servidor, na sua conta</b> (selo "✓ salvo no servidor"). Elas continuam lá se você limpar o navegador, e aparecem em qualquer computador onde você entrar com o seu email. Cada conta só vê as próprias planilhas e envios.</li>
     </ul>
 
     <h3><span>i</span>Os campos da planilha</h3>
@@ -480,9 +483,10 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <table>
       <tr><td>Conta não está nesta MCC</td><td>O ID da conta está errado, ou a conta não está vinculada à MCC onde o script roda.</td></tr>
       <tr><td>Campanha ou grupo não existe</td><td>O nome não bate com o da conta. Corrija, ou marque "Criar a campanha e o grupo".</td></tr>
-      <tr><td>Chave inválida</td><td>A chave salva aqui ou no script não é a do servidor. Salve de novo e copie o script outra vez.</td></tr>
+      <tr><td>Chave inválida (no script)</td><td>O script foi copiado de outra conta ou está antigo. Entre com a sua conta, copie o script de novo e cole por cima.</td></tr>
       <tr><td>Texto longo demais ou reprovado</td><td>Encurte a linha no SnapADS (o contador fica vermelho), remova o envio e mande de novo.</td></tr>
-      <tr><td>Botão de enviar apagado</td><td>Falta salvar a chave (fim da aba Planilhas), ou todos os anúncios da planilha já foram enviados.</td></tr>
+      <tr><td>Botão de enviar apagado</td><td>Todos os anúncios da planilha já foram enviados. Para mandar algum de novo, use <b>Enviar de novo</b> nele.</td></tr>
+      <tr><td>Voltou para a tela de login</td><td>A sessão acabou: sem "Lembrar de mim" ela dura 12 horas; com, 30 dias desde o último uso. Troca de senha também desconecta. Entre de novo e você volta para onde estava.</td></tr>
       <tr><td>Selo "não salvo no servidor"</td><td>O servidor não respondeu. As planilhas continuam neste navegador e são gravadas lá na próxima mudança ou visita.</td></tr>
     </table>
 
@@ -1457,7 +1461,7 @@ $("form").addEventListener("submit", e => e.preventDefault());
    O anúncio aceita no máximo 15 títulos: 7 com o nome do produto e 8 ganchos,
    garantindo ao menos 3 sem inserção de local. */
 const STORE_SHEET = "snapads-sheet-v1";    // formato antigo: uma fila só (fica guardado como cópia)
-const STORE_BOOK = "snapads-sheets-v2";     // várias planilhas com nome
+const STORE_BOOK = "snapads-sheets-v2";     // várias planilhas com nome; depois do login, uma cópia por conta
 const SHEET_FIELDS = ["account","campaign","adgroup","url","path1","path2","budget","bid","cpc","keywords"];
 // dirty: planilhas com mudança ainda não gravada no servidor; gone: excluídas aqui, falta excluir lá
 let book = {fields:{}, active:null, sheets:[], dirty:[], gone:[]};
@@ -1469,21 +1473,30 @@ function newSheet(name){
   return p;
 }
 const cur = () => book.sheets.find(p => p.id === book.active) || book.sheets[0] || null;
-try{
-  const b = JSON.parse(localStorage.getItem(STORE_BOOK));
+let bookKey = STORE_BOOK;
+function loadBook(userId){
+  bookKey = STORE_BOOK + ":" + userId;
+  let b = null;
+  try{ b = JSON.parse(localStorage.getItem(bookKey)); }catch(e){}
+  if(!b){
+    // primeiro login neste navegador: o que estava guardado antes das contas passa para esta conta
+    try{
+      const legacy = JSON.parse(localStorage.getItem(STORE_BOOK));
+      const old = JSON.parse(localStorage.getItem(STORE_SHEET));
+      if(legacy && Array.isArray(legacy.sheets)){ b = {...legacy, dirty:legacy.sheets.map(p => p.id)}; localStorage.removeItem(STORE_BOOK); }
+      else if(old){
+        book.fields = old.fields || {};
+        if(Array.isArray(old.items) && old.items.length) newSheet("Minha planilha").items = old.items;
+      }
+      localStorage.removeItem("snapads-key");   // a chave agora vem da conta
+    }catch(e){}
+  }
   if(b && Array.isArray(b.sheets)) book = {fields:b.fields || {}, active:b.active || null, sheets:b.sheets,
     dirty:Array.isArray(b.dirty) ? b.dirty : b.sheets.map(p => p.id), gone:Array.isArray(b.gone) ? b.gone : []};
-  else{
-    // primeira visita depois da mudança: a fila antiga vira uma planilha
-    const old = JSON.parse(localStorage.getItem(STORE_SHEET));
-    if(old){
-      book.fields = old.fields || {};
-      if(Array.isArray(old.items) && old.items.length) newSheet("Minha planilha").items = old.items;
-    }
-  }
-}catch(e){}
-book.sheets.forEach(p => { if(!p.updatedAt) p.updatedAt = p.createdAt; });
-function saveSheet(){ try{ localStorage.setItem(STORE_BOOK, JSON.stringify(book)); }catch(e){} }
+  book.sheets.forEach(p => { if(!p.updatedAt) p.updatedAt = p.createdAt; });
+  saveSheet();
+}
+function saveSheet(){ try{ localStorage.setItem(bookKey, JSON.stringify(book)); }catch(e){} }
 function markDirty(id){ if(!book.dirty.includes(id)) book.dirty.push(id); }
 // toda mudança numa planilha passa por aqui: salva no navegador e agenda a gravação no servidor
 function touch(p){ p.updatedAt = new Date().toISOString(); markDirty(p.id); saveSheet(); schedulePush(); }
@@ -1859,31 +1872,30 @@ function downloadZip(p){
 }
 
 /* ---------- Telas ---------- */
-const ui = {q:"", sort:"recent"};
+const ui = {q:"", sort:"recent", showKey:false};
 const fmtDate = iso => iso ? new Date(iso).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"}) : "—";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const route = () => { const m = location.hash.match(/^#planilhas(?:\/([\w-]+))?/); return m ? {view:"sheets", id:m[1] || null} : {view:"gen"}; };
 const itemCountry = i => i.country || (i.create && (i.create.country || (COUNTRIES.find(c => c.geo === i.create.geo) || {}).id)) || "";
 
 function syncBadge(){
-  const key = getKey();
-  if(!key) return `<span class="sync local">só neste navegador</span>`;
   return {ok:`<span class="sync ok">✓ salvo no servidor</span>`, saving:`<span class="sync saving">salvando…</span>`,
     error:`<span class="sync error" title="${esc(sync.error)}">não salvo no servidor</span>`, local:`<span class="sync saving">conectando…</span>`}[sync.state];
 }
-function connectPanel(){
-  const key = getKey();
-  return `<section class="sec"><div class="sec-head"><h2>Conexão <small>${key ? "ligada" : "sem chave"}</small></h2></div>
+function accountPanel(){
+  if(!account) return "";
+  const k = account.key || "";
+  return `<section class="sec" id="sec-account"><div class="sec-head"><h2>Sua conta <small>${esc(account.email)}</small></h2>
+      <div class="actions"><button class="btn" type="button" data-logout>Sair</button></div></div>
     <div class="connect">
-      <div class="field"><label for="k-key">Chave do SnapADS</label><input type="password" id="k-key" autocomplete="off" spellcheck="false" value="${esc(key)}" placeholder="cole a chave aqui"></div>
-      <button class="btn" type="button" data-key-save>Salvar</button>
-      <button class="btn" type="button" data-copy-script ${key ? "" : "disabled"}>Copiar script do Google Ads</button>
-      <p>${key ? "Com a chave, suas planilhas ficam guardadas no servidor e aparecem em qualquer navegador onde você salvar a mesma chave." : "Sem a chave, as planilhas ficam só neste navegador e não dá para enviar ao Google Ads. Cole a chave para guardar no servidor."}</p>
+      <div class="field"><label>Chave do SnapADS</label><code class="keybox" id="key-box">${ui.showKey ? esc(k) : "•".repeat(12) + esc(k.slice(-6))}</code></div>
+      <button class="btn" type="button" data-key-show>${ui.showKey ? "Ocultar" : "Mostrar"}</button>
+      <button class="btn" type="button" data-copy-script>Copiar script do Google Ads</button>
+      <p>A chave já fica salva na sua conta: você não precisa digitar em lugar nenhum. O botão <b>Copiar script</b> já leva a chave dentro.
+        ${account.mail ? `Esqueceu? <button class="link-btn" type="button" data-key-mail>Mandar a chave para ${esc(account.email)}</button>` : ""}</p>
     </div></section>`;
 }
 function remoteSection(filterSheet){
-  const key = getKey();
-  if(!key) return "";
   const jobs = filterSheet ? remote.jobs.filter(j => j.item.sheet === filterSheet) : remote.jobs;
   const rows = jobs.map(j => {
     const it = j.item, old = j.status === "sent" && Date.now() - Date.parse(j.sentAt) > 2*3600e3;
@@ -1965,7 +1977,7 @@ function screenList(){
     </div>` : ""}
     <div id="sheet-cards">${sheetCards()}</div>
     ${remoteSection()}
-    ${connectPanel()}`;
+    ${accountPanel()}`;
 }
 
 function adBody(i){
@@ -1984,7 +1996,7 @@ function adBody(i){
   </div>`;
 }
 function screenDetail(p){
-  const unsent = p.items.filter(i => !i.sentAt), noAcc = unsent.filter(i => !i.account).length, key = getKey();
+  const unsent = p.items.filter(i => !i.sentAt), noAcc = unsent.filter(i => !i.account).length;
   const files = sheetFiles(p);
   const items = p.items.map((i,k) => {
     const edited = i.sentAt && i.editedAt && i.editedAt > i.sentAt;
@@ -2013,7 +2025,7 @@ function screenDetail(p){
         <button class="btn" type="button" data-sheet-dup="${p.id}">Duplicar</button>
         <button class="btn" type="button" data-sheet-drop="${p.id}">Excluir</button>
         <button class="btn" type="button" data-sheet-zip="${p.id}" ${p.items.length ? "" : "disabled"}>Baixar (.zip)</button>
-        <button class="btn primary" type="button" data-send ${key && unsent.length ? "" : "disabled"}>${sendLabel}</button>
+        <button class="btn primary" type="button" data-send ${unsent.length ? "" : "disabled"}>${sendLabel}</button>
       </div>
     </div>
     <section class="sec">
@@ -2026,8 +2038,7 @@ function screenDetail(p){
         <li><b>Mover</b> e <b>Copiar</b> levam o anúncio para outra planilha. Copiar para esta mesma planilha cria uma cópia para você editar.</li>
       </ul>
     </section>
-    ${remoteSection(p.name)}
-    ${key ? "" : connectPanel()}`;
+    ${remoteSection(p.name)}`;
 }
 // resumo no gerador: a última planilha usada e o caminho para a tela
 function sheetSummary(){
@@ -2053,7 +2064,7 @@ function renderSheet(){
   $("sheet").innerHTML = "";
   const p = r.id && book.sheets.find(x => x.id === r.id);
   if(r.id && !p){
-    $("view-sheets").innerHTML = `<div class="screen-head"><div><a class="crumb" href="#planilhas">← Todas as planilhas</a><h2>Planilha não encontrada</h2><p>Ela pode ter sido excluída${getKey() ? "" : ", ou está salva em outro navegador"}.</p></div></div>`;
+    $("view-sheets").innerHTML = `<div class="screen-head"><div><a class="crumb" href="#planilhas">← Todas as planilhas</a><h2>Planilha não encontrada</h2><p>Ela pode ter sido excluída.</p></div></div>`;
     return;
   }
   if(p && book.active !== p.id){ book.active = p.id; saveSheet(); }
@@ -2071,28 +2082,27 @@ function onRoute(){
 window.addEventListener("hashchange", onRoute);
 
 /* ---------- Servidor: fila de envios e planilhas guardadas ---------- */
-const STORE_KEY = "snapads-key";
 const remote = {jobs:[], at:null, error:""};
 const sync = {state:"local", error:"", timer:null, busy:false};
-function getKey(){ try{ return localStorage.getItem(STORE_KEY) || ""; }catch(e){ return ""; } }
-function setKey(k){ try{ k ? localStorage.setItem(STORE_KEY, k) : localStorage.removeItem(STORE_KEY); }catch(e){} }
+let account = null;   // conta logada: {id, email, name, key, mail}
+// sessão acabou (expirou, senha trocada, saiu em outra aba): volta para o login e depois para cá
+const toLogin = () => location.replace("/entrar?volta=" + encodeURIComponent(location.pathname + location.hash));
 async function api(path, method = "GET", body){
   if(location.protocol === "file:") throw new Error("Abra o SnapADS pelo site para usar o servidor.");
   let res;
   try{
-    res = await fetch("/api" + path, {method, cache:"no-store",
-      headers:{"Authorization":"Bearer " + getKey(), ...(body ? {"Content-Type":"application/json"} : {})},
+    res = await fetch("/api" + path, {method, cache:"no-store", credentials:"same-origin",
+      headers:{...(method !== "GET" ? {"X-SnapADS":"1"} : {}), ...(body ? {"Content-Type":"application/json"} : {})},
       body: body ? JSON.stringify(body) : undefined});
   }catch(e){ throw new Error("Sem conexão com o servidor do SnapADS."); }
   let data = {};
   try{ data = await res.json(); }catch(e){}
   const fail = msg => Object.assign(new Error(msg), {status:res.status, data});
-  if(res.status === 401) throw fail("Chave inválida. Confira a chave do SnapADS.");
+  if(res.status === 401){ toLogin(); throw fail("Sua sessão acabou. Entre de novo."); }
   if(!res.ok) throw fail(data.error || `O servidor respondeu ${res.status}.`);
   return data;
 }
 async function loadRemote(quiet){
-  if(!getKey()){ remote.jobs = []; remote.error = ""; renderSheet(); return; }
   try{ remote.jobs = (await api("/jobs")).jobs; remote.error = ""; remote.at = new Date(); }
   catch(e){ remote.error = e.message; if(!quiet) toast(e.message); }
   renderSheet();
@@ -2101,7 +2111,7 @@ async function loadRemote(quiet){
 function schedulePush(){ clearTimeout(sync.timer); sync.timer = setTimeout(pushSheets, 700); }
 // grava no servidor o que mudou aqui; se falhar, fica marcado e tenta de novo na próxima mudança ou visita
 async function pushSheets(){
-  if(!getKey() || sync.busy){ if(sync.busy) schedulePush(); renderSheet(); return; }
+  if(!account || sync.busy){ if(sync.busy) schedulePush(); renderSheet(); return; }
   if(!book.dirty.length && !book.gone.length){ sync.state = "ok"; renderSheet(); return; }
   sync.busy = true; sync.state = "saving"; renderSheet();
   try{
@@ -2116,6 +2126,7 @@ async function pushSheets(){
         catch(e){
           if(e.status === 409 && e.data.sheet) book.sheets[book.sheets.indexOf(p)] = e.data.sheet;   // outro navegador mudou depois
           else if(e.status === 410) book.sheets = book.sheets.filter(x => x !== p);                   // excluída em outro navegador
+          else if(e.status === 409) book.sheets = book.sheets.filter(x => x !== p);                   // é de outra conta
           else throw e;
         }
       }
@@ -2129,7 +2140,6 @@ async function pushSheets(){
 }
 // junta o que está no servidor com o que está neste navegador; vale a versão alterada por último
 async function pullSheets(){
-  if(!getKey()){ sync.state = "local"; renderSheet(); return; }
   try{
     const {sheets, deleted} = await api("/sheets");
     const del = new Set(deleted), there = new Map(sheets.map(s => [s.id, s])), merged = [];
@@ -2175,18 +2185,25 @@ async function copyScript(){
   try{
     const res = await fetch("snapads-google-ads.js", {cache:"no-store"});
     if(!res.ok) throw 0;
-    const src = (await res.text()).replace("__SNAPADS_URL__", location.origin + "/api").replace("__SNAPADS_KEY__", getKey());
+    const src = (await res.text()).replace("__SNAPADS_URL__", location.origin + "/api").replace("__SNAPADS_KEY__", account.key);
     toast(await copyText(src) ? "Script copiado. Cole em Ferramentas › Scripts da sua MCC." : "Não deu pra copiar. Tente de novo.");
   }catch(e){ toast("Não consegui baixar o script. Abra o SnapADS pelo site."); }
 }
 document.addEventListener("click", async e => {
   const t = e.target;
   if(t.closest("[data-send]")) return sendAll(t.closest("[data-send]"));
-  if(t.closest("[data-key-save]")){
-    const k = $("k-key").value.trim(); setKey(k);
-    toast(k ? "Chave salva" : "Chave removida");
-    loadRemote(true);
-    return pullSheets();
+  if(t.closest("[data-key-show]")){ ui.showKey = !ui.showKey; renderSheet(); return; }
+  if(t.closest("[data-key-mail]")){
+    const b = t.closest("[data-key-mail]"); b.disabled = true;
+    try{ toast((await api("/me/send-key", "POST")).message); }catch(err){ toast(err.message); }
+    b.disabled = false; return;
+  }
+  if(t.closest("[data-logout]")){
+    // o que ainda não foi gravado no servidor vai antes de sair
+    clearTimeout(sync.timer); await pushSheets().catch(() => {});
+    try{ await api("/auth/logout", "POST"); }catch(err){}
+    location.replace("/entrar");
+    return;
   }
   if(t.closest("[data-copy-script]")) return copyScript();
   if(t.closest("[data-remote-load]")) return loadRemote();
@@ -2262,7 +2279,6 @@ document.addEventListener("input", e => {
   if(e.target.id === "sheet-sort"){ ui.sort = e.target.value; $("sheet-cards").innerHTML = sheetCards(); }
 });
 document.addEventListener("keydown", e => {
-  if(e.target.id === "k-key" && e.key === "Enter"){ e.preventDefault(); document.querySelector("[data-key-save]").click(); }
 });
 // enquanto houver algo esperando o script, confere de minuto em minuto
 setInterval(() => {
@@ -2299,7 +2315,6 @@ const TIPS = {
   "s-bid":"Estratégia de lances. <b>Maximize clicks</b> é o mais simples para começar; <b>Manual CPC</b> pede o CPC máximo.",
   "s-cpc":"Quanto você aceita pagar por clique, só o número: <code>0.80</code>. Só vale com Manual CPC.",
   "s-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.",
-  "k-key":"A chave que liga o app ao servidor e ao script da MCC. Pegue com <code>cat /etc/snapads/fila.env</code> no servidor (o que vem depois de <code>SNAPADS_KEY=</code>).",
   "sheet-q":"Digite parte do nome da planilha, ou de um produto, campanha ou conta que esteja nela.",
   "sheet-sort":"Ordem dos cartões: alteradas por último, por nome, por quantidade de anúncios ou pelo que falta enviar.",
   "name-input":"Nome para reconhecer a planilha depois, por exemplo <code>Lançamento EUA</code> ou <code>Cliente X – Setembro</code>.",
@@ -2394,12 +2409,19 @@ const setBar = () => document.documentElement.style.setProperty("--bar-h", bar.o
 if(window.ResizeObserver) new ResizeObserver(setBar).observe(bar);
 setBar();
 
-writeSheetFields(book.fields);
 render();
 lastRoute = location.hash;
-renderSheet();
-loadRemote(true);
-pullSheets();
+(async () => {
+  try{ account = (await api("/me")).user; }
+  catch(e){ if(e.status !== 401) toast(e.message); return; }
+  $("who").textContent = account.name || account.email; $("who").title = account.email;
+  loadBook(account.id);
+  writeSheetFields(book.fields);
+  render();
+  renderSheet();
+  loadRemote(true);
+  pullSheets();
+})();
 
 })();
 </script>

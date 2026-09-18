@@ -66,6 +66,29 @@ Os CSVs do upload manual:
 
 As colunas seguem os modelos oficiais do Google (https://support.google.com/google-ads/answer/10702525). O anúncio aceita no máximo 15 títulos, então vão 7 com o nome do produto e 8 ganchos, sempre com pelo menos 3 sem inserção de local. Na tela, esses títulos ficam marcados com uma barra laranja. Palavras-chave só vão no envio direto. Promoção e preço não vão em nenhum dos dois e continuam sendo copiados à mão.
 
+## Contas e login
+
+O site só abre com login. Não há cadastro: as contas são criadas por quem administra o servidor.
+
+- **Tela de login** em `/entrar` (`login.html`): email, senha, "Lembrar de mim" e "Esqueci minha chave". O nginx pergunta ao servidor (`auth_request` em `/api/auth/check`) antes de entregar qualquer outra página; sem sessão, redireciona para `/entrar`.
+- **Sessão por token** num cookie `HttpOnly; Secure; SameSite=Lax`. O servidor guarda só o hash SHA-256 do token (`sessoes.json`). Sem "Lembrar de mim", o cookie some ao fechar o navegador e a sessão dura 12 horas; com, 30 dias desde o último uso. Pedidos que mudam algo também exigem o cabeçalho `X-SnapADS: 1`, que outro site não consegue mandar.
+- **Senhas** guardadas só como hash scrypt com sal por conta (`contas.json`, permissão 600). Login errado responde sempre "Email ou senha incorretos." e gasta o mesmo tempo com ou sem conta; 8 erros num email (ou 20 num IP) em 15 minutos bloqueiam por 15 minutos.
+- **Chave SnapADS por conta**: liga o app ao script da MCC. Fica salva na conta, aparece em **Sua conta** (aba Planilhas) e vai dentro do **Copiar script**. "Esqueci minha chave" manda para o email da conta (máximo 3 pedidos por hora). A primeira conta criada herdou a chave antiga (`SNAPADS_KEY`), para o script já instalado continuar funcionando.
+- **Dados por conta**: cada conta só vê as próprias planilhas e envios; o script só pega os envios da conta dona da chave. O que existia antes das contas passou para a primeira conta.
+
+Administração, no servidor:
+
+```
+snapads-conta listar
+snapads-conta adicionar email@exemplo.com "Nome"      # gera senha e manda senha + chave por email
+printf '%s' 'senha' | snapads-conta adicionar email@exemplo.com --senha-stdin
+snapads-conta senha email@exemplo.com                 # senha nova (derruba as sessões abertas)
+snapads-conta chave email@exemplo.com                 # reenvia a chave por email
+snapads-conta remover email@exemplo.com
+```
+
+O email usa SMTP, configurado em `/etc/snapads/fila.env`: `SMTP_HOST`, `SMTP_PORT` (465 ou 587), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` (ex.: `SnapADS <voce@gmail.com>`). Depois de mudar, `systemctl restart snapads-fila`.
+
 ## Envio direto ao Google Ads
 
 Em vez de baixar os CSVs, o botão **Enviar para o Google Ads** cria tudo nas contas sem upload manual:
@@ -78,14 +101,16 @@ SnapADS (navegador) ──POST /api/jobs──▶ fila no VPS ◀──claim / r
 - `google-ads/snapads-google-ads.js`: script para a MCC. A cada execução pega os pendentes (até 50 contas), cria em paralelo e devolve o resultado. O app copia o script já com o endereço e a chave (botão **Copiar script do Google Ads**).
 - Cada anúncio vai numa única chamada `AdsApp.mutateAll` sem falha parcial: orçamento, campanha **pausada** (só Pesquisa Google, país e idioma), grupo, palavras-chave, RSA, sitelinks, callouts e snippets entram juntos ou nada entra.
 - Campanha e grupo são procurados pelo nome. Existindo, o anúncio entra neles; não existindo, só são criados se "Criar a campanha e o grupo" estiver marcado.
-- App e script usam a mesma chave (`SNAPADS_KEY`), gerada no servidor no primeiro deploy: `ssh -p 22022 root@108.174.151.220 cat /etc/snapads/fila.env`.
+- O app fala com o servidor pela sessão de login; o script usa a chave SnapADS da conta (veja "Contas e login").
 
 Status de cada envio: `pending` (na fila) → `sent` (o script pegou) → `done` ou `error`. Um envio que ficou em `sent` por mais de 2 horas aparece como "sem resposta" e pode voltar para a fila, mas só depois de conferir na conta, porque parte pode ter sido criada.
 
-Teste local da fila:
+Teste local do servidor (em http, sem o `Secure` do cookie):
 
 ```
-SNAPADS_KEY=uma-chave-com-pelo-menos-24-chars SNAPADS_PORT=7102 node server/fila.mjs
+export SNAPADS_DATA_DIR=/tmp/snapads-dados
+printf '%s' 'senha-de-teste' | node server/contas.mjs adicionar voce@exemplo.com --senha-stdin
+SNAPADS_INSECURE_COOKIE=1 SNAPADS_PORT=7102 node server/fila.mjs
 ```
 
 ## Uso

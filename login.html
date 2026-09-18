@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · SnapADS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;125,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{
+  --ground:#F1F3F6; --surface:#FFFFFF; --sunk:#F7F8FA; --ink:#141A24; --muted:#5B6576; --line:#D9DEE6;
+  --accent:#D9480F; --accent-ink:#FFFFFF; --accent-soft:#FDEBE3;
+  --ok:#2B8A3E; --over:#C92A2A; --link:#1A4FD6;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0F131A; --surface:#171C25; --sunk:#12161E; --ink:#E6EAF0; --muted:#97A1B2; --line:#283040;
+    --accent:#FF7A45; --accent-ink:#1A0D06; --accent-soft:#3A2016;
+    --ok:#5BC374; --over:#FF6B6B; --link:#8AB0FF;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0F131A; --surface:#171C25; --sunk:#12161E; --ink:#E6EAF0; --muted:#97A1B2; --line:#283040;
+  --accent:#FF7A45; --accent-ink:#1A0D06; --accent-soft:#3A2016;
+  --ok:#5BC374; --over:#FF6B6B; --link:#8AB0FF;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.page{min-height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);max-width:1100px;margin:0 auto;padding:32px 16px;gap:48px;align-items:center}
+@media (max-width:860px){.page{grid-template-columns:minmax(0,1fr);gap:28px;padding:24px 16px;align-content:start}}
+
+.logo{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:40px;letter-spacing:-.02em;margin:0;line-height:1;color:var(--ink)}
+.logo span{color:var(--accent)}
+.pitch h2{font-family:var(--display);font-stretch:112%;font-weight:600;font-size:30px;line-height:1.15;margin:22px 0 10px;max-width:18ch}
+.pitch > p:not(.logo){color:var(--muted);margin:0 0 22px;max-width:46ch}
+.feats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.feats li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;color:var(--muted);font-size:14px}
+.feats b{color:var(--ink);font-weight:600;display:block}
+.feats i{font-style:normal;width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:var(--mono);font-size:13px}
+/* uma prévia de anúncio, a cara do produto */
+.ad{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;max-width:460px}
+.ad .sp{font-size:12px;font-weight:600;color:var(--ink)}
+.ad .h{color:var(--link);font-size:17px;margin:4px 0 2px}
+.ad .d{color:var(--muted);font-size:13px;margin:0}
+@media (max-width:860px){
+  .logo{font-size:32px}
+  .pitch h2{font-size:23px;margin-top:14px}
+  .feats,.ad{display:none}
+  .pitch > p:not(.logo){margin-bottom:0}
+}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 20px 50px rgb(0 0 0 / .08);width:100%;max-width:420px;justify-self:center}
+.card h1{font-family:var(--display);font-stretch:112%;font-weight:600;font-size:22px;margin:0 0 4px}
+.card .sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+@media (max-width:520px){.card{padding:22px 18px;border-radius:14px}}
+form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+label{font-size:13px;font-weight:600}
+input[type=email],input[type=password],input[type=text]{font:inherit;font-size:15px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:9px;padding:11px 12px;width:100%}
+input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.pass{position:relative}
+.pass input{padding-right:84px}
+.pass button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--link);font:inherit;font-size:13px;font-weight:600;padding:6px 8px;border-radius:6px;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.link{border:0;background:none;padding:0;color:var(--link);font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:12px 16px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;width:100%}
+.btn:hover{filter:brightness(1.06)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.msg{border-radius:9px;padding:10px 12px;font-size:14px;margin:0}
+.msg.err{background:color-mix(in srgb,var(--over) 12%,var(--surface));border:1px solid var(--over)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 12%,var(--surface));border:1px solid var(--ok)}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.foot{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:no-preference){.card{animation:up .35s ease-out}@keyframes up{from{opacity:0;transform:translateY(8px)}}}
+</style>
+
+<main class="page">
+  <section class="pitch" aria-label="Sobre o SnapADS">
+    <p class="logo">Snap<span>ADS</span></p>
+    <h2>Anúncios de pesquisa prontos, direto na sua conta do Google Ads.</h2>
+    <p>Títulos, descrições e extensões dentro do limite de caracteres, guardados em planilhas e enviados para as suas contas sem upload manual.</p>
+    <ul class="feats">
+      <li><i>1</i><span><b>Gere em segundos</b>15 títulos, 4 descrições, sitelinks e callouts em 10 idiomas.</span></li>
+      <li><i>2</i><span><b>Guarde em planilhas</b>Organize por cliente ou lançamento, edite e baixe quando quiser.</span></li>
+      <li><i>3</i><span><b>Envie para a MCC</b>O script cria tudo nas contas, pausado para você revisar.</span></li>
+    </ul>
+    <div class="ad" aria-hidden="true">
+      <div class="sp">Patrocinado</div>
+      <p class="h">ResQVac Flash Sale | Save Up to 50% Today</p>
+      <p class="d">Order ResQVac online in a few minutes. Simple checkout and clear delivery details.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="card-title">
+    <div id="view-login">
+      <h1 id="card-title">Entrar</h1>
+      <p class="sub">Use o email e a senha da sua conta SnapADS.</p>
+      <form id="form-login" novalidate>
+        <p class="msg err" id="login-err" role="alert" hidden></p>
+        <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="username" inputmode="email" required></div>
+        <div class="field"><label for="password">Senha</label>
+          <div class="pass"><input type="password" id="password" name="password" autocomplete="current-password" required><button type="button" id="toggle" aria-controls="password" aria-pressed="false">Mostrar</button></div>
+        </div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="remember" checked>Lembrar de mim</label>
+          <button class="link" type="button" id="go-forgot">Esqueci minha chave</button>
+        </div>
+        <button class="btn" type="submit" id="submit">Entrar</button>
+        <p class="hint">"Lembrar de mim" mantém você conectado neste navegador por 30 dias. Desmarque em computador compartilhado.</p>
+      </form>
+      <p class="foot">Não tem conta ou esqueceu a senha? Fale com quem administra o SnapADS.</p>
+    </div>
+
+    <div id="view-forgot" hidden>
+      <h1>Esqueci minha chave</h1>
+      <p class="sub">Informe o email da sua conta. Mandamos a chave do SnapADS para ele.</p>
+      <form id="form-forgot" novalidate>
+        <p class="msg" id="forgot-msg" role="status" hidden></p>
+        <div class="field"><label for="forgot-email">Email</label><input type="email" id="forgot-email" autocomplete="email" inputmode="email" required></div>
+        <button class="btn" type="submit" id="forgot-submit">Enviar a chave</button>
+        <button class="btn ghost" type="button" id="go-login">Voltar para o login</button>
+      </form>
+      <p class="foot">A chave liga o SnapADS ao script da sua MCC do Google Ads. Depois de entrar, ela já fica salva na sua conta.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const LAST = "snapads-ultimo-email";
+// para onde voltar depois de entrar: só caminhos deste site
+const back = (() => { const v = new URLSearchParams(location.search).get("volta") || "/"; return /^\/(?!\/)/.test(v) ? v : "/"; })();
+
+// já tem sessão: vai direto para o app
+fetch("/api/auth/check", {cache:"no-store"}).then(r => { if(r.status === 204) location.replace(back); }).catch(() => {});
+
+try{ const e = localStorage.getItem(LAST); if(e){ $("email").value = e; } }catch(e){}
+($("email").value ? $("password") : $("email")).focus();
+
+$("toggle").addEventListener("click", () => {
+  const show = $("password").type === "password";
+  $("password").type = show ? "text" : "password";
+  $("toggle").textContent = show ? "Ocultar" : "Mostrar";
+  $("toggle").setAttribute("aria-pressed", String(show));
+  $("password").focus();
+});
+
+async function post(path, body){
+  let res;
+  try{ res = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), cache:"no-store"}); }
+  catch(e){ throw new Error("Sem conexão com o servidor. Confira a internet e tente de novo."); }
+  let data = {}; try{ data = await res.json(); }catch(e){}
+  if(!res.ok) throw new Error(data.error || `O servidor respondeu ${res.status}.`);
+  return data;
+}
+const show = (el, text, kind) => { el.textContent = text; el.className = "msg " + kind; el.hidden = !text; };
+
+$("form-login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("email").value.trim(), password = $("password").value;
+  if(!email || !password) return show($("login-err"), "Preencha o email e a senha.", "err");
+  $("submit").disabled = true; $("submit").textContent = "Entrando…"; show($("login-err"), "", "err");
+  try{
+    await post("/api/auth/login", {email, password, remember:$("remember").checked});
+    try{ $("remember").checked ? localStorage.setItem(LAST, email) : localStorage.removeItem(LAST); }catch(e){}
+    location.replace(back);
+  }catch(err){
+    show($("login-err"), err.message, "err");
+    $("password").select();
+    $("submit").disabled = false; $("submit").textContent = "Entrar";
+  }
+});
+
+function view(name){
+  $("view-login").hidden = name !== "login"; $("view-forgot").hidden = name !== "forgot";
+  if(name === "forgot"){ $("forgot-email").value = $("email").value.trim(); show($("forgot-msg"), "", "ok"); $("forgot-email").focus(); }
+  else $("email").focus();
+}
+$("go-forgot").addEventListener("click", () => view("forgot"));
+$("go-login").addEventListener("click", () => view("login"));
+$("form-forgot").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("forgot-email").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show($("forgot-msg"), "Digite um email válido.", "err");
+  $("forgot-submit").disabled = true;
+  try{ const r = await post("/api/auth/forgot-key", {email}); show($("forgot-msg"), r.message, "ok"); }
+  catch(err){ show($("forgot-msg"), err.message, "err"); }
+  $("forgot-submit").disabled = false;
+});
+})();
+</script>
+</html>

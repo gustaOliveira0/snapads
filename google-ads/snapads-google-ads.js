@@ -76,7 +76,7 @@ function finish(results){
 // a conta caiu no meio (tempo esgotado, erro do Google): parte pode ter sido criada,
 // então vira erro e não repete sozinho. Pergunta à fila o que estava com essas contas.
 function failedFromAccounts(failed){
-  var sent = api('/jobs', null, 'get').jobs.filter(function(j){ return j.status === 'sent'; });
+  var sent = api('/script/sent', null, 'get').jobs;
   var out = [];
   failed.forEach(function(f){
     sent.filter(function(j){ return j.item.account === f.account; }).forEach(function(j){

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Contas do SnapADS (roda como root no servidor). Ajuda: snapads-conta
+set -a; . /etc/snapads/fila.env; set +a
+SNAPADS_DATA_DIR=/var/lib/snapads exec /usr/local/bin/node /opt/snapads/contas.mjs "$@"

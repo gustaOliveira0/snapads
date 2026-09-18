@@ -1,69 +1,89 @@
-// Fila do SnapADS: o app envia anúncios, o script do Google Ads (na MCC) busca,
-// cria na conta e devolve o resultado. Sem dependências, só Node.
+// Servidor do SnapADS: contas e sessões, planilhas guardadas e a fila de envios ao Google Ads.
+// Sem dependências, só Node. O nginx repassa /api/ para cá e pergunta /api/auth/check antes de
+// entregar o app (quem não tem sessão vai para /entrar).
 //
-//   SNAPADS_KEY   chave compartilhada entre o app e o script (obrigatória)
-//   SNAPADS_DATA  arquivo da fila (padrão: $STATE_DIRECTORY/fila.json ou ./fila.json)
-//   SNAPADS_PORT  porta local (padrão 7002)
+// Autenticação
+//   Site: token de sessão num cookie HttpOnly (o JavaScript da página não lê). Pedidos que mudam
+//   algo também precisam do cabeçalho X-SnapADS: 1, que outro site não consegue mandar.
+//   Script do Google Ads: a chave SnapADS da conta, em Authorization: Bearer.
 //
-// Rotas (o nginx repassa /api/ para cá):
-//   GET    /api/jobs              lista os envios, mais novos primeiro
+// Rotas
+//   POST   /api/auth/login        {email, password, remember}
+//   POST   /api/auth/logout
+//   GET    /api/auth/check        204 com sessão, 401 sem (usado pelo nginx)
+//   POST   /api/auth/forgot-key   {email}  manda a chave para o email da conta
+//   GET    /api/me                email, nome e chave da conta
+//   POST   /api/me/send-key       manda a chave para o email da conta logada
+//   GET    /api/jobs              envios da conta, mais novos primeiro
 //   POST   /api/jobs              {items:[...]} entra na fila como "pending"
-//   DELETE /api/jobs/:id          tira da lista
-//   POST   /api/jobs/:id/retry    volta um envio com erro (ou travado) para a fila
-//   POST   /api/script/claim      o script pega os pendentes (até 50 contas) e eles viram "sent"
-//   POST   /api/script/report     {results:[{id, ok, error, details}]} fecha como "done" ou "error"
-//
-// Planilhas do usuário (guardadas para ver e baixar de novo em qualquer navegador):
-//   GET    /api/sheets            {sheets:[...], deleted:[ids]}
+//   DELETE /api/jobs/:id
+//   POST   /api/jobs/:id/retry
+//   GET    /api/sheets            {sheets, deleted} da conta
 //   PUT    /api/sheets/:id        grava a planilha inteira; 409 se a do servidor for mais nova
-//   DELETE /api/sheets/:id        apaga e guarda o id, para outros navegadores apagarem também
+//   DELETE /api/sheets/:id
+//   POST   /api/script/claim      (chave) pega os pendentes da conta, até 50 contas do Google Ads
+//   POST   /api/script/report     (chave) {results:[{id, ok, error, details}]}
+//   GET    /api/script/sent       (chave) envios que o script pegou e ainda não respondeu
 
 import http from "node:http";
 import fs from "node:fs";
-import path from "node:path";
 import crypto from "node:crypto";
+import {FILES, readJson, writeJson, verifyPassword, newToken, sha256, sameSecret, normEmail,
+  mailConfigured, sendMail, keyMail} from "./comum.mjs";
 
-const KEY = process.env.SNAPADS_KEY || "";
 const PORT = +process.env.SNAPADS_PORT || 7002;
-const DATA = process.env.SNAPADS_DATA || path.join(process.env.STATE_DIRECTORY || ".", "fila.json");
-const SHEETS = path.join(path.dirname(DATA), "planilhas.json");
-const MAX_BODY = 1 << 20;
-const MAX_SHEET_BODY = 3 << 20;
-const MAX_SHEETS = 300, MAX_SHEET_ITEMS = 500;
-const MAX_JOBS = 500;          // histórico guardado; os mais antigos já concluídos saem primeiro
-const MAX_ACCOUNTS = 50;       // limite do executeInParallel da MCC
+const SECURE_COOKIE = process.env.SNAPADS_INSECURE_COOKIE !== "1";   // só teste local em http desliga
+const COOKIE = "snapads_sessao";
+const MAX_BODY = 1 << 20, MAX_SHEET_BODY = 3 << 20;
+const MAX_JOBS = 2000, MAX_SHEETS = 300, MAX_SHEET_ITEMS = 500, MAX_ACCOUNTS = 50;
+const HOUR = 3600e3, DAY = 24 * HOUR;
+const SESSION_SHORT = 12 * HOUR, SESSION_LONG = 30 * DAY;
 
-if(KEY.length < 24){ console.error("SNAPADS_KEY ausente ou curta demais (mínimo 24 caracteres)."); process.exit(1); }
-
-/* ---------- Armazenamento ---------- */
-let jobs = [];
-try{ jobs = JSON.parse(fs.readFileSync(DATA, "utf8")).jobs || []; }catch(e){ if(e.code !== "ENOENT") throw e; }
-let book = {sheets:[], deleted:[]};
-try{ book = Object.assign(book, JSON.parse(fs.readFileSync(SHEETS, "utf8"))); }catch(e){ if(e.code !== "ENOENT") throw e; }
-// grava num temporário e renomeia: uma queda no meio não corrompe o arquivo
-function write(file, data){
-  const tmp = file + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(data));
-  fs.renameSync(tmp, file);
-}
-const save = () => write(DATA, {jobs});
-const saveSheets = () => write(SHEETS, book);
-function trim(){
-  if(jobs.length <= MAX_JOBS) return;
-  const drop = new Set(jobs.filter(j => j.status === "done" || j.status === "error")
-    .sort((a,b) => a.updatedAt.localeCompare(b.updatedAt))
-    .slice(0, jobs.length - MAX_JOBS).map(j => j.id));
-  jobs = jobs.filter(j => !drop.has(j.id));
-}
+/* ---------- Dados ---------- */
+let jobs = readJson(FILES.jobs, {jobs:[]}).jobs || [];
+let book = Object.assign({sheets:[], deleted:[]}, readJson(FILES.sheets, {}));
+let sessions = readJson(FILES.sessions, {sessions:[]}).sessions || [];
+const saveJobs = () => writeJson(FILES.jobs, {jobs});
+const saveSheets = () => writeJson(FILES.sheets, book);
+const saveSessions = () => writeJson(FILES.sessions, {sessions});
 const now = () => new Date().toISOString();
 
-/* ---------- Validação ----------
-   O app já confere tudo, mas a fila não confia no que chega: o script cria anúncios
-   de verdade a partir daqui. */
+// contas: o arquivo é escrito pelo comando snapads-conta; relê quando muda
+let users = [], usersStamp = -1;
+function loadUsers(){
+  let st; try{ st = fs.statSync(FILES.users); }catch(e){ users = []; usersStamp = -1; return; }
+  if(st.mtimeMs === usersStamp) return;
+  users = readJson(FILES.users, {users:[]}).users || []; usersStamp = st.mtimeMs;
+  adoptOrphans();
+}
+// o que existia antes das contas passa a ser da primeira conta criada
+function adoptOrphans(){
+  const first = users.slice().sort((a,b) => a.createdAt.localeCompare(b.createdAt))[0];
+  if(!first) return;
+  let changedJobs = false, changedSheets = false;
+  jobs.forEach(j => { if(!j.owner){ j.owner = first.id; changedJobs = true; } });
+  book.sheets.forEach(s => { if(!s.owner){ s.owner = first.id; changedSheets = true; } });
+  book.deleted.forEach(d => { if(!d.owner){ d.owner = first.id; changedSheets = true; } });
+  if(changedJobs) saveJobs();
+  if(changedSheets) saveSheets();
+}
+loadUsers();
+const userById = id => users.find(u => u.id === id);
+
+/* ---------- Limite de tentativas ---------- */
+const hits = new Map();
+function limited(key, max, windowMs){
+  const t = Date.now(), list = (hits.get(key) || []).filter(x => t - x < windowMs);
+  hits.set(key, list);
+  return list.length >= max;
+}
+const hit = key => hits.set(key, [...(hits.get(key) || []), Date.now()]);
+setInterval(() => { const t = Date.now(); for(const [k, v] of hits){ if(!v.some(x => t - x < DAY)) hits.delete(k); } }, HOUR).unref();
+
+/* ---------- Validação ---------- */
 const BIDS = ["Maximize clicks", "Maximize Conversions", "Manual CPC"];
 const LANGS = ["en","pt","es","fr","de","it","nl","sv","da","fi"];
 const MATCH = ["BROAD","PHRASE","EXACT"];
-
 function str(v, max, name, {min = 0} = {}){
   if(typeof v !== "string") throw new Error(`${name}: precisa ser texto.`);
   v = v.trim();
@@ -108,9 +128,8 @@ function cleanItem(it){
     snippets: list(it.snippets, 10, "Snippet", (x,n) => str(x, 25, n, {min:1})),
     keywords: list(it.keywords, 200, "Palavra-chave", (k,n) => {
       if(!k || typeof k !== "object") throw new Error(`${n}: formato inválido.`);
-      const match = MATCH.includes(k.match) ? k.match : null;
-      if(!match) throw new Error(`${n}: correspondência inválida.`);
-      return {text: str(k.text, 80, n, {min:1}), match};
+      if(!MATCH.includes(k.match)) throw new Error(`${n}: correspondência inválida.`);
+      return {text: str(k.text, 80, n, {min:1}), match:k.match};
     }),
     create: null
   };
@@ -119,34 +138,25 @@ function cleanItem(it){
     if(!BIDS.includes(c.bid)) throw new Error("Lances: opção inválida.");
     if(!LANGS.includes(c.lang)) throw new Error("Idioma inválido.");
     if(!/^[A-Z]{2}$/.test(c.country || "")) throw new Error("País inválido.");
-    out.create = {
-      budget: num(c.budget, 0.01, 1e6, "Orçamento"),
-      bid: c.bid, lang: c.lang, country: c.country,
-      cpc: c.cpc === "" || c.cpc == null ? null : num(c.cpc, 0.01, 1e4, "CPC máximo")
-    };
+    out.create = {budget: num(c.budget, 0.01, 1e6, "Orçamento"), bid: c.bid, lang: c.lang, country: c.country,
+      cpc: c.cpc === "" || c.cpc == null ? null : num(c.cpc, 0.01, 1e4, "CPC máximo")};
   }
   return out;
 }
-
 const ISO = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
-function cleanSheet(id, b){
+function cleanSheet(id, b, owner){
   if(!b || typeof b !== "object") throw new Error("Planilha inválida.");
   if(!ISO.test(b.createdAt || "") || !ISO.test(b.updatedAt || "")) throw new Error("Planilha sem data válida.");
   if(!Array.isArray(b.items) || b.items.length > MAX_SHEET_ITEMS) throw new Error(`Uma planilha guarda até ${MAX_SHEET_ITEMS} anúncios.`);
   if(b.items.some(i => !i || typeof i !== "object" || Array.isArray(i) || !Array.isArray(i.headlines) || typeof i.campaign !== "string"))
     throw new Error("Anúncio da planilha em formato inválido.");
-  return {id, name:str(b.name, 80, "Nome da planilha", {min:1}), createdAt:b.createdAt, updatedAt:b.updatedAt, items:b.items};
+  return {id, owner, name:str(b.name, 80, "Nome da planilha", {min:1}), createdAt:b.createdAt, updatedAt:b.updatedAt, items:b.items};
 }
 
 /* ---------- HTTP ---------- */
-function authorized(req){
-  const got = Buffer.from((req.headers.authorization || "").replace(/^Bearer\s+/i, ""));
-  const want = Buffer.from(KEY);
-  return got.length === want.length && crypto.timingSafeEqual(got, want);
-}
-function send(res, code, body){
-  const s = JSON.stringify(body);
-  res.writeHead(code, {"Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "Content-Length":Buffer.byteLength(s)});
+function send(res, code, body, headers = {}){
+  const s = body == null ? "" : JSON.stringify(body);
+  res.writeHead(code, {"Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "Content-Length":Buffer.byteLength(s), ...headers});
   res.end(s);
 }
 function readBody(req, limit = MAX_BODY){
@@ -163,18 +173,155 @@ function readBody(req, limit = MAX_BODY){
     req.on("error", fail);
   });
 }
+const clientIp = req => String(req.headers["x-real-ip"] || req.socket.remoteAddress || "");
+function cookieToken(req){
+  const m = String(req.headers.cookie || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]+)`));
+  return m ? m[1] : null;
+}
+function sessionCookie(token, remember){
+  return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE ? "; Secure" : ""}${remember ? `; Max-Age=${SESSION_LONG / 1000}` : ""}`;
+}
+const clearCookie = () => `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax${SECURE_COOKIE ? "; Secure" : ""}; Max-Age=0`;
+
+let sessionsDirty = false;
+setInterval(() => { if(sessionsDirty){ sessionsDirty = false; saveSessions(); } }, 60e3).unref();
+function currentSession(req){
+  loadUsers();
+  const token = cookieToken(req);
+  if(!token) return null;
+  const hash = sha256(token), t = Date.now();
+  const s = sessions.find(x => x.hash === hash);
+  if(!s) return null;
+  const user = userById(s.userId);
+  if(!user || Date.parse(s.expiresAt) < t || (user.sessionsValidAfter && s.createdAt < user.sessionsValidAfter)){
+    sessions = sessions.filter(x => x !== s); saveSessions();
+    return null;
+  }
+  // a sessão se renova enquanto a pessoa usa; grava no disco no máximo de minuto em minuto
+  const next = new Date(t + (s.remember ? SESSION_LONG : SESSION_SHORT)).toISOString();
+  if(Date.parse(next) - Date.parse(s.expiresAt) > 60e3){ s.expiresAt = next; sessionsDirty = true; }
+  return {session:s, user};
+}
+function keyOwner(req){
+  loadUsers();
+  const key = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  if(key.length < 24) return null;
+  let found = null;
+  for(const u of users) if(sameSecret(key, u.key || "")) found = u;   // percorre todas: o tempo não revela a posição
+  return found;
+}
+const me = u => ({id:u.id, email:u.email, name:u.name || "", key:u.key, mail:mailConfigured()});
 const pub = j => ({id:j.id, status:j.status, createdAt:j.createdAt, updatedAt:j.updatedAt, sentAt:j.sentAt || null,
   error:j.error || null, details:j.details || null, item:j.item});
 
 async function route(req, res){
   const url = new URL(req.url, "http://x");
   const p = url.pathname.replace(/^\/api/, "").replace(/\/+$/, "");
-  const m = req.method;
-  if(!authorized(req)) return send(res, 401, {error:"Chave inválida."});
+  const m = req.method, ip = clientIp(req);
+  let mm;
 
+  /* --- sem login --- */
+  if(m === "POST" && p === "/auth/login"){
+    const body = await readBody(req);
+    const email = normEmail(body.email);
+    if(limited("login-ip:" + ip, 20, 15 * 60e3) || limited("login-mail:" + email, 8, 15 * 60e3))
+      return send(res, 429, {error:"Muitas tentativas. Espere 15 minutos e tente de novo."});
+    loadUsers();
+    const user = users.find(u => u.email === email);
+    const ok = await verifyPassword(String(body.password || ""), user && user.password);
+    if(!user || !ok){
+      hit("login-ip:" + ip); hit("login-mail:" + email);
+      return send(res, 401, {error:"Email ou senha incorretos."});
+    }
+    const token = newToken(), remember = !!body.remember, t = Date.now();
+    sessions = sessions.filter(s => Date.parse(s.expiresAt) > t);
+    sessions.push({hash:sha256(token), userId:user.id, remember, createdAt:new Date(t).toISOString(),
+      expiresAt:new Date(t + (remember ? SESSION_LONG : SESSION_SHORT)).toISOString(), ip, agent:String(req.headers["user-agent"] || "").slice(0, 200)});
+    saveSessions();
+    return send(res, 200, {user:me(user)}, {"Set-Cookie":sessionCookie(token, remember)});
+  }
+  if(m === "POST" && p === "/auth/logout"){
+    const token = cookieToken(req);
+    if(token){ const h = sha256(token); sessions = sessions.filter(s => s.hash !== h); saveSessions(); }
+    return send(res, 200, {ok:true}, {"Set-Cookie":clearCookie()});
+  }
+  if(m === "GET" && p === "/auth/check"){
+    return currentSession(req) ? send(res, 204, null) : send(res, 401, null);
+  }
+  if(m === "POST" && p === "/auth/forgot-key"){
+    const body = await readBody(req);
+    const email = normEmail(body.email);
+    if(!mailConfigured()) return send(res, 503, {error:"O envio de email ainda não foi configurado. Fale com quem administra o SnapADS."});
+    if(limited("forgot-ip:" + ip, 10, HOUR) || limited("forgot-mail:" + email, 3, HOUR))
+      return send(res, 429, {error:"Muitos pedidos. Tente de novo em 1 hora."});
+    hit("forgot-ip:" + ip); hit("forgot-mail:" + email);
+    loadUsers();
+    const user = users.find(u => u.email === email);
+    // a resposta é a mesma com ou sem conta: não dá para descobrir quais emails existem
+    if(user) sendMail(keyMail(user)).catch(e => console.error("email da chave:", e.message));
+    return send(res, 200, {ok:true, message:"Se esse email tem conta no SnapADS, a chave chega em alguns minutos. Confira também o spam."});
+  }
+
+  /* --- script do Google Ads (chave da conta) --- */
+  if(p.startsWith("/script/")){
+    const owner = keyOwner(req);
+    if(!owner) return send(res, 401, {error:"Chave inválida."});
+    if(m === "POST" && p === "/script/claim"){
+      // pega pendentes na ordem de chegada, sem passar de 50 contas por execução
+      const accounts = new Set(), picked = [];
+      for(const j of jobs.filter(j => j.owner === owner.id && j.status === "pending").sort((a,b) => a.createdAt.localeCompare(b.createdAt))){
+        if(!accounts.has(j.item.account) && accounts.size >= MAX_ACCOUNTS) continue;
+        accounts.add(j.item.account); picked.push(j);
+      }
+      const t = now();
+      picked.forEach(j => Object.assign(j, {status:"sent", sentAt:t, updatedAt:t}));
+      if(picked.length) saveJobs();
+      return send(res, 200, {jobs: picked.map(j => ({id:j.id, item:j.item}))});
+    }
+    if(m === "POST" && p === "/script/report"){
+      const body = await readBody(req);
+      const results = Array.isArray(body.results) ? body.results : [];
+      let n = 0; const t = now();
+      for(const r of results){
+        const j = jobs.find(j => j.id === r?.id && j.owner === owner.id);
+        if(!j || j.status !== "sent") continue;
+        Object.assign(j, r.ok
+          ? {status:"done", error:null, details: r.details && typeof r.details === "object" ? r.details : null, updatedAt:t}
+          : {status:"error", error:String(r.error || "Erro sem detalhe.").slice(0, 2000), details:null, updatedAt:t});
+        n++;
+      }
+      if(n) saveJobs();
+      return send(res, 200, {updated:n});
+    }
+    if(m === "GET" && p === "/script/sent")
+      return send(res, 200, {jobs: jobs.filter(j => j.owner === owner.id && j.status === "sent").map(pub)});
+    return send(res, 404, {error:"Rota não encontrada."});
+  }
+
+  /* --- site (sessão) --- */
+  const auth = currentSession(req);
+  if(!auth){
+    // script antigo, instalado antes das contas, lê GET /api/jobs com a chave
+    const owner = m === "GET" && p === "/jobs" ? keyOwner(req) : null;
+    if(owner) return send(res, 200, {jobs: jobs.filter(j => j.owner === owner.id).map(pub)});
+    return send(res, 401, {error:"Sua sessão acabou. Entre de novo."});
+  }
+  // só o próprio site manda esse cabeçalho: bloqueia pedidos forjados por outras páginas
+  if(m !== "GET" && req.headers["x-snapads"] !== "1") return send(res, 403, {error:"Pedido recusado."});
+  const user = auth.user;
+
+  if(m === "GET" && p === "/me") return send(res, 200, {user:me(user)});
+  if(m === "POST" && p === "/me/send-key"){
+    if(!mailConfigured()) return send(res, 503, {error:"O envio de email ainda não foi configurado."});
+    if(limited("sendkey:" + user.id, 3, HOUR)) return send(res, 429, {error:"Você já pediu a chave algumas vezes. Tente de novo em 1 hora."});
+    hit("sendkey:" + user.id);
+    try{ await sendMail(keyMail(user)); }catch(e){ console.error("email da chave:", e.message); return send(res, 502, {error:"Não consegui mandar o email agora. Tente de novo mais tarde."}); }
+    return send(res, 200, {ok:true, message:`Chave enviada para ${user.email}.`});
+  }
+
+  const mine = jobs.filter(j => j.owner === user.id);
   if(m === "GET" && p === "/jobs")
-    return send(res, 200, {jobs: jobs.slice().sort((a,b) => b.createdAt.localeCompare(a.createdAt)).map(pub)});
-
+    return send(res, 200, {jobs: mine.slice().sort((a,b) => b.createdAt.localeCompare(a.createdAt)).map(pub)});
   if(m === "POST" && p === "/jobs"){
     const body = await readBody(req);
     const items = Array.isArray(body.items) ? body.items : [];
@@ -184,76 +331,54 @@ async function route(req, res){
     try{ clean = items.map((it, i) => { try{ return cleanItem(it); }catch(e){ throw new Error(`Anúncio ${i+1}: ${e.message}`); } }); }
     catch(e){ return send(res, 400, {error:e.message}); }
     const t = now();
-    const added = clean.map(item => ({id:crypto.randomUUID(), status:"pending", createdAt:t, updatedAt:t, item}));
-    jobs.push(...added); trim(); save();
+    const added = clean.map(item => ({id:crypto.randomUUID(), owner:user.id, status:"pending", createdAt:t, updatedAt:t, item}));
+    jobs.push(...added);
+    if(jobs.length > MAX_JOBS){
+      // histórico: saem primeiro os mais antigos já concluídos
+      const done = jobs.filter(j => j.status === "done" || j.status === "error").sort((a,b) => a.updatedAt.localeCompare(b.updatedAt));
+      const drop = new Set(done.slice(0, jobs.length - MAX_JOBS).map(j => j.id));
+      jobs = jobs.filter(j => !drop.has(j.id));
+    }
+    saveJobs();
     return send(res, 201, {jobs: added.map(pub)});
   }
-
-  let mm;
-  if(m === "GET" && p === "/sheets")
-    return send(res, 200, {sheets: book.sheets, deleted: book.deleted.map(d => d.id)});
-
-  if(m === "PUT" && (mm = p.match(/^\/sheets\/([\w-]{1,40})$/))){
-    let sheet;
-    try{ sheet = cleanSheet(mm[1], await readBody(req, MAX_SHEET_BODY)); }
-    catch(e){ if(e.code) throw e; return send(res, 400, {error:e.message}); }
-    if(book.deleted.some(d => d.id === sheet.id)) return send(res, 410, {error:"Essa planilha foi excluída."});
-    const i = book.sheets.findIndex(x => x.id === sheet.id);
-    // dois navegadores mexendo na mesma planilha: vale a mudança mais recente
-    if(i >= 0 && book.sheets[i].updatedAt > sheet.updatedAt) return send(res, 409, {error:"Há uma versão mais nova no servidor.", sheet:book.sheets[i]});
-    if(i < 0 && book.sheets.length >= MAX_SHEETS) return send(res, 400, {error:`Limite de ${MAX_SHEETS} planilhas. Exclua alguma antiga.`});
-    if(i >= 0) book.sheets[i] = sheet; else book.sheets.push(sheet);
-    saveSheets(); return send(res, 200, {ok:true, updatedAt:sheet.updatedAt});
-  }
-
-  if(m === "DELETE" && (mm = p.match(/^\/sheets\/([\w-]{1,40})$/))){
-    book.sheets = book.sheets.filter(x => x.id !== mm[1]);
-    if(!book.deleted.some(d => d.id === mm[1])) book.deleted.push({id:mm[1], at:now()});
-    book.deleted = book.deleted.slice(-2000);
-    saveSheets(); return send(res, 200, {ok:true});
-  }
-
   if(m === "DELETE" && (mm = p.match(/^\/jobs\/([\w-]+)$/))){
-    const n = jobs.length;
-    jobs = jobs.filter(j => j.id !== mm[1]);
-    if(jobs.length === n) return send(res, 404, {error:"Envio não encontrado."});
-    save(); return send(res, 200, {ok:true});
+    const j = mine.find(j => j.id === mm[1]);
+    if(!j) return send(res, 404, {error:"Envio não encontrado."});
+    jobs = jobs.filter(x => x !== j); saveJobs();
+    return send(res, 200, {ok:true});
   }
   if(m === "POST" && (mm = p.match(/^\/jobs\/([\w-]+)\/retry$/))){
-    const j = jobs.find(j => j.id === mm[1]);
+    const j = mine.find(j => j.id === mm[1]);
     if(!j) return send(res, 404, {error:"Envio não encontrado."});
     if(j.status === "pending" || j.status === "done") return send(res, 409, {error:"Esse envio não precisa de nova tentativa."});
     Object.assign(j, {status:"pending", error:null, details:null, sentAt:null, updatedAt:now()});
-    save(); return send(res, 200, {job:pub(j)});
+    saveJobs(); return send(res, 200, {job:pub(j)});
   }
 
-  if(m === "POST" && p === "/script/claim"){
-    // pega pendentes na ordem de chegada, sem passar de 50 contas por execução
-    const accounts = new Set(), picked = [];
-    for(const j of jobs.filter(j => j.status === "pending").sort((a,b) => a.createdAt.localeCompare(b.createdAt))){
-      if(!accounts.has(j.item.account) && accounts.size >= MAX_ACCOUNTS) continue;
-      accounts.add(j.item.account); picked.push(j);
-    }
-    const t = now();
-    picked.forEach(j => Object.assign(j, {status:"sent", sentAt:t, updatedAt:t}));
-    if(picked.length) save();
-    return send(res, 200, {jobs: picked.map(j => ({id:j.id, item:j.item}))});
+  if(m === "GET" && p === "/sheets")
+    return send(res, 200, {sheets: book.sheets.filter(s => s.owner === user.id).map(({owner, ...s}) => s),
+      deleted: book.deleted.filter(d => d.owner === user.id).map(d => d.id)});
+  if(m === "PUT" && (mm = p.match(/^\/sheets\/([\w-]{1,40})$/))){
+    let sheet;
+    try{ sheet = cleanSheet(mm[1], await readBody(req, MAX_SHEET_BODY), user.id); }
+    catch(e){ if(e.code) throw e; return send(res, 400, {error:e.message}); }
+    if(book.deleted.some(d => d.id === sheet.id)) return send(res, 410, {error:"Essa planilha foi excluída."});
+    const i = book.sheets.findIndex(x => x.id === sheet.id);
+    if(i >= 0 && book.sheets[i].owner !== user.id) return send(res, 409, {error:"Esse identificador de planilha já está em uso."});
+    // dois navegadores mexendo na mesma planilha: vale a mudança mais recente
+    if(i >= 0 && book.sheets[i].updatedAt > sheet.updatedAt){ const {owner, ...s} = book.sheets[i]; return send(res, 409, {error:"Há uma versão mais nova no servidor.", sheet:s}); }
+    if(i < 0 && book.sheets.filter(s => s.owner === user.id).length >= MAX_SHEETS) return send(res, 400, {error:`Limite de ${MAX_SHEETS} planilhas. Exclua alguma antiga.`});
+    if(i >= 0) book.sheets[i] = sheet; else book.sheets.push(sheet);
+    saveSheets(); return send(res, 200, {ok:true, updatedAt:sheet.updatedAt});
   }
-
-  if(m === "POST" && p === "/script/report"){
-    const body = await readBody(req);
-    const results = Array.isArray(body.results) ? body.results : [];
-    let n = 0; const t = now();
-    for(const r of results){
-      const j = jobs.find(j => j.id === r?.id);
-      if(!j || j.status !== "sent") continue;
-      Object.assign(j, r.ok
-        ? {status:"done", error:null, details: r.details && typeof r.details === "object" ? r.details : null, updatedAt:t}
-        : {status:"error", error:String(r.error || "Erro sem detalhe.").slice(0, 2000), details:null, updatedAt:t});
-      n++;
-    }
-    if(n) save();
-    return send(res, 200, {updated:n});
+  if(m === "DELETE" && (mm = p.match(/^\/sheets\/([\w-]{1,40})$/))){
+    const s = book.sheets.find(x => x.id === mm[1]);
+    if(s && s.owner !== user.id) return send(res, 404, {error:"Planilha não encontrada."});
+    book.sheets = book.sheets.filter(x => x !== s);
+    if(!book.deleted.some(d => d.id === mm[1])) book.deleted.push({id:mm[1], owner:user.id, at:now()});
+    book.deleted = book.deleted.slice(-5000);
+    saveSheets(); return send(res, 200, {ok:true});
   }
 
   return send(res, 404, {error:"Rota não encontrada."});
@@ -265,4 +390,4 @@ http.createServer((req, res) => {
     if(!known) console.error(e);
     send(res, known ? e.code : 500, {error: known ? e.message : "Erro interno."});
   });
-}).listen(PORT, "127.0.0.1", () => console.log(`fila do SnapADS em 127.0.0.1:${PORT}, dados em ${DATA} e ${SHEETS}`));
+}).listen(PORT, "127.0.0.1", () => console.log(`SnapADS em 127.0.0.1:${PORT} · ${users.length} conta(s) · email ${mailConfigured() ? "configurado" : "não configurado"}`));
