@@ -80,8 +80,54 @@ dialog.pick{width:min(460px,calc(100vw - 32px))}
 .sheet-bar h3 small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .sheet-bar input{flex:1 1 200px}
 .sheet-bar .btn{padding:7px 11px;font-size:13px}
+/* tela Minhas planilhas: o topo troca os botões do gerador pelo de voltar */
+#btn-gen{display:none}
+body[data-view="sheets"] #btn-gen{display:inline-flex}
+body[data-view="sheets"] #btn-variation,body[data-view="sheets"] #btn-sheet-add,body[data-view="sheets"] #btn-copy-all,body[data-view="sheets"] #btn-sheets{display:none}
+.screen{display:flex;flex-direction:column;gap:18px}
+.screen-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.screen-head h2{font-family:var(--display);font-stretch:112%;font-weight:600;font-size:26px;margin:0;line-height:1.1;overflow-wrap:anywhere}
+.screen-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.crumb{font-size:13px;color:var(--link);text-decoration:none}
+.crumb:hover{text-decoration:underline}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;border:1px solid currentColor}
+.sync.ok{color:var(--ok)}.sync.saving{color:var(--muted)}.sync.local{color:var(--near)}.sync.error{color:var(--over)}
+.sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.sheet-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.sheet-card h3{margin:0;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.sheet-card h3 a{color:var(--ink);text-decoration:none}
+.sheet-card h3 a:hover{color:var(--accent)}
+.sheet-card .nums{display:flex;gap:14px;font-size:13px;color:var(--muted)}
+.sheet-card .nums b{font-family:var(--mono);font-size:18px;color:var(--ink);display:block;font-weight:500}
+.sheet-card .tags{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin:0}
+.sheet-card .actions{margin-top:auto;padding-top:4px}
+.sheet-card .btn,.screen .sec-head .btn,.screen-head .btn{padding:7px 11px;font-size:13px}
+.empty-screen{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:28px 20px;text-align:center;color:var(--muted)}
+.empty-screen b{color:var(--ink)}
+details.ad{border-top:1px solid var(--line)}
+details.ad:first-child{border-top:0}
+details.ad summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 16px}
+details.ad summary::-webkit-details-marker{display:none}
+details.ad summary b{font-weight:600;overflow-wrap:anywhere}
+details.ad summary b::before{content:"▸";display:inline-block;width:14px;color:var(--muted);transition:transform .15s}
+details.ad[open] summary b::before{transform:rotate(90deg)}
+details.ad summary small{grid-column:1;color:var(--muted);font-size:12px;padding-left:14px}
+details.ad summary .acts{grid-column:2;grid-row:1/span 2;display:flex;gap:6px}
+details.ad summary .acts .btn{padding:6px 11px;font-size:13px}
+.ad-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 20px;padding:4px 16px 16px 30px;font-size:13px}
+.ad-body h4{margin:0 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.ad-body ol,.ad-body ul{margin:0;padding-left:18px}
+.ad-body li{overflow-wrap:anywhere}
+.ad-body p{margin:0;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){details.ad summary b::before{transition:none}}
+@media (max-width:520px){
+  .screen-head h2{font-size:21px}
+  details.ad summary{grid-template-columns:minmax(0,1fr)}
+  details.ad summary .acts{grid-column:1;grid-row:auto;padding-left:14px}
+  .ad-body{padding-left:16px}
+}
 .link-btn{border:0;background:none;padding:0;color:var(--link);font-size:12px;text-decoration:underline;text-transform:none;letter-spacing:0;font-family:var(--body);font-weight:500}
-#btn-sheet-go small{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:6px}
+#btn-sheets small{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:6px}
 .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .logo{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:30px;letter-spacing:-.02em;margin:0;line-height:1}
 .logo span{color:var(--accent)}
@@ -209,15 +255,16 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <span class="tag">Títulos, descrições e extensões para Google Ads, dentro do limite de caracteres</span>
     </div>
     <div class="actions">
+      <a class="btn" id="btn-gen" href="#">← Voltar ao gerador</a>
       <button class="btn" id="btn-variation" type="button">Nova variação</button>
       <button class="btn" id="btn-sheet-add" type="button">Adicionar à planilha</button>
-      <a class="btn" id="btn-sheet-go" href="#sheet" hidden>Planilhas <small id="sheet-count"></small></a>
+      <a class="btn" id="btn-sheets" href="#planilhas">Minhas planilhas <small id="sheet-count"></small></a>
       <button class="btn" type="button" data-help>Como enviar ao Google Ads</button>
       <button class="btn primary" id="btn-copy-all" type="button">Copiar tudo</button>
     </div>
   </header>
 
-  <div class="layout">
+  <div class="layout" id="view-gen">
     <form class="panel" id="form" autocomplete="off">
       <fieldset>
         <legend><span class="dot"></span>Campanha</legend>
@@ -267,6 +314,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <div id="sheet"></div>
     </main>
   </div>
+  <div class="screen" id="view-sheets" hidden></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -295,8 +343,8 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <h3><span>1</span>Preparação (uma vez só)</h3>
     <ol>
       <li><b>Pegue a chave.</b> Ela fica no servidor do SnapADS. Quem tem acesso ao servidor pega com:<br><code>ssh -p 22022 root@108.174.151.220 cat /etc/snapads/fila.env</code><br>A chave é o que vem depois de <code>SNAPADS_KEY=</code>. Não compartilhe: ela dá acesso à fila.</li>
-      <li><b>Crie a primeira planilha.</b> Gere um anúncio qualquer, clique em <b>Adicionar à planilha</b> e crie uma planilha nova. O campo da chave aparece logo abaixo dela.</li>
-      <li><b>Salve a chave.</b> No fim da página, em <b>Chave do SnapADS</b>, cole a chave e clique em <b>Salvar</b>. Ela fica guardada neste navegador.</li>
+      <li><b>Abra Minhas planilhas.</b> No topo, clique em <b>Minhas planilhas</b>. No fim da tela fica o campo <b>Chave do SnapADS</b>.</li>
+      <li><b>Salve a chave.</b> Cole a chave e clique em <b>Salvar</b>. A partir daí suas planilhas ficam guardadas no servidor.</li>
       <li><b>Copie o script.</b> Clique em <b>Copiar script do Google Ads</b>. Ele já vai com o endereço e a chave.</li>
       <li><b>Instale na MCC.</b>
         <ol>
@@ -315,7 +363,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <ol>
       <li>Preencha o produto e o país como sempre.</li>
       <li>Em <b>Planilha Google Ads</b>, preencha: <b>ID da conta</b> de teste (<code>123-456-7890</code>, dentro da MCC), <b>Campanha</b> <code>Teste SnapADS</code>, <b>URL final</b> e duas ou três <b>palavras-chave</b>. Marque <b>Criar a campanha e o grupo</b>, com orçamento baixo e "Maximize clicks".</li>
-      <li>Clique em <b>Adicionar à planilha</b>, escolha <b>Nova planilha</b> com o nome "Teste" e clique em <b>Adicionar</b>. Depois, na planilha, clique em <b>Enviar 1 para o Google Ads</b>. O anúncio aparece em <b>Envios ao Google Ads</b> como <b>na fila</b>.</li>
+      <li>Clique em <b>Adicionar à planilha</b>, escolha <b>Nova planilha</b> com o nome "Teste" e clique em <b>Adicionar</b>. Depois, em <b>Minhas planilhas</b>, abra a "Teste" e clique em <b>Enviar 1 para o Google Ads</b>. O anúncio aparece em <b>Envios ao Google Ads</b> como <b>na fila</b>.</li>
       <li>Para não esperar a hora cheia, abra o script na MCC e clique em <b>Executar</b>.</li>
       <li>Aqui, clique em <b>Atualizar</b>. O status vira <b>criado</b>, ou <b>erro</b> com o motivo embaixo.</li>
       <li>Na conta de teste, confira a campanha "Teste SnapADS": pausada, com grupo, palavras-chave, anúncio, sitelinks e callouts.</li>
@@ -326,18 +374,18 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <li><b>Gere o anúncio.</b> Use <b>Nova variação</b> até gostar dos textos. Pode editar qualquer linha: o envio usa o texto que está na tela. Os títulos que vão ficam com uma <b>barra laranja</b>: 7 com o nome do produto e 8 sem (o limite do Google é 15).</li>
       <li><b>Diga onde entra.</b> Preencha a seção <b>Planilha Google Ads</b> (detalhes abaixo).</li>
       <li><b>Guarde numa planilha.</b> Clique em <b>Adicionar à planilha</b> e escolha em qual: uma que já existe, ou <b>Nova planilha</b> com o nome que quiser (por exemplo, "Lançamento EUA" ou "Cliente X"). Gere o próximo anúncio e adicione de novo, na mesma planilha ou em outra.</li>
-      <li><b>Envie a planilha.</b> Em <b>Planilhas</b>, no fim da página, abra a planilha pela aba e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados. Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
+      <li><b>Envie a planilha.</b> Em <b>Minhas planilhas</b>, no topo, abra a planilha e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados. Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
       <li><b>Ative.</b> Na conta, confira localização, idioma, orçamento e palavras-chave e só então ative a campanha. Promoção e extensões de preço não vão no envio: copie essas seções à mão.</li>
     </ol>
 
-    <h3><span>▦</span>Gerenciar planilhas</h3>
+    <h3><span>▦</span>Minhas planilhas</h3>
+    <p>O botão <b>Minhas planilhas</b>, no topo, abre a tela com todas as planilhas que você já criou, da mais recente para a mais antiga. Cada cartão mostra quantos anúncios tem, quantos já foram enviados, os produtos, os países e as datas.</p>
     <ul>
-      <li>Cada planilha aparece como uma <b>aba</b> em <b>Planilhas</b>, com o número de anúncios. Clique na aba para abrir.</li>
-      <li><b>Nova planilha</b> cria uma vazia. <b>Renomear</b> e <b>Excluir</b> agem na planilha aberta (excluir pede dois cliques).</li>
-      <li>Enviar <b>não apaga</b> a planilha: cada anúncio fica marcado como <b>enviado</b>, com a data. Um próximo envio da mesma planilha manda só os novos.</li>
-      <li>Para mandar de novo um anúncio já enviado, clique em <b>Enviar de novo</b> nele e depois em Enviar. Cuidado: isso cria outro anúncio igual na conta.</li>
-      <li>Os CSVs do upload manual saem da planilha aberta, com o nome dela no arquivo.</li>
-      <li>As planilhas ficam salvas <b>neste navegador</b>. Em outro computador ou navegador elas não aparecem, e limpar os dados do navegador apaga as planilhas.</li>
+      <li><b>Abrir</b> mostra os anúncios da planilha. Clique num anúncio para ver tudo o que foi gerado: títulos, descrições, palavras-chave, sitelinks, callouts, snippets e destino.</li>
+      <li><b>Baixar (.zip)</b> traz a planilha inteira num arquivo, com um CSV por tipo, quantas vezes você quiser.</li>
+      <li><b>Nova planilha</b>, <b>Renomear</b> e <b>Excluir</b> (dois cliques) ficam na mesma tela.</li>
+      <li>Enviar <b>não apaga</b> nada: cada anúncio fica marcado como <b>enviado</b>, com a data. Um próximo envio da mesma planilha manda só os novos. Para mandar de novo um já enviado, clique em <b>Enviar de novo</b> nele (isso cria outro anúncio igual na conta).</li>
+      <li>Com a chave salva, as planilhas ficam <b>guardadas no servidor</b> (selo "✓ salvo no servidor"). Elas continuam lá se você limpar o navegador, e aparecem em qualquer navegador onde você salvar a mesma chave. Sem a chave, ficam só neste navegador.</li>
     </ul>
 
     <h3><span>i</span>Os campos da planilha</h3>
@@ -366,11 +414,12 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <tr><td>Campanha ou grupo não existe</td><td>O nome não bate com o da conta. Corrija, ou marque "Criar a campanha e o grupo".</td></tr>
       <tr><td>Chave inválida</td><td>A chave salva aqui ou no script não é a do servidor. Salve de novo e copie o script outra vez.</td></tr>
       <tr><td>Texto longo demais ou reprovado</td><td>Encurte a linha no SnapADS (o contador fica vermelho), remova o envio e mande de novo.</td></tr>
-      <tr><td>Botão de enviar apagado</td><td>Falta salvar a chave, logo abaixo da planilha, ou todos os anúncios dela já foram enviados.</td></tr>
+      <tr><td>Botão de enviar apagado</td><td>Falta salvar a chave (fim da tela Minhas planilhas), ou todos os anúncios da planilha já foram enviados.</td></tr>
+      <tr><td>Selo "não salvo no servidor"</td><td>O servidor não respondeu. As planilhas continuam neste navegador e são gravadas lá na próxima mudança ou visita.</td></tr>
     </table>
 
     <h3><span>↓</span>Sem o script: upload manual</h3>
-    <p>Se preferir subir na mão, os botões numerados embaixo da planilha aberta baixam um CSV por tipo, com todos os anúncios dela. No Google Ads, abra <b>Ferramentas › Ações em massa › Uploads</b>, envie o arquivo 1, peça a <b>prévia</b>, clique em <b>Aplicar</b> e repita na ordem dos números. A ordem importa: o anúncio só entra num grupo que já existe, e o grupo só entra numa campanha que já existe. Palavras-chave não vão nos CSVs. Não suba o mesmo arquivo duas vezes: cria tudo em dobro.</p>
+    <p>Se preferir subir na mão, abra a planilha e clique em <b>Baixar (.zip)</b>, ou nos botões numerados para baixar um CSV por vez. No Google Ads, abra <b>Ferramentas › Ações em massa › Uploads</b>, envie o arquivo 1, peça a <b>prévia</b>, clique em <b>Aplicar</b> e repita na ordem dos números. A ordem importa: o anúncio só entra num grupo que já existe, e o grupo só entra numa campanha que já existe. Palavras-chave não vão nos CSVs. Não suba o mesmo arquivo duas vezes: cria tudo em dobro.</p>
   </div>
 </dialog>
 
@@ -1342,17 +1391,20 @@ $("form").addEventListener("submit", e => e.preventDefault());
 const STORE_SHEET = "snapads-sheet-v1";    // formato antigo: uma fila só (fica guardado como cópia)
 const STORE_BOOK = "snapads-sheets-v2";     // várias planilhas com nome
 const SHEET_FIELDS = ["account","campaign","adgroup","url","path1","path2","budget","bid","cpc","keywords"];
-let book = {fields:{}, active:null, sheets:[]};
+// dirty: planilhas com mudança ainda não gravada no servidor; gone: excluídas aqui, falta excluir lá
+let book = {fields:{}, active:null, sheets:[], dirty:[], gone:[]};
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function newSheet(name){
-  const p = {id:uid(), name, createdAt:new Date().toISOString(), items:[]};
-  book.sheets.push(p); book.active = p.id;
+  const t = new Date().toISOString();
+  const p = {id:uid(), name, createdAt:t, updatedAt:t, items:[]};
+  book.sheets.push(p); book.active = p.id; markDirty(p.id);
   return p;
 }
 const cur = () => book.sheets.find(p => p.id === book.active) || book.sheets[0] || null;
 try{
   const b = JSON.parse(localStorage.getItem(STORE_BOOK));
-  if(b && Array.isArray(b.sheets)) book = {fields:b.fields || {}, active:b.active || null, sheets:b.sheets};
+  if(b && Array.isArray(b.sheets)) book = {fields:b.fields || {}, active:b.active || null, sheets:b.sheets,
+    dirty:Array.isArray(b.dirty) ? b.dirty : b.sheets.map(p => p.id), gone:Array.isArray(b.gone) ? b.gone : []};
   else{
     // primeira visita depois da mudança: a fila antiga vira uma planilha
     const old = JSON.parse(localStorage.getItem(STORE_SHEET));
@@ -1362,7 +1414,11 @@ try{
     }
   }
 }catch(e){}
+book.sheets.forEach(p => { if(!p.updatedAt) p.updatedAt = p.createdAt; });
 function saveSheet(){ try{ localStorage.setItem(STORE_BOOK, JSON.stringify(book)); }catch(e){} }
+function markDirty(id){ if(!book.dirty.includes(id)) book.dirty.push(id); }
+// toda mudança numa planilha passa por aqui: salva no navegador e agenda a gravação no servidor
+function touch(p){ p.updatedAt = new Date().toISOString(); markDirty(p.id); saveSheet(); schedulePush(); }
 
 function readSheetFields(){
   const o = {create:$("s-create").checked};
@@ -1431,6 +1487,7 @@ function sheetAdd(){
   const f = toForm(lastRaw);
   const item = {
     account: accountId(s.account),
+    product: m.v.p, country: m.country.id,
     campaign: s.campaign || $("s-campaign").placeholder,
     adgroup: s.adgroup || $("s-adgroup").placeholder,
     url: s.url,
@@ -1475,7 +1532,7 @@ function confirmPick(){
     if(book.sheets.some(x => x.name.toLowerCase() === name.toLowerCase())) return toast("Já existe uma planilha com esse nome.");
     p = newSheet(name);
   }
-  p.items.push(item); book.active = p.id; saveSheet();
+  p.items.push({...item, addedAt:new Date().toISOString()}); book.active = p.id; touch(p);
   picking = null; $("pick").close();
   renderSheet();
   toast(`Adicionado à planilha "${p.name}"`);
@@ -1528,88 +1585,222 @@ function download(name, text){
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-const ui = {renaming:false};
-const fmtDate = iso => new Date(iso).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
-function renderSheet(){
-  const p = cur(), key = getKey();
-  $("btn-sheet-go").hidden = !book.sheets.length && !remote.jobs.length;
-  $("sheet-count").textContent = book.sheets.length || "";
-  const connect = `<div class="connect">
+/* ---------- Zip (baixar a planilha inteira num arquivo só) ----------
+   Zip sem compressão: CSV é pequeno e assim não precisa de biblioteca. */
+const CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for(let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(files){
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+    date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for(const f of files){
+    const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    const head = new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,time,2],[12,date,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,name.length,2],[28,0,2]]
+      .forEach(([o,v,n]) => n === 4 ? head.setUint32(o, v, true) : head.setUint16(o, v, true));
+    const cd = new DataView(new ArrayBuffer(46));
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,time,2],[14,date,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,name.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,offset,4]]
+      .forEach(([o,v,n]) => n === 4 ? cd.setUint32(o, v, true) : cd.setUint16(o, v, true));
+    parts.push(head, name, data); central.push(cd, name);
+    offset += 30 + name.length + data.length;
+  }
+  const size = central.reduce((n, x) => n + x.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,files.length,2],[10,files.length,2],[12,size,4],[16,offset,4],[20,0,2]]
+    .forEach(([o,v,n]) => n === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...parts, ...central, end], {type:"application/zip"});
+}
+function saveBlob(name, blob){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "planilha";
+function downloadZip(p){
+  const files = sheetFiles(p);
+  if(!files.length) return toast("Planilha vazia: nada para baixar.");
+  saveBlob(`snapads-${slug(p.name)}.zip`, zip(files.map(f => ({name:f.name, text:csv(f.head, f.rows)}))));
+}
+
+/* ---------- Telas ---------- */
+const ui = {renaming:false, renameNext:false};
+const fmtDate = iso => iso ? new Date(iso).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"}) : "—";
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const route = () => { const m = location.hash.match(/^#planilhas(?:\/([\w-]+))?/); return m ? {view:"sheets", id:m[1] || null} : {view:"gen"}; };
+const itemCountry = i => i.country || (i.create && (i.create.country || (COUNTRIES.find(c => c.geo === i.create.geo) || {}).id)) || "";
+
+function syncBadge(){
+  const key = getKey();
+  if(!key) return `<span class="sync local">só neste navegador</span>`;
+  return {ok:`<span class="sync ok">✓ salvo no servidor</span>`, saving:`<span class="sync saving">salvando…</span>`,
+    error:`<span class="sync error" title="${esc(sync.error)}">não salvo no servidor</span>`, local:`<span class="sync saving">conectando…</span>`}[sync.state];
+}
+function connectPanel(){
+  const key = getKey();
+  return `<section class="sec"><div class="sec-head"><h2>Conexão <small>${key ? "ligada" : "sem chave"}</small></h2></div>
+    <div class="connect">
       <div class="field"><label for="k-key">Chave do SnapADS</label><input type="password" id="k-key" autocomplete="off" spellcheck="false" value="${esc(key)}" placeholder="cole a chave aqui"></div>
       <button class="btn" type="button" data-key-save>Salvar</button>
       <button class="btn" type="button" data-copy-script ${key ? "" : "disabled"}>Copiar script do Google Ads</button>
-      <p>A chave liga este app ao script instalado na sua MCC. Fica salva só neste navegador.</p>
+      <p>${key ? "Com a chave, suas planilhas ficam guardadas no servidor e aparecem em qualquer navegador onde você salvar a mesma chave." : "Sem a chave, as planilhas ficam só neste navegador e não dá para enviar ao Google Ads. Cole a chave para guardar no servidor."}</p>
+    </div></section>`;
+}
+function remoteSection(filterSheet){
+  const key = getKey();
+  if(!key) return "";
+  const jobs = filterSheet ? remote.jobs.filter(j => j.item.sheet === filterSheet) : remote.jobs;
+  const rows = jobs.map(j => {
+    const it = j.item, old = j.status === "sent" && Date.now() - Date.parse(j.sentAt) > 2*3600e3;
+    const label = {pending:"na fila", sent: old ? "sem resposta" : "com o script", done:"criado", error:"erro"}[j.status] || j.status;
+    const d = j.details || {};
+    const info = j.status === "done"
+      ? (d.createdCampaign ? `campanha criada pausada (ID ${esc(d.campaignId || "?")})` : "anúncio adicionado ao grupo existente")
+      : j.status === "pending" ? "espera a próxima execução do script"
+      : j.status === "sent" ? (old ? "o script pegou há mais de 2 horas e não respondeu. Confira na conta antes de tentar de novo." : "o script está criando agora")
+      : "";
+    const acts = []
+      .concat(j.status === "error" || old ? [`<button class="btn" type="button" data-job-retry="${j.id}">Tentar de novo</button>`] : [])
+      .concat(j.status !== "sent" || old ? [`<button class="btn" type="button" data-job-del="${j.id}">${j.status === "pending" ? "Cancelar" : "Remover"}</button>`] : []);
+    return `<div class="sheet-item">
+      <b><span class="pill ${old ? "error" : j.status}">${label}</span>${esc(it.campaign)} › ${esc(it.adgroup)}</b>
+      <small>${!filterSheet && it.sheet ? "planilha " + esc(it.sheet) + " · " : ""}conta ${esc(it.account)} · ${fmtDate(j.createdAt)}${info ? " · " + info : ""}</small>
+      <span class="acts">${acts.join("")}</span>
+      ${j.status === "error" ? `<span class="err">${esc(j.error || "")}</span>` : ""}
     </div>`;
-  let html = "";
-  if(p){
-    const unsent = p.items.filter(i => !i.sentAt), noAcc = unsent.filter(i => !i.account).length;
-    const files = sheetFiles(p);
-    const tabs = book.sheets.map(x => `<button class="tab" type="button" data-sheet-open="${x.id}" aria-current="${x.id === p.id}">${esc(x.name)}<small>${x.items.length}</small></button>`).join("");
-    const bar = ui.renaming
-      ? `<input type="text" id="sheet-name" value="${esc(p.name)}" maxlength="80" aria-label="Nome da planilha"><button class="btn primary" type="button" data-sheet-rename-ok>Salvar</button><button class="btn" type="button" data-sheet-rename-cancel>Cancelar</button>`
-      : `<h3>${esc(p.name)}<small>criada em ${fmtDate(p.createdAt)} · ${p.items.length} ${p.items.length === 1 ? "anúncio" : "anúncios"}${p.items.length ? ` · ${p.items.length - unsent.length} enviados` : ""}</small></h3>
-         <button class="btn" type="button" data-sheet-rename>Renomear</button><button class="btn" type="button" data-sheet-drop>Excluir</button>`;
-    const items = p.items.map((i,k) => `<div class="sheet-item">
-        <b><span class="pill ${i.sentAt ? "done" : "pending"}">${i.sentAt ? "enviado " + fmtDate(i.sentAt) : "não enviado"}</span>${esc(i.campaign)} › ${esc(i.adgroup)}</b>
-        <small>${i.account ? "conta " + esc(i.account) : "<span style=\"color:var(--over)\">sem ID da conta</span>"} · ${i.headlines.length} títulos · ${i.descs.length} descrições · ${(i.keywords || []).length} palavras-chave · ${i.sitelinks.length} sitelinks · ${i.callouts.length} callouts · ${i.snippets.length >= 3 ? i.snippets.length+" snippets" : "sem snippets"}${i.create ? " · cria a campanha" : ""}</small>
-        <span class="acts">${i.sentAt ? `<button class="btn" type="button" data-sheet-unsend="${k}" title="Volta a contar como não enviado">Enviar de novo</button>` : ""}<button class="btn" type="button" data-sheet-del="${k}">Remover</button></span>
-      </div>`).join("");
-    const sendLabel = !p.items.length ? "Planilha vazia" : unsent.length ? `Enviar ${unsent.length} para o Google Ads` : "Tudo enviado";
-    html += `<section class="sec" id="sec-sheet">
-      <div class="sec-head"><h2>Planilhas <small>${book.sheets.length}</small></h2>
-        <div class="actions"><button class="btn" type="button" data-help>Como usar</button><button class="btn" type="button" data-sheet-new>Nova planilha</button></div>
-      </div>
-      <div class="tabs" role="tablist" aria-label="Suas planilhas">${tabs}</div>
-      <div class="sheet-bar">${bar}<button class="btn primary" type="button" data-send ${key && unsent.length ? "" : "disabled"}>${sendLabel}</button></div>
-      ${items ? `<div class="sheet-list">${items}</div>` : `<p class="empty">Planilha vazia. Gere um anúncio e clique em <b>Adicionar à planilha</b> para guardar aqui.</p>`}
-      ${key ? "" : connect}
-      ${files.length ? `<div class="files"><span class="meta">Upload manual (CSV, planilha inteira):</span>${files.map((f,k) => `<button class="btn" type="button" data-sheet-file="${k}">${k+1}. ${f.label} <small>${f.rows.length}</small></button>`).join("")}<button class="btn" type="button" data-sheet-all>Baixar todos</button></div>` : ""}
-      <ul class="rules">
-        <li>O envio manda só os anúncios <b>não enviados</b> desta planilha para o script da sua MCC. A planilha continua guardada, e cada anúncio fica marcado com a data do envio.${noAcc ? ` <b>${noAcc} ${noAcc === 1 ? "anúncio está" : "anúncios estão"} sem ID da conta</b>: remova e adicione de novo com o ID preenchido.` : ""}</li>
-        <li>As planilhas ficam salvas <b>neste navegador</b>. Em outro computador ou navegador elas não aparecem.</li>
-        <li>Os sitelinks usam a URL final do anúncio. Promoção e preço não vão no envio nem nos CSVs.</li>
-      </ul></section>`;
-  }
-  if(remote.jobs.length || key){
-    const rows = remote.jobs.map(j => {
-      const it = j.item, old = j.status === "sent" && Date.now() - Date.parse(j.sentAt) > 2*3600e3;
-      const label = {pending:"na fila", sent: old ? "sem resposta" : "com o script", done:"criado", error:"erro"}[j.status] || j.status;
-      const d = j.details || {};
-      const info = j.status === "done"
-        ? (d.createdCampaign ? `campanha criada pausada (ID ${esc(d.campaignId || "?")})` : "anúncio adicionado ao grupo existente")
-        : j.status === "pending" ? "espera a próxima execução do script"
-        : j.status === "sent" ? (old ? "o script pegou há mais de 2 horas e não respondeu. Confira na conta antes de tentar de novo." : "o script está criando agora")
-        : "";
-      const acts = []
-        .concat(j.status === "error" || old ? [`<button class="btn" type="button" data-job-retry="${j.id}">Tentar de novo</button>`] : [])
-        .concat(j.status !== "sent" || old ? [`<button class="btn" type="button" data-job-del="${j.id}">${j.status === "pending" ? "Cancelar" : "Remover"}</button>`] : []);
-      return `<div class="sheet-item">
-        <b><span class="pill ${old ? "error" : j.status}">${label}</span>${esc(it.campaign)} › ${esc(it.adgroup)}</b>
-        <small>${it.sheet ? "planilha " + esc(it.sheet) + " · " : ""}conta ${esc(it.account)} · ${fmtDate(j.createdAt)}${info ? " · " + info : ""}</small>
-        <span class="acts">${acts.join("")}</span>
-        ${j.status === "error" ? `<span class="err">${esc(j.error || "")}</span>` : ""}
-      </div>`;
-    }).join("");
-    html += `<section class="sec" id="sec-remote">
-      <div class="sec-head"><h2>Envios ao Google Ads <small>${remote.jobs.length}</small></h2>
-        <div class="actions">${remote.at ? `<span class="meta">atualizado às ${remote.at.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"})}</span>` : ""}<button class="btn" type="button" data-remote-load ${key ? "" : "disabled"}>Atualizar</button></div>
-      </div>
-      ${remote.error ? `<p class="empty" style="color:var(--over)">${esc(remote.error)}</p>` : ""}
-      ${rows ? `<div class="sheet-list">${rows}</div>` : (key && !remote.error ? `<p class="empty">Nada enviado ainda.</p>` : "")}
-      ${key ? connect : ""}
-    </section>`;
-  }
-  $("sheet").innerHTML = html;
-  if(ui.renaming){ const n = $("sheet-name"); if(n && n.select){ n.focus(); n.select(); } }
+  }).join("");
+  return `<section class="sec" id="sec-remote">
+    <div class="sec-head"><h2>Envios ao Google Ads <small>${jobs.length}</small></h2>
+      <div class="actions">${remote.at ? `<span class="meta">atualizado às ${remote.at.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"})}</span>` : ""}<button class="btn" type="button" data-remote-load>Atualizar</button></div>
+    </div>
+    ${remote.error ? `<p class="empty" style="color:var(--over)">${esc(remote.error)}</p>` : ""}
+    ${rows ? `<div class="sheet-list">${rows}</div>` : (!remote.error ? `<p class="empty">Nada enviado${filterSheet ? " desta planilha" : ""} ainda.</p>` : "")}
+  </section>`;
 }
 
-/* ---------- Envio direto (fila no VPS + script na MCC) ---------- */
+function screenList(){
+  const cards = book.sheets.slice().sort((a,b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")).map(p => {
+    const sent = p.items.filter(i => i.sentAt).length, unsent = p.items.length - sent;
+    const accounts = [...new Set(p.items.map(i => i.account).filter(Boolean))];
+    const countries = [...new Set(p.items.map(itemCountry).filter(Boolean))];
+    const products = [...new Set(p.items.map(i => i.product).filter(Boolean))];
+    return `<article class="sheet-card">
+      <h3><a href="#planilhas/${p.id}">${esc(p.name)}</a></h3>
+      <div class="nums"><span><b>${p.items.length}</b>${p.items.length === 1 ? "anúncio" : "anúncios"}</span><span><b>${sent}</b>enviados</span><span><b>${unsent}</b>a enviar</span></div>
+      ${products.length ? `<p class="tags">Produtos: ${esc(products.slice(0, 5).join(", "))}${products.length > 5 ? "…" : ""}</p>` : ""}
+      ${countries.length || accounts.length ? `<p class="tags">${countries.length ? "Países: " + esc(countries.join(", ")) : ""}${countries.length && accounts.length ? " · " : ""}${accounts.length ? plural(accounts.length, "conta", "contas") : ""}</p>` : ""}
+      <p class="tags">Criada ${fmtDate(p.createdAt)} · alterada ${fmtDate(p.updatedAt)}</p>
+      <div class="actions"><a class="btn" href="#planilhas/${p.id}">Abrir</a><button class="btn" type="button" data-sheet-zip="${p.id}" ${p.items.length ? "" : "disabled"}>Baixar (.zip)</button></div>
+    </article>`;
+  }).join("");
+  return `<div class="screen-head">
+      <div><a class="crumb" href="#">← Voltar ao gerador</a><h2>Minhas planilhas</h2>
+        <p>${plural(book.sheets.length, "planilha", "planilhas")} · ${syncBadge()}</p></div>
+      <div class="actions"><button class="btn" type="button" data-help>Como usar</button><button class="btn primary" type="button" data-sheet-new>Nova planilha</button></div>
+    </div>
+    ${cards ? `<div class="sheet-grid">${cards}</div>` : `<div class="empty-screen"><p><b>Nenhuma planilha ainda.</b></p><p>No gerador, crie um anúncio e clique em <b>Adicionar à planilha</b>. Ela aparece aqui, guardada para enviar ou baixar quando quiser.</p></div>`}
+    ${remoteSection()}
+    ${connectPanel()}`;
+}
+
+function adBody(i){
+  const list = (title, arr, ordered) => arr && arr.length ? `<div><h4>${title} (${arr.length})</h4><${ordered ? "ol" : "ul"}>${arr.map(x => `<li>${esc(x)}</li>`).join("")}</${ordered ? "ol" : "ul"}></div>` : "";
+  const kw = (i.keywords || []).map(k => k.match === "EXACT" ? `[${k.text}]` : k.match === "PHRASE" ? `"${k.text}"` : k.text);
+  const c = i.create;
+  return `<div class="ad-body">
+    <div><h4>Destino</h4><p>${esc(i.url)}${i.path1 ? ` · /${esc(i.path1)}${i.path2 ? "/" + esc(i.path2) : ""}` : ""}</p>
+      <p>${c ? `Cria a campanha: orçamento ${esc(String(c.budget))}/dia · ${esc(c.bid)}${c.cpc ? ` · CPC ${esc(String(c.cpc))}` : ""} · ${esc(itemCountry(i))} · ${esc(c.lang)}` : "Campanha e grupo já existentes"}</p></div>
+    ${list("Títulos", i.headlines, true)}
+    ${list("Descrições", i.descs, true)}
+    ${list("Palavras-chave", kw)}
+    ${list("Sitelinks", (i.sitelinks || []).map(g => g.filter(Boolean).join(" · ")))}
+    ${list("Callouts", i.callouts)}
+    ${(i.snippets || []).length >= 3 ? list("Snippets (Types)", i.snippets) : ""}
+  </div>`;
+}
+function screenDetail(p){
+  const unsent = p.items.filter(i => !i.sentAt), noAcc = unsent.filter(i => !i.account).length, key = getKey();
+  const files = sheetFiles(p);
+  const head = ui.renaming
+    ? `<div class="sheet-bar" style="padding:0;border:0"><input type="text" id="sheet-name" value="${esc(p.name)}" maxlength="80" aria-label="Nome da planilha"><button class="btn primary" type="button" data-sheet-rename-ok>Salvar</button><button class="btn" type="button" data-sheet-rename-cancel>Cancelar</button></div>`
+    : `<h2>${esc(p.name)}</h2>`;
+  const items = p.items.map((i,k) => `<details class="ad">
+      <summary>
+        <b><span class="pill ${i.sentAt ? "done" : "pending"}">${i.sentAt ? "enviado " + fmtDate(i.sentAt) : "não enviado"}</span>${esc(i.campaign)} › ${esc(i.adgroup)}</b>
+        <small>${i.product ? esc(i.product) + " · " : ""}${i.account ? "conta " + esc(i.account) : "<span style=\"color:var(--over)\">sem ID da conta</span>"} · ${plural(i.headlines.length, "título", "títulos")} · ${plural((i.keywords || []).length, "palavra-chave", "palavras-chave")}${i.addedAt ? " · adicionado " + fmtDate(i.addedAt) : ""}</small>
+        <span class="acts">${i.sentAt ? `<button class="btn" type="button" data-sheet-unsend="${k}" title="Volta a contar como não enviado">Enviar de novo</button>` : ""}<button class="btn" type="button" data-sheet-del="${k}">Remover</button></span>
+      </summary>
+      ${adBody(i)}
+    </details>`).join("");
+  const sendLabel = !p.items.length ? "Planilha vazia" : unsent.length ? `Enviar ${unsent.length} para o Google Ads` : "Tudo enviado";
+  return `<div class="screen-head">
+      <div><a class="crumb" href="#planilhas">← Minhas planilhas</a>${head}
+        <p>${plural(p.items.length, "anúncio", "anúncios")} · ${p.items.length - unsent.length} enviados · criada ${fmtDate(p.createdAt)} · alterada ${fmtDate(p.updatedAt)} · ${syncBadge()}</p></div>
+      <div class="actions">${ui.renaming ? "" : `<button class="btn" type="button" data-sheet-rename>Renomear</button><button class="btn" type="button" data-sheet-drop>Excluir</button>`}<button class="btn" type="button" data-sheet-zip="${p.id}" ${p.items.length ? "" : "disabled"}>Baixar (.zip)</button><button class="btn primary" type="button" data-send ${key && unsent.length ? "" : "disabled"}>${sendLabel}</button></div>
+    </div>
+    <section class="sec">
+      <div class="sec-head"><h2>Anúncios <small>${p.items.length}</small></h2><div class="actions"><span class="meta">clique num anúncio para ver o conteúdo</span></div></div>
+      ${items ? `<div class="sheet-list">${items}</div>` : `<p class="empty">Planilha vazia. No gerador, clique em <b>Adicionar à planilha</b> e escolha "${esc(p.name)}".</p>`}
+      ${files.length ? `<div class="files"><span class="meta">CSVs para upload manual:</span>${files.map((f,k) => `<button class="btn" type="button" data-sheet-file="${k}">${k+1}. ${f.label} <small>${f.rows.length}</small></button>`).join("")}</div>` : ""}
+      <ul class="rules">
+        <li><b>Enviar</b> manda só os anúncios <b>não enviados</b> para o script da sua MCC. A planilha continua guardada, com a data de envio em cada anúncio.${noAcc ? ` <b>${plural(noAcc, "anúncio está", "anúncios estão")} sem ID da conta</b>: remova e adicione de novo com o ID preenchido.` : ""}</li>
+        <li><b>Baixar (.zip)</b> traz todos os CSVs da planilha num arquivo, para guardar ou subir à mão em <b>Ferramentas › Ações em massa › Uploads</b>, na ordem dos números.</li>
+      </ul>
+    </section>
+    ${remoteSection(p.name)}
+    ${key ? "" : connectPanel()}`;
+}
+// resumo no gerador: a última planilha usada e o caminho para a tela
+function sheetSummary(){
+  const p = cur();
+  if(!p) return "";
+  const unsent = p.items.filter(i => !i.sentAt).length;
+  return `<section class="sec" id="sec-sheet">
+    <div class="sec-head"><h2>Última planilha <small>${esc(p.name)}</small></h2>
+      <div class="actions"><a class="btn" href="#planilhas/${p.id}">Abrir</a><a class="btn primary" href="#planilhas">Minhas planilhas (${book.sheets.length})</a></div>
+    </div>
+    <p class="empty">${plural(p.items.length, "anúncio", "anúncios")}${unsent ? ` · ${unsent} a enviar` : ""} · ${syncBadge()}</p>
+  </section>`;
+}
+
+function renderSheet(){
+  $("sheet-count").textContent = book.sheets.length || "";
+  const r = route();
+  document.body.dataset.view = r.view;
+  $("view-gen").hidden = r.view !== "gen";
+  $("view-sheets").hidden = r.view !== "sheets";
+  if(r.view === "gen"){ $("sheet").innerHTML = sheetSummary(); $("view-sheets").innerHTML = ""; return; }
+  $("sheet").innerHTML = "";
+  const p = r.id && book.sheets.find(x => x.id === r.id);
+  if(r.id && !p){
+    $("view-sheets").innerHTML = `<div class="screen-head"><div><a class="crumb" href="#planilhas">← Minhas planilhas</a><h2>Planilha não encontrada</h2><p>Ela pode ter sido excluída${getKey() ? "" : ", ou está salva em outro navegador"}.</p></div></div>`;
+    return;
+  }
+  if(p && book.active !== p.id){ book.active = p.id; saveSheet(); }
+  $("view-sheets").innerHTML = p ? screenDetail(p) : screenList();
+  if(ui.renaming){ const n = $("sheet-name"); if(n && n.select){ n.focus(); n.select(); } }
+}
+let lastRoute = "";
+function onRoute(){
+  const h = location.hash;
+  if(h === lastRoute) return;
+  const was = lastRoute; lastRoute = h;
+  ui.renaming = ui.renameNext; ui.renameNext = false;   // planilha recém-criada já abre pedindo o nome
+  renderSheet();
+  if(was !== "" || h) window.scrollTo(0, 0);
+  if(route().view === "sheets") loadRemote(true);
+}
+window.addEventListener("hashchange", onRoute);
+
+/* ---------- Servidor: fila de envios e planilhas guardadas ---------- */
 const STORE_KEY = "snapads-key";
 const remote = {jobs:[], at:null, error:""};
+const sync = {state:"local", error:"", timer:null, busy:false};
 function getKey(){ try{ return localStorage.getItem(STORE_KEY) || ""; }catch(e){ return ""; } }
 function setKey(k){ try{ k ? localStorage.setItem(STORE_KEY, k) : localStorage.removeItem(STORE_KEY); }catch(e){} }
 async function api(path, method = "GET", body){
-  if(location.protocol === "file:") throw new Error("Abra o SnapADS pelo site para enviar ao Google Ads.");
+  if(location.protocol === "file:") throw new Error("Abra o SnapADS pelo site para usar o servidor.");
   let res;
   try{
     res = await fetch("/api" + path, {method, cache:"no-store",
@@ -1618,8 +1809,9 @@ async function api(path, method = "GET", body){
   }catch(e){ throw new Error("Sem conexão com o servidor do SnapADS."); }
   let data = {};
   try{ data = await res.json(); }catch(e){}
-  if(res.status === 401) throw new Error("Chave inválida. Confira a chave do SnapADS.");
-  if(!res.ok) throw new Error(data.error || `O servidor respondeu ${res.status}.`);
+  const fail = msg => Object.assign(new Error(msg), {status:res.status, data});
+  if(res.status === 401) throw fail("Chave inválida. Confira a chave do SnapADS.");
+  if(!res.ok) throw fail(data.error || `O servidor respondeu ${res.status}.`);
   return data;
 }
 async function loadRemote(quiet){
@@ -1628,6 +1820,56 @@ async function loadRemote(quiet){
   catch(e){ remote.error = e.message; if(!quiet) toast(e.message); }
   renderSheet();
 }
+
+function schedulePush(){ clearTimeout(sync.timer); sync.timer = setTimeout(pushSheets, 700); }
+// grava no servidor o que mudou aqui; se falhar, fica marcado e tenta de novo na próxima mudança ou visita
+async function pushSheets(){
+  if(!getKey() || sync.busy){ if(sync.busy) schedulePush(); renderSheet(); return; }
+  if(!book.dirty.length && !book.gone.length){ sync.state = "ok"; renderSheet(); return; }
+  sync.busy = true; sync.state = "saving"; renderSheet();
+  try{
+    for(const id of book.gone.slice()){
+      await api(`/sheets/${id}`, "DELETE");
+      book.gone = book.gone.filter(x => x !== id); saveSheet();
+    }
+    for(const id of book.dirty.slice()){
+      const p = book.sheets.find(x => x.id === id);
+      if(p){
+        try{ await api(`/sheets/${id}`, "PUT", p); }
+        catch(e){
+          if(e.status === 409 && e.data.sheet) book.sheets[book.sheets.indexOf(p)] = e.data.sheet;   // outro navegador mudou depois
+          else if(e.status === 410) book.sheets = book.sheets.filter(x => x !== p);                   // excluída em outro navegador
+          else throw e;
+        }
+      }
+      book.dirty = book.dirty.filter(x => x !== id); saveSheet();
+    }
+    sync.state = "ok"; sync.error = "";
+  }catch(e){ sync.state = "error"; sync.error = e.message; }
+  sync.busy = false;
+  if(!book.sheets.some(x => x.id === book.active)) book.active = book.sheets.length ? book.sheets[book.sheets.length - 1].id : null;
+  saveSheet(); renderSheet();
+}
+// junta o que está no servidor com o que está neste navegador; vale a versão alterada por último
+async function pullSheets(){
+  if(!getKey()){ sync.state = "local"; renderSheet(); return; }
+  try{
+    const {sheets, deleted} = await api("/sheets");
+    const del = new Set(deleted), there = new Map(sheets.map(s => [s.id, s])), merged = [];
+    for(const p of book.sheets){
+      if(del.has(p.id)) continue;
+      const r = there.get(p.id); there.delete(p.id);
+      if(!r || (p.updatedAt || "") > r.updatedAt){ merged.push(p); markDirty(p.id); }
+      else merged.push(r);
+    }
+    for(const r of there.values()) if(!book.gone.includes(r.id)) merged.push(r);
+    book.sheets = merged.sort((a,b) => a.createdAt.localeCompare(b.createdAt));
+    book.dirty = book.dirty.filter(id => book.sheets.some(p => p.id === id));
+    saveSheet();
+    await pushSheets();
+  }catch(e){ sync.state = "error"; sync.error = e.message; renderSheet(); }
+}
+
 function toPayload(i){
   const c = i.create;
   return {account:i.account, campaign:i.campaign, adgroup:i.adgroup, url:i.url, path1:i.path1, path2:i.path2,
@@ -1640,14 +1882,14 @@ async function sendAll(btn){
   const todo = p.items.filter(i => !i.sentAt);
   if(!todo.length) return toast("Tudo desta planilha já foi enviado.");
   const noAcc = todo.filter(i => !i.account);
-  if(noAcc.length) return toast(`${noAcc.length} ${noAcc.length === 1 ? "anúncio está" : "anúncios estão"} sem ID da conta. Remova e adicione de novo com o ID.`);
+  if(noAcc.length) return toast(`${plural(noAcc.length, "anúncio está", "anúncios estão")} sem ID da conta. Remova e adicione de novo com o ID.`);
   btn.disabled = true; btn.textContent = "Enviando…";
   try{
     const {jobs} = await api("/jobs", "POST", {items: todo.map(i => ({...toPayload(i), sheet:p.name}))});
     const t = new Date().toISOString();
     todo.forEach((i, k) => { i.sentAt = t; i.jobId = jobs[k] && jobs[k].id; });
-    saveSheet();
-    toast(`${jobs.length} ${jobs.length === 1 ? "anúncio enviado" : "anúncios enviados"}. O script cria na próxima execução.`);
+    touch(p);
+    toast(`${plural(jobs.length, "anúncio enviado", "anúncios enviados")}. O script cria na próxima execução.`);
     await loadRemote(true);
     const sec = $("sec-remote"); if(sec) sec.scrollIntoView({behavior:"smooth", block:"start"});
   }catch(e){ toast(e.message); renderSheet(); }
@@ -1660,13 +1902,21 @@ async function copyScript(){
     toast(await copyText(src) ? "Script copiado. Cole em Ferramentas › Scripts da sua MCC." : "Não deu pra copiar. Tente de novo.");
   }catch(e){ toast("Não consegui baixar o script. Abra o SnapADS pelo site."); }
 }
-$("sheet").addEventListener("click", async e => {
+function renameSheet(){
+  const p = cur(), name = ($("sheet-name").value || "").trim();
+  if(!name) return toast("Dê um nome para a planilha.");
+  if(book.sheets.some(x => x !== p && x.name.toLowerCase() === name.toLowerCase())) return toast("Já existe uma planilha com esse nome.");
+  p.name = name; ui.renaming = false; touch(p); renderSheet();
+}
+
+document.addEventListener("click", async e => {
   const t = e.target;
   if(t.closest("[data-send]")) return sendAll(t.closest("[data-send]"));
   if(t.closest("[data-key-save]")){
     const k = $("k-key").value.trim(); setKey(k);
     toast(k ? "Chave salva" : "Chave removida");
-    return loadRemote();
+    loadRemote(true);
+    return pullSheets();
   }
   if(t.closest("[data-copy-script]")) return copyScript();
   if(t.closest("[data-remote-load]")) return loadRemote();
@@ -1682,52 +1932,47 @@ $("sheet").addEventListener("click", async e => {
     try{ await api(`/jobs/${jdel.dataset.jobDel}`, "DELETE"); }catch(err){ toast(err.message); }
     return loadRemote(true);
   }
-});
-// enquanto houver algo esperando o script, confere de minuto em minuto
-setInterval(() => {
-  if(document.visibilityState === "visible" && remote.jobs.some(j => j.status === "pending" || j.status === "sent")) loadRemote(true);
-}, 60e3);
-$("sheet").addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "k-key"){ e.preventDefault(); $("sheet").querySelector("[data-key-save]").click(); } });
-$("sheet").addEventListener("click", e => {
-  const t = e.target, p = cur();
-  const open = t.closest("[data-sheet-open]");
-  if(open){ book.active = open.dataset.sheetOpen; ui.renaming = false; saveSheet(); renderSheet(); return; }
-  if(t.closest("[data-sheet-new]")){ newSheet(suggestName()); ui.renaming = true; saveSheet(); renderSheet(); return; }
+  const z = t.closest("[data-sheet-zip]");
+  if(z){ const p = book.sheets.find(x => x.id === z.dataset.sheetZip); if(p) downloadZip(p); return; }
+  if(t.closest("[data-sheet-new]")){ const p = newSheet(suggestName()); touch(p); ui.renameNext = true; location.hash = "#planilhas/" + p.id; return; }
+  const p = route().id ? cur() : null;
   if(!p) return;
+  // os botões de dentro do resumo do anúncio não abrem/fecham o detalhe
+  if(t.closest("summary .acts")) e.preventDefault();
   const del = t.closest("[data-sheet-del]");
-  if(del){ p.items.splice(+del.dataset.sheetDel, 1); saveSheet(); renderSheet(); return; }
+  if(del){ p.items.splice(+del.dataset.sheetDel, 1); touch(p); renderSheet(); return; }
   const unsend = t.closest("[data-sheet-unsend]");
-  if(unsend){ const i = p.items[+unsend.dataset.sheetUnsend]; delete i.sentAt; delete i.jobId; saveSheet(); renderSheet(); toast("Marcado como não enviado. Clique em Enviar."); return; }
+  if(unsend){ const i = p.items[+unsend.dataset.sheetUnsend]; delete i.sentAt; delete i.jobId; touch(p); renderSheet(); toast("Marcado como não enviado. Clique em Enviar."); return; }
   if(t.closest("[data-sheet-rename]")){ ui.renaming = true; renderSheet(); return; }
   if(t.closest("[data-sheet-rename-cancel]")){ ui.renaming = false; renderSheet(); return; }
   if(t.closest("[data-sheet-rename-ok]")) return renameSheet();
   const one = t.closest("[data-sheet-file]");
   if(one){ const f = sheetFiles(p)[+one.dataset.sheetFile]; if(f) download(f.name, csv(f.head, f.rows)); return; }
-  if(t.closest("[data-sheet-all]")){
-    sheetFiles(p).forEach((f,k) => setTimeout(() => download(f.name, csv(f.head, f.rows)), k * 400));
-    return;
-  }
   const drop = t.closest("[data-sheet-drop]");
   if(drop){
     // dois cliques, para não apagar uma planilha sem querer
     if(!drop.dataset.armed){ drop.dataset.armed = "1"; drop.textContent = "Clique de novo para excluir"; setTimeout(() => { if(drop.isConnected){ delete drop.dataset.armed; drop.textContent = "Excluir"; } }, 3000); return; }
     book.sheets = book.sheets.filter(x => x.id !== p.id);
+    book.dirty = book.dirty.filter(x => x !== p.id);
+    if(!book.gone.includes(p.id)) book.gone.push(p.id);
     book.active = book.sheets.length ? book.sheets[book.sheets.length - 1].id : null;
-    saveSheet(); renderSheet(); toast(`Planilha "${p.name}" excluída`);
+    saveSheet(); schedulePush();
+    toast(`Planilha "${p.name}" excluída`);
+    location.hash = "#planilhas";
   }
 });
-function renameSheet(){
-  const p = cur(), name = ($("sheet-name").value || "").trim();
-  if(!name) return toast("Dê um nome para a planilha.");
-  if(book.sheets.some(x => x !== p && x.name.toLowerCase() === name.toLowerCase())) return toast("Já existe uma planilha com esse nome.");
-  p.name = name; ui.renaming = false; saveSheet(); renderSheet();
-}
-$("sheet").addEventListener("keydown", e => {
+document.addEventListener("keydown", e => {
+  if(e.target.id === "k-key" && e.key === "Enter"){ e.preventDefault(); document.querySelector("[data-key-save]").click(); }
   if(e.target.id === "sheet-name"){
     if(e.key === "Enter"){ e.preventDefault(); renameSheet(); }
     if(e.key === "Escape"){ ui.renaming = false; renderSheet(); }
   }
 });
+// enquanto houver algo esperando o script, confere de minuto em minuto
+setInterval(() => {
+  if(document.visibilityState === "visible" && remote.jobs.some(j => j.status === "pending" || j.status === "sent")) loadRemote(true);
+}, 60e3);
+
 $("btn-sheet-add").addEventListener("click", sheetAdd);
 
 /* ---------- Ajuda ---------- */
@@ -1746,8 +1991,10 @@ setBar();
 
 writeSheetFields(book.fields);
 render();
+lastRoute = location.hash;
 renderSheet();
 loadRemote(true);
+pullSheets();
 
 })();
 </script>

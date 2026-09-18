@@ -12,6 +12,11 @@
 //   POST   /api/jobs/:id/retry    volta um envio com erro (ou travado) para a fila
 //   POST   /api/script/claim      o script pega os pendentes (até 50 contas) e eles viram "sent"
 //   POST   /api/script/report     {results:[{id, ok, error, details}]} fecha como "done" ou "error"
+//
+// Planilhas do usuário (guardadas para ver e baixar de novo em qualquer navegador):
+//   GET    /api/sheets            {sheets:[...], deleted:[ids]}
+//   PUT    /api/sheets/:id        grava a planilha inteira; 409 se a do servidor for mais nova
+//   DELETE /api/sheets/:id        apaga e guarda o id, para outros navegadores apagarem também
 
 import http from "node:http";
 import fs from "node:fs";
@@ -21,7 +26,10 @@ import crypto from "node:crypto";
 const KEY = process.env.SNAPADS_KEY || "";
 const PORT = +process.env.SNAPADS_PORT || 7002;
 const DATA = process.env.SNAPADS_DATA || path.join(process.env.STATE_DIRECTORY || ".", "fila.json");
+const SHEETS = path.join(path.dirname(DATA), "planilhas.json");
 const MAX_BODY = 1 << 20;
+const MAX_SHEET_BODY = 3 << 20;
+const MAX_SHEETS = 300, MAX_SHEET_ITEMS = 500;
 const MAX_JOBS = 500;          // histórico guardado; os mais antigos já concluídos saem primeiro
 const MAX_ACCOUNTS = 50;       // limite do executeInParallel da MCC
 
@@ -30,12 +38,16 @@ if(KEY.length < 24){ console.error("SNAPADS_KEY ausente ou curta demais (mínimo
 /* ---------- Armazenamento ---------- */
 let jobs = [];
 try{ jobs = JSON.parse(fs.readFileSync(DATA, "utf8")).jobs || []; }catch(e){ if(e.code !== "ENOENT") throw e; }
-function save(){
-  // grava num temporário e renomeia: uma queda no meio não corrompe a fila
-  const tmp = DATA + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify({jobs}));
-  fs.renameSync(tmp, DATA);
+let book = {sheets:[], deleted:[]};
+try{ book = Object.assign(book, JSON.parse(fs.readFileSync(SHEETS, "utf8"))); }catch(e){ if(e.code !== "ENOENT") throw e; }
+// grava num temporário e renomeia: uma queda no meio não corrompe o arquivo
+function write(file, data){
+  const tmp = file + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(data));
+  fs.renameSync(tmp, file);
 }
+const save = () => write(DATA, {jobs});
+const saveSheets = () => write(SHEETS, book);
 function trim(){
   if(jobs.length <= MAX_JOBS) return;
   const drop = new Set(jobs.filter(j => j.status === "done" || j.status === "error")
@@ -116,6 +128,16 @@ function cleanItem(it){
   return out;
 }
 
+const ISO = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
+function cleanSheet(id, b){
+  if(!b || typeof b !== "object") throw new Error("Planilha inválida.");
+  if(!ISO.test(b.createdAt || "") || !ISO.test(b.updatedAt || "")) throw new Error("Planilha sem data válida.");
+  if(!Array.isArray(b.items) || b.items.length > MAX_SHEET_ITEMS) throw new Error(`Uma planilha guarda até ${MAX_SHEET_ITEMS} anúncios.`);
+  if(b.items.some(i => !i || typeof i !== "object" || Array.isArray(i) || !Array.isArray(i.headlines) || typeof i.campaign !== "string"))
+    throw new Error("Anúncio da planilha em formato inválido.");
+  return {id, name:str(b.name, 80, "Nome da planilha", {min:1}), createdAt:b.createdAt, updatedAt:b.updatedAt, items:b.items};
+}
+
 /* ---------- HTTP ---------- */
 function authorized(req){
   const got = Buffer.from((req.headers.authorization || "").replace(/^Bearer\s+/i, ""));
@@ -127,13 +149,13 @@ function send(res, code, body){
   res.writeHead(code, {"Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "Content-Length":Buffer.byteLength(s)});
   res.end(s);
 }
-function readBody(req){
+function readBody(req, limit = MAX_BODY){
   return new Promise((ok, fail) => {
     // passou do limite: descarta o resto e só responde no fim, para o cliente receber o 413
     let size = 0; const parts = [];
-    req.on("data", c => { size += c.length; if(size <= MAX_BODY) parts.push(c); });
+    req.on("data", c => { size += c.length; if(size <= limit) parts.push(c); });
     req.on("end", () => {
-      if(size > MAX_BODY) return fail(Object.assign(new Error("Envio grande demais."), {code:413}));
+      if(size > limit) return fail(Object.assign(new Error("Envio grande demais."), {code:413}));
       if(!parts.length) return ok({});
       try{ ok(JSON.parse(Buffer.concat(parts).toString("utf8"))); }
       catch(e){ fail(Object.assign(new Error("JSON inválido."), {code:400})); }
@@ -168,6 +190,29 @@ async function route(req, res){
   }
 
   let mm;
+  if(m === "GET" && p === "/sheets")
+    return send(res, 200, {sheets: book.sheets, deleted: book.deleted.map(d => d.id)});
+
+  if(m === "PUT" && (mm = p.match(/^\/sheets\/([\w-]{1,40})$/))){
+    let sheet;
+    try{ sheet = cleanSheet(mm[1], await readBody(req, MAX_SHEET_BODY)); }
+    catch(e){ if(e.code) throw e; return send(res, 400, {error:e.message}); }
+    if(book.deleted.some(d => d.id === sheet.id)) return send(res, 410, {error:"Essa planilha foi excluída."});
+    const i = book.sheets.findIndex(x => x.id === sheet.id);
+    // dois navegadores mexendo na mesma planilha: vale a mudança mais recente
+    if(i >= 0 && book.sheets[i].updatedAt > sheet.updatedAt) return send(res, 409, {error:"Há uma versão mais nova no servidor.", sheet:book.sheets[i]});
+    if(i < 0 && book.sheets.length >= MAX_SHEETS) return send(res, 400, {error:`Limite de ${MAX_SHEETS} planilhas. Exclua alguma antiga.`});
+    if(i >= 0) book.sheets[i] = sheet; else book.sheets.push(sheet);
+    saveSheets(); return send(res, 200, {ok:true, updatedAt:sheet.updatedAt});
+  }
+
+  if(m === "DELETE" && (mm = p.match(/^\/sheets\/([\w-]{1,40})$/))){
+    book.sheets = book.sheets.filter(x => x.id !== mm[1]);
+    if(!book.deleted.some(d => d.id === mm[1])) book.deleted.push({id:mm[1], at:now()});
+    book.deleted = book.deleted.slice(-2000);
+    saveSheets(); return send(res, 200, {ok:true});
+  }
+
   if(m === "DELETE" && (mm = p.match(/^\/jobs\/([\w-]+)$/))){
     const n = jobs.length;
     jobs = jobs.filter(j => j.id !== mm[1]);
@@ -220,4 +265,4 @@ http.createServer((req, res) => {
     if(!known) console.error(e);
     send(res, known ? e.code : 500, {error: known ? e.message : "Erro interno."});
   });
-}).listen(PORT, "127.0.0.1", () => console.log(`fila do SnapADS em 127.0.0.1:${PORT}, dados em ${DATA}`));
+}).listen(PORT, "127.0.0.1", () => console.log(`fila do SnapADS em 127.0.0.1:${PORT}, dados em ${DATA} e ${SHEETS}`));

@@ -40,7 +40,11 @@ Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, 
 
 ## Planilha para o Google Ads
 
-Cada anúncio gerado vai para uma **planilha com nome**: o botão **Adicionar à planilha** pergunta em qual guardar (uma existente ou uma nova). As planilhas ficam em **Planilhas**, uma aba para cada, com renomear e excluir, e são salvas no `localStorage` do navegador (`snapads-sheets-v2`; a fila única antiga, `snapads-sheet-v1`, vira "Minha planilha" na primeira visita).
+Cada anúncio gerado vai para uma **planilha com nome**: o botão **Adicionar à planilha** pergunta em qual guardar (uma existente ou uma nova).
+
+A tela **Minhas planilhas** (`#planilhas`, botão no topo) lista todas, com anúncios, enviados, produtos, países e datas. Cada planilha abre em `#planilhas/<id>`, com o conteúdo completo de cada anúncio, renomear, excluir, envio e **Baixar (.zip)** com todos os CSVs.
+
+Com a chave salva, as planilhas ficam no servidor (`/var/lib/snapads/planilhas.json`, rotas `/api/sheets`) e sincronizam entre navegadores: cada mudança grava a planilha inteira, e vale a versão alterada por último. Excluídas ficam registradas para sumirem dos outros navegadores também. Sem a chave, ficam só no `localStorage` (`snapads-sheets-v2`). A fila única antiga (`snapads-sheet-v1`) vira "Minha planilha" na primeira visita.
 
 Uma planilha sobe para o Google Ads de dois jeitos:
 
