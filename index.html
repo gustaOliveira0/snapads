@@ -186,7 +186,7 @@ legend .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 textarea{resize:vertical;font-family:var(--mono);font-size:13px;line-height:1.5}
 .hint code{font-family:var(--mono);font-size:11px}
 .field.key label::after{content:"***";color:var(--accent);margin-left:4px;font-family:var(--mono);font-size:11px}
-input[type=text],input[type=number],input[type=password],select,textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:8px 10px;width:100%;min-width:0}
+input[type=text],input[type=number],input[type=password],input[type=search],select,textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:8px 10px;width:100%;min-width:0}
 .field.key input,.field.key select{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--surface)}
 .check{display:flex;align-items:center;gap:8px;font-size:14px;padding:8px 0}
 .check.field{flex-direction:row}
@@ -274,6 +274,9 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 }
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:9px 16px;border-radius:8px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+.tip{position:fixed;z-index:50;max-width:min(320px,calc(100vw - 16px));background:var(--ink);color:var(--ground);font-size:12.5px;line-height:1.45;padding:8px 11px;border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0 / .25);pointer-events:none;margin:0;border:0;inset:auto}
+.tip b{color:inherit}
+.tip code{font-family:var(--mono);font-size:11.5px;background:color-mix(in srgb,var(--ground) 18%,transparent);border-radius:3px;padding:0 3px}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 
@@ -289,7 +292,6 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <div class="actions">
       <button class="btn" id="btn-variation" type="button">Nova variação</button>
       <button class="btn" id="btn-sheet-add" type="button">Adicionar à planilha</button>
-      <button class="btn" type="button" data-help>Como enviar ao Google Ads</button>
       <button class="btn primary" id="btn-copy-all" type="button">Copiar tudo</button>
     </div>
   </header>
@@ -322,7 +324,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       </fieldset>
 
       <fieldset id="sheet-fields">
-        <legend>Planilha Google Ads <button class="link-btn" type="button" data-help>como funciona?</button></legend>
+        <legend>Planilha Google Ads</legend>
         <div class="field full"><label for="s-account">ID da conta Google Ads</label><input type="text" id="s-account" inputmode="numeric" placeholder="123-456-7890"></div>
         <div class="field full"><label for="s-campaign">Campanha</label><input type="text" id="s-campaign"></div>
         <div class="field full"><label for="s-adgroup">Grupo de anúncios</label><input type="text" id="s-adgroup"></div>
@@ -347,6 +349,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
   <div class="screen" id="view-sheets" hidden></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
 
 <dialog class="help pick" id="name-dlg" aria-labelledby="name-title">
   <form id="name-form">
@@ -387,10 +390,11 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 
 <dialog class="help" id="help" aria-labelledby="help-title">
   <div class="help-head">
-    <h2 id="help-title">Como enviar ao Google Ads</h2>
+    <h2 id="help-title">Tutorial: planilhas e envio ao Google Ads</h2>
     <button class="btn" type="button" data-help-close>Fechar</button>
   </div>
   <div class="help-body">
+    <p>Este tutorial fica sempre no botão <b>Tutorial</b> da aba <b>Planilhas</b>. No Gerador, pare o mouse ou clique num campo para ver o que colocar nele.</p>
     <p class="note">O SnapADS cria as campanhas <b>direto nas suas contas do Google Ads</b>, sem subir planilha na mão. Você guarda os anúncios em <b>planilhas</b> aqui e, quando quiser, clica em <b>Enviar</b> na planilha. Um script instalado na sua MCC cria tudo sozinho, de hora em hora. Campanhas novas sempre nascem <b>pausadas</b>.</p>
 
     <h3><span>1</span>Preparação (uma vez só)</h3>
@@ -1947,7 +1951,7 @@ function screenList(){
   const all = book.sheets.flatMap(p => p.items), sent = all.filter(i => i.sentAt).length;
   return `<div class="screen-head">
       <div><h2>Planilhas</h2><p>Veja, edite, baixe e envie as planilhas que você já montou · ${syncBadge()}</p></div>
-      <div class="actions"><button class="btn" type="button" data-help>Como usar</button><button class="btn primary" type="button" data-sheet-new>Nova planilha</button></div>
+      <div class="actions"><button class="btn" type="button" data-help>Tutorial</button><button class="btn primary" type="button" data-sheet-new>Nova planilha</button></div>
     </div>
     <div class="stats">
       <div class="stat"><b>${book.sheets.length}</b><span>${book.sheets.length === 1 ? "planilha" : "planilhas"}</span></div>
@@ -2004,6 +2008,7 @@ function screenDetail(p){
       <div><a class="crumb" href="#planilhas">← Todas as planilhas</a><h2>${esc(p.name)}</h2>
         <p>${plural(p.items.length, "anúncio", "anúncios")} · ${p.items.length - unsent.length} enviados · criada ${fmtDate(p.createdAt)} · alterada ${fmtDate(p.updatedAt)} · ${syncBadge()}</p></div>
       <div class="actions">
+        <button class="btn" type="button" data-help>Tutorial</button>
         <button class="btn" type="button" data-sheet-rename="${p.id}">Renomear</button>
         <button class="btn" type="button" data-sheet-dup="${p.id}">Duplicar</button>
         <button class="btn" type="button" data-sheet-drop="${p.id}">Excluir</button>
@@ -2265,6 +2270,115 @@ setInterval(() => {
 }, 60e3);
 
 $("btn-sheet-add").addEventListener("click", sheetAdd);
+
+/* ---------- Dicas dos campos ----------
+   Aparecem ao clicar para digitar (e ao passar o mouse): o que colocar em cada campo. */
+const TIPS = {
+  "f-product":"Nome do produto como deve aparecer no anúncio, por exemplo <code>ResQVac</code>. Ele entra em 10 títulos; nomes curtos cabem em mais modelos.",
+  "f-country":"País onde a campanha vai rodar. Preenche sozinho o idioma e a moeda, e é o país usado ao criar a campanha.",
+  "f-currency":"Moeda dos preços e descontos em valor. Muda sozinha com o país, mas dá para trocar.",
+  "f-price":"Preço de venda, só o número: <code>24.99</code> ou <code>24,99</code>. Vazio, os textos com preço não aparecem.",
+  "f-guarantee":"Dias de garantia de reembolso, por exemplo <code>30</code>. Vazio, não aparece texto de garantia nem de \"sem risco\".",
+  "f-shipping":"Se o frete é grátis. Com \"Não\", nenhum texto promete frete grátis.",
+  "f-discount":"Desconto em porcentagem, só o número: <code>50</code> vira \"50% Off\". Vazio, sem textos de desconto percentual.",
+  "f-money":"Desconto em valor fixo, por exemplo <code>20</code> para \"Economize $20\". Deixe vazio se não tiver.",
+  "f-type":"Formato do produto (cápsulas, gomas, creme…). Entra em alguns textos e nas unidades da extensão de preço. Use Ecommerce para produto comum.",
+  "f-lang":"Idioma dos textos gerados. Muda sozinho com o país.",
+  "f-sitelinks":"Quantos sitelinks gerar (links extras embaixo do anúncio).",
+  "f-pricext":"Quantos itens de extensão de preço gerar. Para cada um, informe quantidade e preço do pacote.",
+  "f-official":"Marque só se você é o dono da marca ou revendedor autorizado. Afiliado que se passa por site oficial pode ter a conta suspensa.",
+  "f-loc":"Troca o nome do país por <code>{LOCATION(Country)}</code>, que o Google preenche com o país de quem vê o anúncio.",
+  "s-account":"ID da conta do Google Ads onde o anúncio vai ser criado, no formato <code>123-456-7890</code>. Fica no topo do Google Ads, ao lado do nome da conta, e precisa estar dentro da sua MCC.",
+  "s-campaign":"Nome da campanha. Vazio, vira <code>Produto - PAÍS</code>. Se ela já existe na conta, escreva igualzinho, com as mesmas maiúsculas.",
+  "s-adgroup":"Nome do grupo de anúncios dentro da campanha. Vazio, vira o nome do produto.",
+  "s-url":"Página para onde o anúncio leva, começando com <code>https://</code>. Os sitelinks usam a mesma página.",
+  "s-path1":"Opcional, até 15 caracteres, sem espaço. Aparece no link do anúncio: <code>site.com/<b>oferta</b></code>.",
+  "s-path2":"Opcional, até 15 caracteres. Só aparece junto com o Caminho 1: <code>site.com/oferta/<b>hoje</b></code>.",
+  "s-create":"Marque para criar campanha e grupo novos (pausados, só Pesquisa Google, com o país e o idioma acima). Desmarcado, eles já precisam existir na conta com esse nome.",
+  "s-budget":"Quanto a campanha pode gastar por dia, só o número, na moeda da conta: <code>20</code>.",
+  "s-bid":"Estratégia de lances. <b>Maximize clicks</b> é o mais simples para começar; <b>Manual CPC</b> pede o CPC máximo.",
+  "s-cpc":"Quanto você aceita pagar por clique, só o número: <code>0.80</code>. Só vale com Manual CPC.",
+  "s-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.",
+  "k-key":"A chave que liga o app ao servidor e ao script da MCC. Pegue com <code>cat /etc/snapads/fila.env</code> no servidor (o que vem depois de <code>SNAPADS_KEY=</code>).",
+  "sheet-q":"Digite parte do nome da planilha, ou de um produto, campanha ou conta que esteja nela.",
+  "sheet-sort":"Ordem dos cartões: alteradas por último, por nome, por quantidade de anúncios ou pelo que falta enviar.",
+  "name-input":"Nome para reconhecer a planilha depois, por exemplo <code>Lançamento EUA</code> ou <code>Cliente X – Setembro</code>.",
+  "pick-name":"Nome da planilha nova, por exemplo <code>Lançamento EUA</code>. Vazio, vira \"Planilha N\".",
+  "e-product":"Nome do produto, só para identificar o anúncio aqui. Não muda os textos.",
+  "e-country":"País da campanha nova. Define a localização e a moeda no Google Ads.",
+  "e-lang":"Idioma de quem vai ver a campanha nova.",
+  "e-sitelinks":"Um sitelink por linha: <code>Título | Linha 1 | Linha 2</code>. Título até 25 caracteres, linhas até 35. As duas linhas vão juntas ou nenhuma.",
+  "e-callouts":"Uma frase curta por linha, até 25 caracteres: <code>Frete Grátis</code>, <code>Pagamento Seguro</code>.",
+  "e-snippets":"Tipos do produto, um por linha, até 25 caracteres. De 3 a 10 valores, senão não vai. Evite texto promocional aqui.",
+  "e-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla."
+};
+// campos do editor que valem o mesmo que no formulário
+["account","campaign","adgroup","url","path1","path2","create","budget","bid","cpc"].forEach(k => TIPS["e-" + k] = TIPS["s-" + k]);
+function tipFor(el){
+  const id = el.id || "";
+  if(TIPS[id]) return TIPS[id];
+  const pre = [
+    [/^f-pq-/, "Quantos itens vêm nesse pacote, por exemplo <code>3</code> para \"3 frascos\"."],
+    [/^f-pp-/, "Preço total desse pacote, só o número: <code>59.90</code>."],
+    [/^e-h-/, `Título do anúncio, até ${LIMITS.h} caracteres. O Google combina os títulos entre si, então cada um precisa fazer sentido sozinho e não pode repetir outro.`],
+    [/^e-d-/, `Descrição, até ${LIMITS.d} caracteres. Frase completa, que funcione em qualquer ordem.`],
+    [/^o-h-/, `Título com o nome do produto, até ${LIMITS.h} caracteres. Pode editar: o que está na tela é o que vai para a planilha.`],
+    [/^o-k-/, `Título sem o nome do produto (gancho de oferta), até ${LIMITS.h} caracteres. Pode editar à vontade.`],
+    [/^o-d-/, `Descrição, até ${LIMITS.d} caracteres. Pode editar.`],
+    [/^o-s-\d+-0$/, `Título do sitelink, até ${LIMITS.slt} caracteres.`],
+    [/^o-s-\d+-[12]$/, `Linha de descrição do sitelink, até ${LIMITS.sll} caracteres.`],
+    [/^o-c-/, `Callout: frase curta de benefício, até ${LIMITS.call} caracteres.`],
+    [/^o-n-/, `Valor do snippet estruturado, até ${LIMITS.snip} caracteres.`],
+    [/^o-p-/, `Item da promoção, até ${LIMITS.promo} caracteres.`],
+    [/^o-x-\d+-0$/, `Cabeçalho do item de preço, até ${LIMITS.ph} caracteres.`],
+    [/^o-x-\d+-1$/, `Descrição do item de preço, até ${LIMITS.pd} caracteres.`]
+  ].find(([re]) => re.test(id));
+  return pre ? pre[1] : "";
+}
+const tip = $("tip");
+let tipEl = null;
+function placeTip(){
+  if(!tipEl) return;
+  const r = tipEl.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  // com espaço à direita (formulário do gerador no computador), fica ao lado e não tapa o próximo campo
+  const edge = (tipEl.closest("form.panel") || tipEl).getBoundingClientRect().right;
+  if(edge + 12 + w <= innerWidth - 8){
+    tip.style.left = edge + 12 + "px";
+    tip.style.top = Math.max(8, Math.min(r.top + r.height / 2 - h / 2, innerHeight - h - 8)) + "px";
+    return;
+  }
+  const below = r.bottom + 8 + h <= innerHeight - 8;
+  tip.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+  tip.style.top = (below ? r.bottom + 8 : Math.max(8, r.top - h - 8)) + "px";
+}
+function showTip(el){
+  const text = tipFor(el);
+  if(!text) return hideTip();
+  // dentro de uma janela aberta, a dica precisa morar nela para ficar por cima
+  const host = el.closest("dialog[open]") || document.body;
+  if(tip.parentNode !== host) host.appendChild(tip);
+  tip.innerHTML = text; tip.hidden = false; tipEl = el;
+  el.setAttribute("aria-describedby", "tip");
+  placeTip();
+}
+function hideTip(){
+  if(tipEl) tipEl.removeAttribute("aria-describedby");
+  tip.hidden = true; tipEl = null;
+}
+const tipTarget = t => t && t.closest && t.closest("input:not([type=radio]),select,textarea");
+document.addEventListener("focusin", e => { const el = tipTarget(e.target); el ? showTip(el) : hideTip(); });
+document.addEventListener("focusout", () => setTimeout(() => { if(!tipTarget(document.activeElement)) hideTip(); }, 0));
+// ao passar o mouse também, sem roubar a dica do campo em que se está digitando
+document.addEventListener("mouseover", e => {
+  const el = tipTarget(e.target);
+  const typing = tipTarget(document.activeElement);
+  if(el && !typing) showTip(el);
+  else if(!el && !typing && tipEl) hideTip();
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !tip.hidden) hideTip(); });
+addEventListener("scroll", placeTip, true);
+addEventListener("resize", placeTip);
+document.addEventListener("close", hideTip, true);
 
 /* ---------- Ajuda ---------- */
 const help = $("help");

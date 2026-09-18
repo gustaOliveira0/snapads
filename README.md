@@ -51,7 +51,7 @@ Uma planilha sobe para o Google Ads de dois jeitos:
 - **Envio direto** (padrão): **Enviar N para o Google Ads** manda os anúncios ainda não enviados da planilha aberta para o script da MCC, que cria tudo nas contas. A planilha continua guardada, com cada anúncio marcado pela data de envio. Veja a seção seguinte.
 - **Upload manual**: os botões numerados baixam um CSV por tipo para *Ferramentas › Ações em massa › Uploads*.
 
-O botão **Como enviar ao Google Ads** abre o tutorial completo dentro do SnapADS: preparação (chave e instalação do script), primeiro teste, uso no dia a dia, status e erros comuns.
+O botão **Tutorial**, na aba **Planilhas**, abre o tutorial completo dentro do SnapADS (ele não aparece no Gerador). Cada campo do formulário e do editor mostra uma dica do que preencher ao receber o foco ou o mouse. O tutorial cobre preparação (chave e instalação do script), primeiro teste, uso no dia a dia, status e erros comuns.
 
 Os CSVs do upload manual:
 
