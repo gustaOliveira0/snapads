@@ -40,9 +40,11 @@ Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, 
 
 ## Planilha para o Google Ads
 
-A fila de anúncios (botão **Adicionar à planilha**) sobe para o Google Ads de dois jeitos:
+Cada anúncio gerado vai para uma **planilha com nome**: o botão **Adicionar à planilha** pergunta em qual guardar (uma existente ou uma nova). As planilhas ficam em **Planilhas**, uma aba para cada, com renomear e excluir, e são salvas no `localStorage` do navegador (`snapads-sheets-v2`; a fila única antiga, `snapads-sheet-v1`, vira "Minha planilha" na primeira visita).
 
-- **Envio direto** (padrão): **Enviar para o Google Ads** manda a fila para o script da MCC, que cria tudo nas contas. Veja a seção seguinte.
+Uma planilha sobe para o Google Ads de dois jeitos:
+
+- **Envio direto** (padrão): **Enviar N para o Google Ads** manda os anúncios ainda não enviados da planilha aberta para o script da MCC, que cria tudo nas contas. A planilha continua guardada, com cada anúncio marcado pela data de envio. Veja a seção seguinte.
 - **Upload manual**: os botões numerados baixam um CSV por tipo para *Ferramentas › Ações em massa › Uploads*.
 
 O botão **Como enviar ao Google Ads** abre o tutorial completo dentro do SnapADS: preparação (chave e instalação do script), primeiro teste, uso no dia a dia, status e erros comuns.

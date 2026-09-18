@@ -79,6 +79,7 @@ function cleanItem(it){
   if(!/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(url)) throw new Error("URL final inválida.");
   const out = {
     account: account.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3"),
+    sheet: str(it.sheet || "", 100, "Planilha"),      // só para exibir de onde veio
     campaign: str(it.campaign, 255, "Campanha", {min:1}),
     adgroup: str(it.adgroup, 255, "Grupo de anúncios", {min:1}),
     url,
