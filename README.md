@@ -40,13 +40,14 @@ Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, 
 
 ## Planilha para o Google Ads
 
-Em vez de copiar linha por linha, dá para subir os anúncios pelo upload em massa do Google Ads (*Ferramentas › Ações em massa › Uploads*).
+A fila de anúncios (botão **Adicionar à planilha**) sobe para o Google Ads de dois jeitos:
 
-O botão **Como usar a planilha** abre o passo a passo completo dentro do próprio SnapADS, inclusive o que fazer quando a prévia do Google mostra erro.
+- **Envio direto** (padrão): **Enviar para o Google Ads** manda a fila para o script da MCC, que cria tudo nas contas. Veja a seção seguinte.
+- **Upload manual**: os botões numerados baixam um CSV por tipo para *Ferramentas › Ações em massa › Uploads*.
 
-1. Preencha a seção **Planilha Google Ads** do formulário: campanha, grupo de anúncios, URL final e caminhos. Campanha e grupo em branco viram `Produto - PAÍS` e `Produto`.
-2. Clique em **Adicionar à planilha**. Repita para outros produtos ou países: a fila fica salva no navegador.
-3. Clique em **Baixar todos** e envie os arquivos um por vez, na ordem dos números.
+O botão **Como enviar ao Google Ads** abre o tutorial completo dentro do SnapADS: preparação (chave e instalação do script), primeiro teste, uso no dia a dia, status e erros comuns.
+
+Os CSVs do upload manual:
 
 | Arquivo | Conteúdo |
 | --- | --- |
@@ -57,7 +58,7 @@ O botão **Como usar a planilha** abre o passo a passo completo dentro do própr
 | `snapads-N-callouts.csv` | callouts no nível do grupo |
 | `snapads-N-snippets.csv` | snippet estruturado com cabeçalho `Types` (precisa de 3 a 10 valores) |
 
-As colunas seguem os modelos oficiais do Google (https://support.google.com/google-ads/answer/10702525). O anúncio aceita no máximo 15 títulos, então vão para a planilha 7 com o nome do produto e 8 ganchos, sempre com pelo menos 3 sem inserção de local. Na tela, esses títulos ficam marcados com uma barra laranja. Promoção e preço não têm modelo de upload em massa e continuam sendo copiados à mão.
+As colunas seguem os modelos oficiais do Google (https://support.google.com/google-ads/answer/10702525). O anúncio aceita no máximo 15 títulos, então vão 7 com o nome do produto e 8 ganchos, sempre com pelo menos 3 sem inserção de local. Na tela, esses títulos ficam marcados com uma barra laranja. Palavras-chave só vão no envio direto. Promoção e preço não vão em nenhum dos dois e continuam sendo copiados à mão.
 
 ## Envio direto ao Google Ads
 

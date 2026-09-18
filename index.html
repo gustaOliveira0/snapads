@@ -256,69 +256,77 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <button class="btn" type="button" data-help-close>Fechar</button>
   </div>
   <div class="help-body">
-    <p class="note">O SnapADS cria os anúncios <b>direto nas suas contas</b>. Você monta a fila aqui, clica em <b>Enviar para o Google Ads</b>, e um script instalado na sua MCC cria tudo na próxima execução. Campanhas novas sempre nascem <b>pausadas</b>.</p>
+    <p class="note">O SnapADS cria as campanhas <b>direto nas suas contas do Google Ads</b>, sem subir planilha na mão. Você monta a fila aqui e clica em <b>Enviar para o Google Ads</b>. Um script instalado na sua MCC cria tudo sozinho, de hora em hora. Campanhas novas sempre nascem <b>pausadas</b>.</p>
 
-    <h3><span>0</span>Na primeira vez: instale o script</h3>
+    <h3><span>1</span>Preparação (uma vez só)</h3>
     <ol>
-      <li>Adicione um anúncio à planilha (passo 3). No fim da página aparece o campo <b>Chave do SnapADS</b>: cole a chave que você recebeu e clique em <b>Salvar</b>.</li>
-      <li>Clique em <b>Copiar script do Google Ads</b>. O script já vai com o endereço e a chave.</li>
-      <li>Na <b>conta administradora (MCC)</b>, abra <b>Ferramentas › Ações em massa › Scripts</b>, crie um script novo, apague o conteúdo de exemplo e cole.</li>
-      <li>Clique em <b>Autorizar</b> e depois em <b>Executar</b> uma vez. Com a fila vazia, o registro mostra "Fila vazia."</li>
-      <li>Em <b>Frequência</b>, escolha <b>A cada hora</b>. Pronto: daqui em diante é só enviar pelo app.</li>
+      <li><b>Pegue a chave.</b> Ela fica no servidor do SnapADS. Quem tem acesso ao servidor pega com:<br><code>ssh -p 22022 root@108.174.151.220 cat /etc/snapads/fila.env</code><br>A chave é o que vem depois de <code>SNAPADS_KEY=</code>. Não compartilhe: ela dá acesso à fila.</li>
+      <li><b>Monte a primeira fila.</b> Gere um anúncio qualquer e clique em <b>Adicionar à planilha</b>. O campo da chave só aparece quando a fila tem algo.</li>
+      <li><b>Salve a chave.</b> No fim da página, em <b>Chave do SnapADS</b>, cole a chave e clique em <b>Salvar</b>. Ela fica guardada neste navegador.</li>
+      <li><b>Copie o script.</b> Clique em <b>Copiar script do Google Ads</b>. Ele já vai com o endereço e a chave.</li>
+      <li><b>Instale na MCC.</b>
+        <ol>
+          <li>Entre no Google Ads na <b>conta administradora (MCC)</b>, não numa conta comum.</li>
+          <li>Abra <b>Ferramentas › Ações em massa › Scripts</b> e clique no <b>+</b>.</li>
+          <li>Apague o código de exemplo, cole o script e dê um nome, como "SnapADS".</li>
+          <li>Clique em <b>Autorizar</b> e aceite as permissões.</li>
+          <li>Clique em <b>Executar</b>. O registro deve mostrar <code>Fila vazia.</code> Se mostrar "Chave inválida", salve a chave e copie o script de novo.</li>
+          <li>Em <b>Frequência</b>, escolha <b>A cada hora</b> e salve.</li>
+        </ol>
+      </li>
     </ol>
-    <p>A chave dá acesso à fila. Não compartilhe, e não cole o script em contas de terceiros.</p>
 
-    <h3><span>1</span>Gere o anúncio</h3>
-    <p>Preencha o produto como sempre e use <b>Nova variação</b> até gostar dos textos. Pode editar qualquer linha: o envio usa o texto que está na tela.</p>
-    <p>Um anúncio aceita no máximo 15 títulos. Os que vão ficam com uma <b>barra laranja</b> à esquerda: 7 com o nome do produto e 8 sem.</p>
+    <h3><span>2</span>Primeiro teste</h3>
+    <p>Faça numa conta sem importância, para ver o caminho inteiro funcionando.</p>
+    <ol>
+      <li>Preencha o produto e o país como sempre.</li>
+      <li>Em <b>Planilha Google Ads</b>, preencha: <b>ID da conta</b> de teste (<code>123-456-7890</code>, dentro da MCC), <b>Campanha</b> <code>Teste SnapADS</code>, <b>URL final</b> e duas ou três <b>palavras-chave</b>. Marque <b>Criar a campanha e o grupo</b>, com orçamento baixo e "Maximize clicks".</li>
+      <li>Clique em <b>Adicionar à planilha</b> e depois em <b>Enviar para o Google Ads</b>. O anúncio aparece em <b>Envios ao Google Ads</b> como <b>na fila</b>.</li>
+      <li>Para não esperar a hora cheia, abra o script na MCC e clique em <b>Executar</b>.</li>
+      <li>Aqui, clique em <b>Atualizar</b>. O status vira <b>criado</b>, ou <b>erro</b> com o motivo embaixo.</li>
+      <li>Na conta de teste, confira a campanha "Teste SnapADS": pausada, com grupo, palavras-chave, anúncio, sitelinks e callouts.</li>
+    </ol>
 
-    <h3><span>2</span>Diga onde o anúncio entra</h3>
-    <p>Na seção <b>Planilha Google Ads</b> do formulário:</p>
-    <ul>
-      <li><b>ID da conta</b>: a conta onde o anúncio vai ser criado, no formato <code>123-456-7890</code>. Ela precisa estar dentro da MCC onde o script está.</li>
-      <li><b>Campanha</b> e <b>Grupo de anúncios</b>: em branco, viram <code>Produto - PAÍS</code> e <code>Produto</code>.</li>
-      <li><b>URL final</b>: obrigatória, começando com <code>https://</code>. Os sitelinks usam essa mesma URL.</li>
-      <li><b>Caminho 1 e 2</b>: opcionais, até 15 caracteres cada (o <code>/oferta/hoje</code> que aparece no link).</li>
-      <li><b>Palavras-chave</b>: uma por linha. <code>[assim]</code> é exata, <code>"assim"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.</li>
-    </ul>
-    <p>Então escolha uma das duas situações:</p>
+    <h3><span>3</span>Uso no dia a dia</h3>
+    <ol>
+      <li><b>Gere o anúncio.</b> Use <b>Nova variação</b> até gostar dos textos. Pode editar qualquer linha: o envio usa o texto que está na tela. Os títulos que vão ficam com uma <b>barra laranja</b>: 7 com o nome do produto e 8 sem (o limite do Google é 15).</li>
+      <li><b>Diga onde entra.</b> Preencha a seção <b>Planilha Google Ads</b> (detalhes abaixo).</li>
+      <li><b>Monte a fila.</b> Clique em <b>Adicionar à planilha</b>. Troque produto, país ou conta e adicione de novo quantas vezes quiser. Até ser enviada, a fila fica só neste navegador.</li>
+      <li><b>Envie.</b> Clique em <b>Enviar para o Google Ads</b>. Em até 1 hora está tudo criado. A lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
+      <li><b>Ative.</b> Na conta, confira localização, idioma, orçamento e palavras-chave e só então ative a campanha. Promoção e extensões de preço não vão no envio: copie essas seções à mão.</li>
+    </ol>
+
+    <h3><span>i</span>Os campos da planilha</h3>
     <table>
-      <tr><td>Campanha nova</td><td>Marque <b>Criar a campanha e o grupo</b> e informe orçamento diário e lances (com Manual CPC, também o CPC máximo). Ela é criada <b>pausada</b>, só na Pesquisa Google, com o país e o idioma do formulário. Se já existir uma campanha com esse nome na conta, o anúncio entra nela.</td></tr>
-      <tr><td>Campanha que já existe</td><td>Deixe desmarcado e escreva o nome da campanha e do grupo <b>exatamente</b> como estão no Google Ads, com as mesmas maiúsculas e espaços.</td></tr>
+      <tr><td>ID da conta</td><td>A conta onde o anúncio vai ser criado, no formato <code>123-456-7890</code>. Precisa estar dentro da MCC onde o script está.</td></tr>
+      <tr><td>Campanha e grupo</td><td>Em branco, viram <code>Produto - PAÍS</code> e <code>Produto</code>.</td></tr>
+      <tr><td>URL final</td><td>Obrigatória, começando com <code>https://</code>. Os sitelinks usam a mesma URL.</td></tr>
+      <tr><td>Caminho 1 e 2</td><td>Opcionais, até 15 caracteres cada (o <code>/oferta/hoje</code> do link).</td></tr>
+      <tr><td>Palavras-chave</td><td>Uma por linha. <code>[assim]</code> é exata, <code>"assim"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.</td></tr>
+      <tr><td>Criar a campanha e o grupo</td><td>Marcado: cria campanha <b>pausada</b>, só na Pesquisa Google, com o país e o idioma do formulário, orçamento diário e lances (Manual CPC pede o CPC máximo). Se já existir uma campanha com esse nome na conta, o anúncio entra nela.<br>Desmarcado: campanha e grupo precisam existir na conta com o nome <b>exato</b>, com as mesmas maiúsculas e espaços.</td></tr>
     </table>
 
-    <h3><span>3</span>Monte a fila</h3>
-    <p>Clique em <b>Adicionar à planilha</b>. Troque o produto, o país ou a conta, gere de novo e adicione outra vez. Cada clique vira um anúncio na lista do fim da página.</p>
-    <p>Enquanto não é enviada, a fila fica salva <b>só neste navegador</b>.</p>
-
-    <h3><span>4</span>Envie</h3>
-    <p>Clique em <b>Enviar para o Google Ads</b>. A fila sai deste navegador e aparece em <b>Envios ao Google Ads</b>, com o status de cada anúncio:</p>
+    <h3><span>✓</span>O que cada status quer dizer</h3>
     <table>
-      <tr><td>na fila</td><td>Esperando a próxima execução do script (até 1 hora). Para criar na hora, abra o script na MCC e clique em Executar.</td></tr>
+      <tr><td>na fila</td><td>Esperando a próxima execução do script (até 1 hora). Para criar na hora, clique em Executar no script da MCC.</td></tr>
       <tr><td>com o script</td><td>O script pegou e está criando.</td></tr>
       <tr><td>criado</td><td>Tudo foi criado na conta. Campanha nova fica pausada.</td></tr>
-      <tr><td>erro</td><td>Nada daquele anúncio foi criado. O motivo aparece embaixo. Corrija e clique em <b>Tentar de novo</b>, ou remova e envie de novo.</td></tr>
+      <tr><td>erro</td><td>Nada daquele anúncio foi criado. O motivo aparece embaixo. Corrija e clique em <b>Tentar de novo</b>.</td></tr>
+      <tr><td>sem resposta</td><td>O script pegou há mais de 2 horas e não respondeu. Confira na conta antes de tentar de novo, para não duplicar.</td></tr>
     </table>
-    <p>Cada anúncio é criado de uma vez só: ou entra tudo (campanha, grupo, palavras-chave, anúncio, sitelinks, callouts e snippets), ou não entra nada.</p>
-
-    <h3><span>5</span>Depois de criado</h3>
-    <ul>
-      <li><b>Promoção e preço</b>: não vão no envio. Copie essas seções à mão.</li>
-      <li>Confira localização, idioma, orçamento e palavras-chave, e só então <b>ative a campanha</b>.</li>
-      <li>A revisão de políticas do Google acontece depois da criação. Um texto pode ser reprovado mesmo aparecendo como "criado" aqui.</li>
-    </ul>
-
-    <h3><span>↓</span>Sem o script: upload manual</h3>
-    <p>Os botões numerados baixam um CSV por tipo. No Google Ads, abra <b>Ferramentas › Ações em massa › Uploads</b>, envie o arquivo 1, peça a <b>prévia</b>, clique em <b>Aplicar</b>, e repita na ordem dos números. <b>A ordem importa</b>: o anúncio só entra num grupo que já existe, e o grupo só entra numa campanha que já existe. Palavras-chave não vão nos CSVs. Depois, clique em <b>Limpar</b>: subir o mesmo arquivo de novo cria tudo em dobro.</p>
+    <p>Cada anúncio entra de uma vez: campanha, grupo, palavras-chave, anúncio, sitelinks, callouts e snippets são criados juntos, ou nada é criado. A revisão de políticas do Google vem depois: um texto pode ser reprovado mesmo aparecendo como "criado" aqui.</p>
 
     <h3><span>?</span>Erros comuns</h3>
     <table>
       <tr><td>Conta não está nesta MCC</td><td>O ID da conta está errado, ou a conta não está vinculada à MCC onde o script roda.</td></tr>
-      <tr><td>Campanha ou grupo não existe</td><td>O nome não bate com o da conta. Corrija o nome, ou marque "Criar a campanha e o grupo".</td></tr>
-      <tr><td>Chave inválida</td><td>A chave salva no app ou no script não é a do servidor. Salve de novo e copie o script outra vez.</td></tr>
+      <tr><td>Campanha ou grupo não existe</td><td>O nome não bate com o da conta. Corrija, ou marque "Criar a campanha e o grupo".</td></tr>
+      <tr><td>Chave inválida</td><td>A chave salva aqui ou no script não é a do servidor. Salve de novo e copie o script outra vez.</td></tr>
       <tr><td>Texto longo demais ou reprovado</td><td>Encurte a linha no SnapADS (o contador fica vermelho), remova o envio e mande de novo.</td></tr>
-      <tr><td>Sem resposta</td><td>O script pegou o anúncio mas não devolveu o resultado. Confira na conta se ele foi criado antes de clicar em Tentar de novo, senão pode duplicar.</td></tr>
+      <tr><td>Botão de enviar apagado</td><td>Falta salvar a chave, no fim da página.</td></tr>
     </table>
+
+    <h3><span>↓</span>Sem o script: upload manual</h3>
+    <p>Se preferir subir na mão, os botões numerados na planilha baixam um CSV por tipo. No Google Ads, abra <b>Ferramentas › Ações em massa › Uploads</b>, envie o arquivo 1, peça a <b>prévia</b>, clique em <b>Aplicar</b> e repita na ordem dos números. A ordem importa: o anúncio só entra num grupo que já existe, e o grupo só entra numa campanha que já existe. Palavras-chave não vão nos CSVs. Depois clique em <b>Limpar</b>, porque subir o mesmo arquivo de novo cria tudo em dobro.</p>
   </div>
 </dialog>
 
