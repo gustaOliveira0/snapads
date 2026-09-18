@@ -1,0 +1,26 @@
+[Unit]
+Description=SnapADS — fila de envios ao Google Ads
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/node /opt/snapads/fila.mjs
+# SNAPADS_KEY fica fora do repositório, gerada no primeiro deploy
+EnvironmentFile=/etc/snapads/fila.env
+Environment=SNAPADS_PORT=7002
+# usuário descartável; a fila fica em /var/lib/snapads/fila.json
+DynamicUser=yes
+StateDirectory=snapads
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

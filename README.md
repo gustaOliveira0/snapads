@@ -32,6 +32,10 @@ Modelos sem dado preenchido ou acima do limite de caracteres são descartados an
 
 Na escolha dos títulos, uma palavra relevante aparece no máximo 2 vezes no conjunto (números e preço, 3 vezes) e frases com quase as mesmas palavras de uma já escolhida são descartadas. Se faltar texto para preencher as vagas, esses limites afrouxam em passes seguintes.
 
+Cada idioma tem modelos que não dependem de desconto, preço ou garantia, então os 10 títulos com o nome do produto e as 4 descrições saem completos mesmo com o formulário quase vazio.
+
+**Nova variação** embaralha todas as seções de uma vez: títulos, descrições, sitelinks, callouts, snippets, promoção e extensões de preço. Cada seção usa uma semente derivada do contador de variação, então um clique troca todo o conjunto.
+
 Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, sueco, dinamarquês e finlandês. Mercados: 22 países, com a moeda e o idioma preenchidos automaticamente.
 
 ## Planilha para o Google Ads
@@ -54,6 +58,28 @@ O botão **Como usar a planilha** abre o passo a passo completo dentro do própr
 | `snapads-N-snippets.csv` | snippet estruturado com cabeçalho `Types` (precisa de 3 a 10 valores) |
 
 As colunas seguem os modelos oficiais do Google (https://support.google.com/google-ads/answer/10702525). O anúncio aceita no máximo 15 títulos, então vão para a planilha 7 com o nome do produto e 8 ganchos, sempre com pelo menos 3 sem inserção de local. Na tela, esses títulos ficam marcados com uma barra laranja. Promoção e preço não têm modelo de upload em massa e continuam sendo copiados à mão.
+
+## Envio direto ao Google Ads
+
+Em vez de baixar os CSVs, o botão **Enviar para o Google Ads** cria tudo nas contas sem upload manual:
+
+```
+SnapADS (navegador) ──POST /api/jobs──▶ fila no VPS ◀──claim / report── script na MCC ──▶ contas
+```
+
+- `server/fila.mjs`: fila em Node, sem dependências, atrás do nginx em `/api/`. Serviço `snapads-fila`, usuário descartável do systemd, dados em `/var/lib/snapads/fila.json`.
+- `google-ads/snapads-google-ads.js`: script para a MCC. A cada execução pega os pendentes (até 50 contas), cria em paralelo e devolve o resultado. O app copia o script já com o endereço e a chave (botão **Copiar script do Google Ads**).
+- Cada anúncio vai numa única chamada `AdsApp.mutateAll` sem falha parcial: orçamento, campanha **pausada** (só Pesquisa Google, país e idioma), grupo, palavras-chave, RSA, sitelinks, callouts e snippets entram juntos ou nada entra.
+- Campanha e grupo são procurados pelo nome. Existindo, o anúncio entra neles; não existindo, só são criados se "Criar a campanha e o grupo" estiver marcado.
+- App e script usam a mesma chave (`SNAPADS_KEY`), gerada no servidor no primeiro deploy: `ssh -p 22022 root@108.174.151.220 cat /etc/snapads/fila.env`.
+
+Status de cada envio: `pending` (na fila) → `sent` (o script pegou) → `done` ou `error`. Um envio que ficou em `sent` por mais de 2 horas aparece como "sem resposta" e pode voltar para a fila, mas só depois de conferir na conta, porque parte pode ter sido criada.
+
+Teste local da fila:
+
+```
+SNAPADS_KEY=uma-chave-com-pelo-menos-24-chars SNAPADS_PORT=7102 node server/fila.mjs
+```
 
 ## Uso
 
@@ -81,6 +107,6 @@ Para mudar os textos, edite o objeto `L` em `index.html`.
 ./deploy/enviar.sh root@outro-host 22    # outro destino
 ```
 
-O script envia `index.html` para `/var/www/snapads/` e recarrega o nginx. O vhost usado está em `deploy/nginx-snapads.conf` (site estático em `snapads.108-174-151-220.sslip.io`, certificado Let's Encrypt via `certbot certonly --webroot -w /var/www/html`).
+O script envia `index.html` e o script do Google Ads para `/var/www/snapads/`, a fila para `/opt/snapads/`, instala o serviço `snapads-fila` e o vhost, gera a chave na primeira vez e recarrega o nginx. O vhost usado está em `deploy/nginx-snapads.conf` (site estático em `snapads.108-174-151-220.sslip.io`, certificado Let's Encrypt via `certbot certonly --webroot -w /var/www/html`).
 
 Esse vhost **não** é `default_server` — o `default_server` da máquina pertence ao easycookies e não deve ser tomado.
