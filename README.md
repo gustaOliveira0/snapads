@@ -42,7 +42,7 @@ Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, 
 
 Cada anúncio gerado vai para uma **planilha com nome**: o botão **Adicionar à planilha** pergunta em qual guardar (uma existente ou uma nova).
 
-A tela **Minhas planilhas** (`#planilhas`, botão no topo) lista todas, com anúncios, enviados, produtos, países e datas. Cada planilha abre em `#planilhas/<id>`, com o conteúdo completo de cada anúncio, renomear, excluir, envio e **Baixar (.zip)** com todos os CSVs.
+A aba **Planilhas** (`#planilhas`, ao lado de **Gerador** no topo) é o painel: números gerais, busca (nome, produto, campanha, conta), ordenação e, em cada planilha, abrir, renomear, duplicar, baixar (.zip) e excluir. Cada planilha abre em `#planilhas/<id>`, onde cada anúncio mostra o conteúdo completo e pode ser **editado** (todos os campos, com limite de caracteres e validação), **movido** ou **copiado** para outra planilha, removido ou marcado para envio de novo.
 
 Com a chave salva, as planilhas ficam no servidor (`/var/lib/snapads/planilhas.json`, rotas `/api/sheets`) e sincronizam entre navegadores: cada mudança grava a planilha inteira, e vale a versão alterada por último. Excluídas ficam registradas para sumirem dos outros navegadores também. Sem a chave, ficam só no `localStorage` (`snapads-sheets-v2`). A fila única antiga (`snapads-sheet-v1`) vira "Minha planilha" na primeira visita.
 

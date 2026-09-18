@@ -80,10 +80,40 @@ dialog.pick{width:min(460px,calc(100vw - 32px))}
 .sheet-bar h3 small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .sheet-bar input{flex:1 1 200px}
 .sheet-bar .btn{padding:7px 11px;font-size:13px}
-/* tela Minhas planilhas: o topo troca os botões do gerador pelo de voltar */
-#btn-gen{display:none}
-body[data-view="sheets"] #btn-gen{display:inline-flex}
-body[data-view="sheets"] #btn-variation,body[data-view="sheets"] #btn-sheet-add,body[data-view="sheets"] #btn-copy-all,body[data-view="sheets"] #btn-sheets{display:none}
+/* abas do topo: Gerador | Planilhas */
+.views{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;align-self:center}
+.views a{padding:6px 14px;border-radius:6px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap}
+.views a:hover{color:var(--ink)}
+.views a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+.views small{font-family:var(--mono);font-size:12px;margin-left:4px;color:var(--accent)}
+body[data-view="sheets"] #btn-variation,body[data-view="sheets"] #btn-sheet-add,body[data-view="sheets"] #btn-copy-all{display:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-family:var(--mono);font-size:24px;font-weight:500;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.hot b{color:var(--accent)}
+@media (max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:1 1 220px}
+.toolbar select{flex:0 1 200px;width:auto}
+.sheet-card .actions .btn[data-armed]{border-color:var(--over);color:var(--over)}
+dialog.edit{width:min(860px,calc(100vw - 32px))}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:6px}
+.edit-grid .full{grid-column:1/-1}
+@media (max-width:620px){.edit-grid{grid-template-columns:minmax(0,1fr)}}
+.efield{display:flex;flex-direction:column;gap:4px;min-width:0}
+.efield label{font-size:12px;font-weight:600;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+.efield label .cnt{font-weight:400}
+.efield.over input{border-color:var(--over)}
+.efield.near input{border-color:var(--near)}
+.eline{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center}
+.eline span.n{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+.eline.over input{border-color:var(--over)}
+.eline.near input{border-color:var(--near)}
+.elines{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.edit-errs{background:color-mix(in srgb,var(--over) 10%,var(--surface));border:1px solid var(--over);border-radius:8px;padding:8px 12px 8px 28px;color:var(--ink);font-size:13px;margin:10px 0}
+.edit-foot{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);margin:14px -18px -20px;padding:12px 18px;display:flex;justify-content:flex-end;gap:8px}
+.pill.edited{color:var(--near)}
 .screen{display:flex;flex-direction:column;gap:18px}
 .screen-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .screen-head h2{font-family:var(--display);font-stretch:112%;font-weight:600;font-size:26px;margin:0;line-height:1.1;overflow-wrap:anywhere}
@@ -127,7 +157,6 @@ details.ad summary .acts .btn{padding:6px 11px;font-size:13px}
   .ad-body{padding-left:16px}
 }
 .link-btn{border:0;background:none;padding:0;color:var(--link);font-size:12px;text-decoration:underline;text-transform:none;letter-spacing:0;font-family:var(--body);font-weight:500}
-#btn-sheets small{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:6px}
 .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .logo{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:30px;letter-spacing:-.02em;margin:0;line-height:1}
 .logo span{color:var(--accent)}
@@ -252,13 +281,14 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
   <header class="top">
     <div class="brand">
       <h1 class="logo">Snap<span>ADS</span></h1>
-      <span class="tag">Títulos, descrições e extensões para Google Ads, dentro do limite de caracteres</span>
+      <nav class="views" aria-label="Seções do SnapADS">
+        <a href="#" id="tab-gen">Gerador</a>
+        <a href="#planilhas" id="tab-sheets">Planilhas <small id="sheet-count"></small></a>
+      </nav>
     </div>
     <div class="actions">
-      <a class="btn" id="btn-gen" href="#">← Voltar ao gerador</a>
       <button class="btn" id="btn-variation" type="button">Nova variação</button>
       <button class="btn" id="btn-sheet-add" type="button">Adicionar à planilha</button>
-      <a class="btn" id="btn-sheets" href="#planilhas">Minhas planilhas <small id="sheet-count"></small></a>
       <button class="btn" type="button" data-help>Como enviar ao Google Ads</button>
       <button class="btn primary" id="btn-copy-all" type="button">Copiar tudo</button>
     </div>
@@ -318,6 +348,29 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 </div>
 <div class="toast" id="toast" role="status"></div>
 
+<dialog class="help pick" id="name-dlg" aria-labelledby="name-title">
+  <form id="name-form">
+    <div class="help-head">
+      <h2 id="name-title">Nome da planilha</h2>
+      <button class="btn" type="button" data-dlg-close>Cancelar</button>
+    </div>
+    <div class="help-body">
+      <div class="efield" style="margin:10px 0 14px"><label for="name-input">Nome</label><input type="text" id="name-input" maxlength="80" autocomplete="off" required></div>
+      <div class="pick-foot"><button class="btn primary" type="submit" id="name-ok">Salvar</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="help edit" id="edit-dlg" aria-labelledby="edit-title">
+  <form id="edit-form" novalidate>
+    <div class="help-head">
+      <h2 id="edit-title">Editar anúncio</h2>
+      <button class="btn" type="button" data-dlg-close>Cancelar</button>
+    </div>
+    <div class="help-body" id="edit-body"></div>
+  </form>
+</dialog>
+
 <dialog class="help pick" id="pick" aria-labelledby="pick-title">
   <form id="pick-form">
     <div class="help-head">
@@ -327,7 +380,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <div class="help-body">
       <p id="pick-sum"></p>
       <div class="pick-list" id="pick-list"></div>
-      <div class="pick-foot"><button class="btn primary" type="submit">Adicionar</button></div>
+      <div class="pick-foot"><button class="btn primary" type="submit" id="pick-ok">Adicionar</button></div>
     </div>
   </form>
 </dialog>
@@ -343,7 +396,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <h3><span>1</span>Preparação (uma vez só)</h3>
     <ol>
       <li><b>Pegue a chave.</b> Ela fica no servidor do SnapADS. Quem tem acesso ao servidor pega com:<br><code>ssh -p 22022 root@108.174.151.220 cat /etc/snapads/fila.env</code><br>A chave é o que vem depois de <code>SNAPADS_KEY=</code>. Não compartilhe: ela dá acesso à fila.</li>
-      <li><b>Abra Minhas planilhas.</b> No topo, clique em <b>Minhas planilhas</b>. No fim da tela fica o campo <b>Chave do SnapADS</b>.</li>
+      <li><b>Abra a aba Planilhas.</b> No topo, ao lado de <b>Gerador</b>, clique em <b>Planilhas</b>. No fim da tela fica o campo <b>Chave do SnapADS</b>.</li>
       <li><b>Salve a chave.</b> Cole a chave e clique em <b>Salvar</b>. A partir daí suas planilhas ficam guardadas no servidor.</li>
       <li><b>Copie o script.</b> Clique em <b>Copiar script do Google Ads</b>. Ele já vai com o endereço e a chave.</li>
       <li><b>Instale na MCC.</b>
@@ -363,7 +416,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <ol>
       <li>Preencha o produto e o país como sempre.</li>
       <li>Em <b>Planilha Google Ads</b>, preencha: <b>ID da conta</b> de teste (<code>123-456-7890</code>, dentro da MCC), <b>Campanha</b> <code>Teste SnapADS</code>, <b>URL final</b> e duas ou três <b>palavras-chave</b>. Marque <b>Criar a campanha e o grupo</b>, com orçamento baixo e "Maximize clicks".</li>
-      <li>Clique em <b>Adicionar à planilha</b>, escolha <b>Nova planilha</b> com o nome "Teste" e clique em <b>Adicionar</b>. Depois, em <b>Minhas planilhas</b>, abra a "Teste" e clique em <b>Enviar 1 para o Google Ads</b>. O anúncio aparece em <b>Envios ao Google Ads</b> como <b>na fila</b>.</li>
+      <li>Clique em <b>Adicionar à planilha</b>, escolha <b>Nova planilha</b> com o nome "Teste" e clique em <b>Adicionar</b>. Depois, na aba <b>Planilhas</b>, abra a "Teste" e clique em <b>Enviar 1 para o Google Ads</b>. O anúncio aparece em <b>Envios ao Google Ads</b> como <b>na fila</b>.</li>
       <li>Para não esperar a hora cheia, abra o script na MCC e clique em <b>Executar</b>.</li>
       <li>Aqui, clique em <b>Atualizar</b>. O status vira <b>criado</b>, ou <b>erro</b> com o motivo embaixo.</li>
       <li>Na conta de teste, confira a campanha "Teste SnapADS": pausada, com grupo, palavras-chave, anúncio, sitelinks e callouts.</li>
@@ -374,17 +427,28 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <li><b>Gere o anúncio.</b> Use <b>Nova variação</b> até gostar dos textos. Pode editar qualquer linha: o envio usa o texto que está na tela. Os títulos que vão ficam com uma <b>barra laranja</b>: 7 com o nome do produto e 8 sem (o limite do Google é 15).</li>
       <li><b>Diga onde entra.</b> Preencha a seção <b>Planilha Google Ads</b> (detalhes abaixo).</li>
       <li><b>Guarde numa planilha.</b> Clique em <b>Adicionar à planilha</b> e escolha em qual: uma que já existe, ou <b>Nova planilha</b> com o nome que quiser (por exemplo, "Lançamento EUA" ou "Cliente X"). Gere o próximo anúncio e adicione de novo, na mesma planilha ou em outra.</li>
-      <li><b>Envie a planilha.</b> Em <b>Minhas planilhas</b>, no topo, abra a planilha e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados. Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
+      <li><b>Envie a planilha.</b> Na aba <b>Planilhas</b>, abra a planilha e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados. Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
       <li><b>Ative.</b> Na conta, confira localização, idioma, orçamento e palavras-chave e só então ative a campanha. Promoção e extensões de preço não vão no envio: copie essas seções à mão.</li>
     </ol>
 
-    <h3><span>▦</span>Minhas planilhas</h3>
-    <p>O botão <b>Minhas planilhas</b>, no topo, abre a tela com todas as planilhas que você já criou, da mais recente para a mais antiga. Cada cartão mostra quantos anúncios tem, quantos já foram enviados, os produtos, os países e as datas.</p>
+    <h3><span>▦</span>A aba Planilhas</h3>
+    <p>No topo ficam duas abas: <b>Gerador</b>, onde você cria os anúncios, e <b>Planilhas</b>, o painel com tudo o que você já guardou.</p>
     <ul>
-      <li><b>Abrir</b> mostra os anúncios da planilha. Clique num anúncio para ver tudo o que foi gerado: títulos, descrições, palavras-chave, sitelinks, callouts, snippets e destino.</li>
-      <li><b>Baixar (.zip)</b> traz a planilha inteira num arquivo, com um CSV por tipo, quantas vezes você quiser.</li>
-      <li><b>Nova planilha</b>, <b>Renomear</b> e <b>Excluir</b> (dois cliques) ficam na mesma tela.</li>
-      <li>Enviar <b>não apaga</b> nada: cada anúncio fica marcado como <b>enviado</b>, com a data. Um próximo envio da mesma planilha manda só os novos. Para mandar de novo um já enviado, clique em <b>Enviar de novo</b> nele (isso cria outro anúncio igual na conta).</li>
+      <li><b>Números gerais</b>: quantas planilhas, quantos anúncios, quantos já foram enviados e quantos faltam enviar.</li>
+      <li><b>Busca e ordem</b>: ache uma planilha pelo nome dela, ou pelo produto, campanha ou conta de algum anúncio. Ordene por alteração, nome, tamanho ou pelo que falta enviar.</li>
+      <li><b>Em cada planilha</b>: Abrir, Renomear, Duplicar (a cópia começa sem nada enviado), Baixar (.zip com todos os CSVs) e Excluir (pede confirmação).</li>
+    </ul>
+    <p>Dentro de uma planilha, cada anúncio abre com um clique para mostrar tudo o que foi gerado, e tem estes botões:</p>
+    <table>
+      <tr><td>Editar</td><td>Muda qualquer coisa do anúncio: conta, campanha, grupo, URL, caminhos, criação da campanha (orçamento, lances, país, idioma), títulos, descrições, palavras-chave, sitelinks, callouts e snippets. Os contadores mostram o limite de caracteres, e o SnapADS não deixa salvar título repetido ou texto grande demais.</td></tr>
+      <tr><td>Mover</td><td>Leva o anúncio para outra planilha (ou para uma nova).</td></tr>
+      <tr><td>Copiar</td><td>Faz uma cópia em outra planilha, ou nesta mesma, para criar uma variação e editar.</td></tr>
+      <tr><td>Enviar de novo</td><td>Só em anúncios já enviados: volta a contar como não enviado, para o próximo envio criar de novo (cria outro anúncio na conta).</td></tr>
+      <tr><td>Remover</td><td>Tira o anúncio da planilha.</td></tr>
+    </table>
+    <ul>
+      <li>Enviar <b>não apaga</b> nada: cada anúncio fica marcado como <b>enviado</b>, com a data. O próximo envio da mesma planilha manda só os novos.</li>
+      <li>Editar um anúncio já enviado <b>não muda o Google Ads</b>: ele fica marcado como "editado após o envio". Para criar a versão editada, clique em <b>Enviar de novo</b> e envie.</li>
       <li>Com a chave salva, as planilhas ficam <b>guardadas no servidor</b> (selo "✓ salvo no servidor"). Elas continuam lá se você limpar o navegador, e aparecem em qualquer navegador onde você salvar a mesma chave. Sem a chave, ficam só neste navegador.</li>
     </ul>
 
@@ -414,7 +478,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <tr><td>Campanha ou grupo não existe</td><td>O nome não bate com o da conta. Corrija, ou marque "Criar a campanha e o grupo".</td></tr>
       <tr><td>Chave inválida</td><td>A chave salva aqui ou no script não é a do servidor. Salve de novo e copie o script outra vez.</td></tr>
       <tr><td>Texto longo demais ou reprovado</td><td>Encurte a linha no SnapADS (o contador fica vermelho), remova o envio e mande de novo.</td></tr>
-      <tr><td>Botão de enviar apagado</td><td>Falta salvar a chave (fim da tela Minhas planilhas), ou todos os anúncios da planilha já foram enviados.</td></tr>
+      <tr><td>Botão de enviar apagado</td><td>Falta salvar a chave (fim da aba Planilhas), ou todos os anúncios da planilha já foram enviados.</td></tr>
       <tr><td>Selo "não salvo no servidor"</td><td>O servidor não respondeu. As planilhas continuam neste navegador e são gravadas lá na próxima mudança ou visita.</td></tr>
     </table>
 
@@ -1503,44 +1567,210 @@ function sheetAdd(){
 }
 const sameAd = (a, b) => (a.account || "") === (b.account || "") && a.campaign === b.campaign && a.adgroup === b.adgroup && a.headlines.join() === b.headlines.join() && a.descs.join() === b.descs.join();
 
-/* ---------- Escolher a planilha ---------- */
+/* ---------- Escolher a planilha ----------
+   A mesma janela serve para adicionar um anúncio novo, mover ou copiar um que já está numa planilha. */
 let picking = null;
 const suggestName = () => { let n = book.sheets.length + 1; while(book.sheets.some(p => p.name === "Planilha " + n)) n++; return "Planilha " + n; };
-function openPick(item){
-  picking = item;
-  const c = cur();
+const nameTaken = (name, except) => book.sheets.some(x => x !== except && x.name.toLowerCase() === name.toLowerCase());
+function openPick(item, opts = {}){
+  const mode = opts.mode || "add", from = opts.from || null;
+  picking = {item, mode, from, index:opts.index};
+  const c = mode === "add" ? cur() : null;
+  $("pick-title").textContent = {add:"Adicionar à planilha", move:"Mover para outra planilha", copy:"Copiar para uma planilha"}[mode];
+  $("pick-ok").textContent = {add:"Adicionar", move:"Mover", copy:"Copiar"}[mode];
   $("pick-sum").textContent = `${item.campaign} › ${item.adgroup}${item.account ? " · conta " + item.account : ""}`;
-  $("pick-list").innerHTML = book.sheets.map(p => `<label class="pick-opt">
-      <input type="radio" name="pick" value="${p.id}" ${c && p.id === c.id ? "checked" : ""}>
-      <span><b>${esc(p.name)}</b><small>${p.items.length} ${p.items.length === 1 ? "anúncio" : "anúncios"}${p.items.some(i => sameAd(i, item)) ? " · já tem este anúncio" : ""}</small></span>
+  const options = book.sheets.filter(p => !(mode === "move" && p === from));
+  $("pick-list").innerHTML = options.map((p, k) => `<label class="pick-opt">
+      <input type="radio" name="pick" value="${p.id}" ${(c ? p.id === c.id : k === 0) ? "checked" : ""}>
+      <span><b>${esc(p.name)}${p === from ? " (esta planilha)" : ""}</b><small>${plural(p.items.length, "anúncio", "anúncios")}${p !== from && p.items.some(i => sameAd(i, item)) ? " · já tem este anúncio" : ""}</small></span>
     </label>`).join("") + `<label class="pick-opt">
-      <input type="radio" name="pick" value="" ${c ? "" : "checked"}>
+      <input type="radio" name="pick" value="" ${options.length ? "" : "checked"}>
       <span><b>Nova planilha</b><input type="text" id="pick-name" maxlength="80" placeholder="${esc(suggestName())}" autocomplete="off"></span>
     </label>`;
   $("pick").showModal();
-  if(!c) $("pick-name").focus();
+  if(!options.length) $("pick-name").focus();
 }
 function confirmPick(){
-  const item = picking; if(!item) return;
+  if(!picking) return;
+  const {item, mode, from, index} = picking;
   const sel = $("pick").querySelector("input[name=pick]:checked");
   let p;
   if(sel && sel.value){
     p = book.sheets.find(x => x.id === sel.value);
-    if(p.items.some(i => sameAd(i, item))) return toast(`Esse anúncio já está na planilha "${p.name}".`);
+    // copiar para a própria planilha é o jeito de fazer uma variação para editar
+    if(p !== from && p.items.some(i => sameAd(i, item))) return toast(`Esse anúncio já está na planilha "${p.name}".`);
   }else{
     const name = $("pick-name").value.trim() || suggestName();
-    if(book.sheets.some(x => x.name.toLowerCase() === name.toLowerCase())) return toast("Já existe uma planilha com esse nome.");
+    if(nameTaken(name)) return toast("Já existe uma planilha com esse nome.");
     p = newSheet(name);
   }
-  p.items.push({...item, addedAt:new Date().toISOString()}); book.active = p.id; touch(p);
+  const t = new Date().toISOString();
+  if(mode === "move"){
+    from.items.splice(index, 1); touch(from);
+    p.items.push(item);
+  }else{
+    const copy = JSON.parse(JSON.stringify(item));
+    delete copy.sentAt; delete copy.jobId; delete copy.editedAt;
+    p.items.push({...copy, addedAt:t});
+  }
+  touch(p);
+  if(mode === "add") book.active = p.id;
   picking = null; $("pick").close();
   renderSheet();
-  toast(`Adicionado à planilha "${p.name}"`);
+  toast({add:`Adicionado à planilha "${p.name}"`, move:`Movido para "${p.name}"`, copy:`Copiado para "${p.name}"`}[mode]);
 }
 $("pick").addEventListener("submit", e => { e.preventDefault(); confirmPick(); });
 $("pick").addEventListener("click", e => { if(e.target.closest("[data-pick-close]") || e.target === $("pick")) $("pick").close(); });
 // digitar o nome já escolhe "Nova planilha"
 $("pick").addEventListener("focusin", e => { if(e.target.id === "pick-name") e.target.closest("label").querySelector("input[type=radio]").checked = true; });
+
+/* ---------- Nome da planilha (nova, renomear, duplicar) ---------- */
+let naming = null;
+function askName(title, value, okLabel, done){
+  naming = done;
+  $("name-title").textContent = title; $("name-ok").textContent = okLabel;
+  $("name-input").value = value;
+  $("name-dlg").showModal();
+  $("name-input").focus(); $("name-input").select();
+}
+$("name-dlg").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("name-input").value.trim();
+  if(!name) return toast("Dê um nome para a planilha.");
+  if(naming && naming(name) !== false){ naming = null; $("name-dlg").close(); }
+});
+
+/* ---------- Editar um anúncio da planilha ---------- */
+let editing = null;
+const EDIT_LIMITS = {headline:LIMITS.h, desc:LIMITS.d};
+function efield(id, label, value, opts = {}){
+  const lim = opts.limit;
+  return `<div class="efield ${opts.full ? "full" : ""} ${lim ? rowState(value, lim) : ""}" ${lim ? `data-limit="${lim}"` : ""}>
+    <label for="${id}">${label}${lim ? `<span class="cnt">${countHtml(value, lim)}</span>` : ""}</label>
+    ${opts.select ? `<select id="${id}">${opts.select.map(([v,t]) => `<option value="${esc(v)}" ${v === value ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`
+      : opts.area ? `<textarea id="${id}" rows="${opts.rows || 4}" spellcheck="false" placeholder="${esc(opts.placeholder || "")}">${esc(value)}</textarea>`
+      : `<input type="text" id="${id}" value="${esc(value)}" spellcheck="false" ${opts.max ? `maxlength="${opts.max}"` : ""} placeholder="${esc(opts.placeholder || "")}">`}
+  </div>`;
+}
+function elines(prefix, values, n, limit){
+  return `<div class="elines">${Array.from({length:n}, (_, k) => {
+    const v = values[k] || "";
+    return `<div class="eline ${rowState(v, limit)}" data-limit="${limit}"><span class="n">${k+1}</span><input type="text" id="${prefix}-${k}" value="${esc(v)}" spellcheck="false"><span class="cnt">${countHtml(v, limit)}</span></div>`;
+  }).join("")}</div>`;
+}
+function openEdit(p, index){
+  const i = p.items[index];
+  editing = {p, index};
+  const c = i.create || {}, country = itemCountry(i) || "US";
+  const kw = (i.keywords || []).map(k => k.match === "EXACT" ? `[${k.text}]` : k.match === "PHRASE" ? `"${k.text}"` : k.text).join("\n");
+  $("edit-title").textContent = `Editar anúncio · ${i.campaign}`;
+  $("edit-body").innerHTML = `
+    ${i.sentAt ? `<p class="note">Este anúncio já foi enviado em ${fmtDate(i.sentAt)}. Editar aqui não muda o que já está no Google Ads: depois de salvar, use <b>Enviar de novo</b> para criar a versão editada.</p>` : ""}
+    <h3><span>1</span>Onde entra</h3>
+    <div class="edit-grid">
+      ${efield("e-account", "ID da conta", i.account || "", {placeholder:"123-456-7890"})}
+      ${efield("e-product", "Produto", i.product || "")}
+      ${efield("e-campaign", "Campanha", i.campaign)}
+      ${efield("e-adgroup", "Grupo de anúncios", i.adgroup)}
+      ${efield("e-url", "URL final", i.url, {full:true, placeholder:"https://"})}
+      ${efield("e-path1", "Caminho 1", i.path1 || "", {max:15})}
+      ${efield("e-path2", "Caminho 2", i.path2 || "", {max:15})}
+    </div>
+    <label class="check"><input type="checkbox" id="e-create" ${i.create ? "checked" : ""}>Criar a campanha e o grupo</label>
+    <div class="edit-grid" id="e-create-box" ${i.create ? "" : "hidden"}>
+      ${efield("e-budget", "Orçamento diário", c.budget != null ? String(c.budget) : "")}
+      ${efield("e-bid", "Lances", c.bid || "Maximize clicks", {select:["Maximize clicks","Maximize Conversions","Manual CPC"].map(x => [x,x])})}
+      ${efield("e-cpc", "CPC máximo (Manual CPC)", c.cpc != null ? String(c.cpc) : "")}
+      ${efield("e-country", "País", country, {select:COUNTRIES.map(x => [x.id, x.name])})}
+      ${efield("e-lang", "Idioma", c.lang || "en", {select:Object.entries(LANGS)})}
+    </div>
+    <h3><span>2</span>Títulos <small style="font-weight:400;color:var(--muted)">(mínimo 3, até ${LIMITS.h} caracteres)</small></h3>
+    ${elines("e-h", i.headlines, 15, LIMITS.h)}
+    <h3><span>3</span>Descrições <small style="font-weight:400;color:var(--muted)">(mínimo 2, até ${LIMITS.d} caracteres)</small></h3>
+    ${elines("e-d", i.descs, 4, LIMITS.d)}
+    <h3><span>4</span>Palavras-chave e extensões</h3>
+    <div class="edit-grid">
+      ${efield("e-keywords", "Palavras-chave (uma por linha: [exata], \"frase\", ampla)", kw, {area:true, full:true, rows:4})}
+      ${efield("e-sitelinks", "Sitelinks (um por linha: Título | Linha 1 | Linha 2)", (i.sitelinks || []).map(g => g.filter((x, k) => k === 0 || x).join(" | ")).join("\n"), {area:true, full:true, rows:5})}
+      ${efield("e-callouts", "Callouts (um por linha, até 25)", (i.callouts || []).join("\n"), {area:true, rows:5})}
+      ${efield("e-snippets", "Snippets, cabeçalho Types (um por linha, 3 a 10)", (i.snippets || []).join("\n"), {area:true, rows:5})}
+    </div>
+    <div id="edit-errs"></div>
+    <div class="edit-foot"><button class="btn" type="button" data-dlg-close>Cancelar</button><button class="btn primary" type="submit">Salvar alterações</button></div>`;
+  $("edit-dlg").showModal();
+  $("edit-dlg").scrollTop = 0;
+}
+function saveEdit(){
+  if(!editing) return;
+  const {p, index} = editing, old = p.items[index];
+  const v = id => ($(id).value || "").trim();
+  const lines = id => v(id).split(/\r?\n/).map(x => x.trim().replace(/\s+/g, " ")).filter(Boolean);
+  const errs = [];
+  const account = v("e-account") ? accountId(v("e-account")) : "";
+  if(v("e-account") && !account) errs.push("O ID da conta tem 10 dígitos, como 123-456-7890.");
+  if(!v("e-campaign")) errs.push("A campanha precisa de um nome.");
+  if(!v("e-adgroup")) errs.push("O grupo de anúncios precisa de um nome.");
+  if(!/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(v("e-url"))) errs.push("A URL final precisa começar com https:// e ter um domínio.");
+  const long = (arr, lim, what) => arr.forEach(t => { if(!isEst(t) && effLen(t) > lim) errs.push(`${what} com mais de ${lim} caracteres: "${t}"`); });
+  const headlines = Array.from({length:15}, (_, k) => v("e-h-" + k)).filter(Boolean);
+  const descs = Array.from({length:4}, (_, k) => v("e-d-" + k)).filter(Boolean);
+  if(headlines.length < 3) errs.push("O anúncio precisa de pelo menos 3 títulos.");
+  if(descs.length < 2) errs.push("O anúncio precisa de pelo menos 2 descrições.");
+  long(headlines, LIMITS.h, "Título"); long(descs, LIMITS.d, "Descrição");
+  const dup = arr => arr.find((t, k) => arr.findIndex(x => x.toLowerCase() === t.toLowerCase()) !== k);
+  if(dup(headlines)) errs.push(`Título repetido: "${dup(headlines)}". O Google recusa títulos iguais no mesmo anúncio.`);
+  if(dup(descs)) errs.push(`Descrição repetida: "${dup(descs)}".`);
+  const keywords = parseKeywords(v("e-keywords"));
+  keywords.forEach(k => { if(k.text.length > 80) errs.push(`Palavra-chave com mais de 80 caracteres: "${k.text}"`); });
+  const sitelinks = lines("e-sitelinks").map(l => { const g = l.split("|").map(x => x.trim()); return [g[0] || "", g[1] || "", g[2] || ""]; });
+  sitelinks.forEach(g => {
+    if(!g[0]) errs.push("Todo sitelink precisa de título (o texto antes do primeiro |).");
+    if(effLen(g[0]) > LIMITS.slt) errs.push(`Título de sitelink com mais de ${LIMITS.slt} caracteres: "${g[0]}"`);
+    [g[1], g[2]].forEach(t => { if(effLen(t) > LIMITS.sll) errs.push(`Linha de sitelink com mais de ${LIMITS.sll} caracteres: "${t}"`); });
+    if(!!g[1] !== !!g[2]) errs.push(`O sitelink "${g[0]}" precisa das duas linhas ou de nenhuma.`);
+  });
+  if(sitelinks.length > 20) errs.push("Máximo de 20 sitelinks.");
+  const callouts = lines("e-callouts"), snippets = lines("e-snippets");
+  long(callouts, LIMITS.call, "Callout"); long(snippets, LIMITS.snip, "Snippet");
+  if(callouts.length > 20) errs.push("Máximo de 20 callouts.");
+  if(snippets.length > 10) errs.push("Máximo de 10 snippets.");
+  let create = null;
+  if($("e-create").checked){
+    const budget = parseNum(v("e-budget")), bid = v("e-bid"), cpc = parseNum(v("e-cpc"));
+    const country = COUNTRIES.find(x => x.id === v("e-country"));
+    if(!(budget > 0)) errs.push("Informe o orçamento diário da campanha.");
+    if(bid === "Manual CPC" && !(cpc > 0)) errs.push("Com Manual CPC, informe o CPC máximo.");
+    create = {budget, bid, lang:v("e-lang"), geo:country.geo, country:country.id, cpc: bid === "Manual CPC" ? cpc : null};
+  }
+  if(errs.length){
+    $("edit-errs").innerHTML = `<ul class="edit-errs">${[...new Set(errs)].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    $("edit-errs").scrollIntoView({block:"center"});
+    return;
+  }
+  const item = {...old, account, product:v("e-product"), campaign:v("e-campaign"), adgroup:v("e-adgroup"), url:v("e-url"),
+    path1:v("e-path1").replace(/\s+/g, "-"), path2:v("e-path2").replace(/\s+/g, "-"),
+    headlines, descs, keywords, sitelinks, callouts, snippets, create,
+    country: create ? create.country : (old.country || ""), editedAt:new Date().toISOString()};
+  p.items[index] = item; touch(p);
+  editing = null; $("edit-dlg").close();
+  renderSheet();
+  toast("Anúncio salvo");
+}
+$("edit-dlg").addEventListener("submit", e => { e.preventDefault(); saveEdit(); });
+$("edit-dlg").addEventListener("change", e => { if(e.target.id === "e-create") $("e-create-box").hidden = !e.target.checked; });
+// contador ao vivo nos campos com limite
+$("edit-dlg").addEventListener("input", e => {
+  const box = e.target.closest("[data-limit]"); if(!box) return;
+  const lim = +box.dataset.limit, val = e.target.value;
+  box.classList.remove("over", "near");
+  const st = rowState(val, lim); if(st) box.classList.add(st);
+  const cnt = box.querySelector(".cnt"); if(cnt) cnt.innerHTML = countHtml(val, lim);
+});
+// fechar: botão Cancelar ou clique fora da caixa, nas duas janelas
+// fechar: Cancelar (ou Esc). Só a janela de nome fecha clicando fora; na edição, um clique errado perderia o que foi digitado
+["edit-dlg", "name-dlg"].forEach(id => $(id).addEventListener("click", e => {
+  if(e.target.closest("[data-dlg-close]") || (id === "name-dlg" && e.target === $(id))) $(id).close();
+}));
 
 function sheetFiles(p){
   const items = p ? p.items : [];
@@ -1625,7 +1855,7 @@ function downloadZip(p){
 }
 
 /* ---------- Telas ---------- */
-const ui = {renaming:false, renameNext:false};
+const ui = {q:"", sort:"recent"};
 const fmtDate = iso => iso ? new Date(iso).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"}) : "—";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const route = () => { const m = location.hash.match(/^#planilhas(?:\/([\w-]+))?/); return m ? {view:"sheets", id:m[1] || null} : {view:"gen"}; };
@@ -1679,27 +1909,57 @@ function remoteSection(filterSheet){
   </section>`;
 }
 
-function screenList(){
-  const cards = book.sheets.slice().sort((a,b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")).map(p => {
-    const sent = p.items.filter(i => i.sentAt).length, unsent = p.items.length - sent;
-    const accounts = [...new Set(p.items.map(i => i.account).filter(Boolean))];
-    const countries = [...new Set(p.items.map(itemCountry).filter(Boolean))];
-    const products = [...new Set(p.items.map(i => i.product).filter(Boolean))];
+function sheetStats(p){
+  const sent = p.items.filter(i => i.sentAt).length;
+  return {sent, unsent:p.items.length - sent,
+    accounts:[...new Set(p.items.map(i => i.account).filter(Boolean))],
+    countries:[...new Set(p.items.map(itemCountry).filter(Boolean))],
+    products:[...new Set(p.items.map(i => i.product).filter(Boolean))]};
+}
+function sheetCards(){
+  const q = ui.q.trim().toLowerCase();
+  const list = book.sheets.filter(p => !q || [p.name, ...p.items.flatMap(i => [i.product, i.campaign, i.adgroup, i.account])]
+    .some(x => x && String(x).toLowerCase().includes(q)));
+  const by = {recent:(a,b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""), name:(a,b) => a.name.localeCompare(b.name, "pt-BR"),
+    size:(a,b) => b.items.length - a.items.length, todo:(a,b) => sheetStats(b).unsent - sheetStats(a).unsent}[ui.sort];
+  const cards = list.sort(by).map(p => {
+    const st = sheetStats(p);
     return `<article class="sheet-card">
       <h3><a href="#planilhas/${p.id}">${esc(p.name)}</a></h3>
-      <div class="nums"><span><b>${p.items.length}</b>${p.items.length === 1 ? "anúncio" : "anúncios"}</span><span><b>${sent}</b>enviados</span><span><b>${unsent}</b>a enviar</span></div>
-      ${products.length ? `<p class="tags">Produtos: ${esc(products.slice(0, 5).join(", "))}${products.length > 5 ? "…" : ""}</p>` : ""}
-      ${countries.length || accounts.length ? `<p class="tags">${countries.length ? "Países: " + esc(countries.join(", ")) : ""}${countries.length && accounts.length ? " · " : ""}${accounts.length ? plural(accounts.length, "conta", "contas") : ""}</p>` : ""}
+      <div class="nums"><span><b>${p.items.length}</b>${p.items.length === 1 ? "anúncio" : "anúncios"}</span><span><b>${st.sent}</b>enviados</span><span><b>${st.unsent}</b>a enviar</span></div>
+      ${st.products.length ? `<p class="tags">Produtos: ${esc(st.products.slice(0, 5).join(", "))}${st.products.length > 5 ? "…" : ""}</p>` : ""}
+      ${st.countries.length || st.accounts.length ? `<p class="tags">${st.countries.length ? "Países: " + esc(st.countries.join(", ")) : ""}${st.countries.length && st.accounts.length ? " · " : ""}${st.accounts.length ? plural(st.accounts.length, "conta", "contas") : ""}</p>` : ""}
       <p class="tags">Criada ${fmtDate(p.createdAt)} · alterada ${fmtDate(p.updatedAt)}</p>
-      <div class="actions"><a class="btn" href="#planilhas/${p.id}">Abrir</a><button class="btn" type="button" data-sheet-zip="${p.id}" ${p.items.length ? "" : "disabled"}>Baixar (.zip)</button></div>
+      <div class="actions">
+        <a class="btn primary" href="#planilhas/${p.id}">Abrir</a>
+        <button class="btn" type="button" data-sheet-rename="${p.id}">Renomear</button>
+        <button class="btn" type="button" data-sheet-dup="${p.id}">Duplicar</button>
+        <button class="btn" type="button" data-sheet-zip="${p.id}" ${p.items.length ? "" : "disabled"}>Baixar</button>
+        <button class="btn" type="button" data-sheet-drop="${p.id}">Excluir</button>
+      </div>
     </article>`;
   }).join("");
+  if(cards) return `<div class="sheet-grid">${cards}</div>`;
+  return q ? `<div class="empty-screen"><p>Nenhuma planilha com "<b>${esc(ui.q)}</b>".</p></div>`
+    : `<div class="empty-screen"><p><b>Nenhuma planilha ainda.</b></p><p>No Gerador, crie um anúncio e clique em <b>Adicionar à planilha</b>, ou clique em <b>Nova planilha</b> aqui.</p></div>`;
+}
+function screenList(){
+  const all = book.sheets.flatMap(p => p.items), sent = all.filter(i => i.sentAt).length;
   return `<div class="screen-head">
-      <div><a class="crumb" href="#">← Voltar ao gerador</a><h2>Minhas planilhas</h2>
-        <p>${plural(book.sheets.length, "planilha", "planilhas")} · ${syncBadge()}</p></div>
+      <div><h2>Planilhas</h2><p>Veja, edite, baixe e envie as planilhas que você já montou · ${syncBadge()}</p></div>
       <div class="actions"><button class="btn" type="button" data-help>Como usar</button><button class="btn primary" type="button" data-sheet-new>Nova planilha</button></div>
     </div>
-    ${cards ? `<div class="sheet-grid">${cards}</div>` : `<div class="empty-screen"><p><b>Nenhuma planilha ainda.</b></p><p>No gerador, crie um anúncio e clique em <b>Adicionar à planilha</b>. Ela aparece aqui, guardada para enviar ou baixar quando quiser.</p></div>`}
+    <div class="stats">
+      <div class="stat"><b>${book.sheets.length}</b><span>${book.sheets.length === 1 ? "planilha" : "planilhas"}</span></div>
+      <div class="stat"><b>${all.length}</b><span>anúncios guardados</span></div>
+      <div class="stat"><b>${sent}</b><span>enviados ao Google Ads</span></div>
+      <div class="stat ${all.length - sent ? "hot" : ""}"><b>${all.length - sent}</b><span>a enviar</span></div>
+    </div>
+    ${book.sheets.length ? `<div class="toolbar">
+      <input type="search" id="sheet-q" value="${esc(ui.q)}" placeholder="Buscar por planilha, produto, campanha ou conta" aria-label="Buscar planilhas">
+      <select id="sheet-sort" aria-label="Ordenar">${[["recent","Alteradas por último"],["name","Nome (A–Z)"],["size","Mais anúncios"],["todo","Mais a enviar"]].map(([v,t]) => `<option value="${v}" ${ui.sort === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+    </div>` : ""}
+    <div id="sheet-cards">${sheetCards()}</div>
     ${remoteSection()}
     ${connectPanel()}`;
 }
@@ -1722,30 +1982,43 @@ function adBody(i){
 function screenDetail(p){
   const unsent = p.items.filter(i => !i.sentAt), noAcc = unsent.filter(i => !i.account).length, key = getKey();
   const files = sheetFiles(p);
-  const head = ui.renaming
-    ? `<div class="sheet-bar" style="padding:0;border:0"><input type="text" id="sheet-name" value="${esc(p.name)}" maxlength="80" aria-label="Nome da planilha"><button class="btn primary" type="button" data-sheet-rename-ok>Salvar</button><button class="btn" type="button" data-sheet-rename-cancel>Cancelar</button></div>`
-    : `<h2>${esc(p.name)}</h2>`;
-  const items = p.items.map((i,k) => `<details class="ad">
+  const items = p.items.map((i,k) => {
+    const edited = i.sentAt && i.editedAt && i.editedAt > i.sentAt;
+    return `<details class="ad">
       <summary>
-        <b><span class="pill ${i.sentAt ? "done" : "pending"}">${i.sentAt ? "enviado " + fmtDate(i.sentAt) : "não enviado"}</span>${esc(i.campaign)} › ${esc(i.adgroup)}</b>
-        <small>${i.product ? esc(i.product) + " · " : ""}${i.account ? "conta " + esc(i.account) : "<span style=\"color:var(--over)\">sem ID da conta</span>"} · ${plural(i.headlines.length, "título", "títulos")} · ${plural((i.keywords || []).length, "palavra-chave", "palavras-chave")}${i.addedAt ? " · adicionado " + fmtDate(i.addedAt) : ""}</small>
-        <span class="acts">${i.sentAt ? `<button class="btn" type="button" data-sheet-unsend="${k}" title="Volta a contar como não enviado">Enviar de novo</button>` : ""}<button class="btn" type="button" data-sheet-del="${k}">Remover</button></span>
+        <b><span class="pill ${i.sentAt ? (edited ? "edited" : "done") : "pending"}">${i.sentAt ? (edited ? "editado após o envio" : "enviado " + fmtDate(i.sentAt)) : "não enviado"}</span>${esc(i.campaign)} › ${esc(i.adgroup)}</b>
+        <small>${i.product ? esc(i.product) + " · " : ""}${i.account ? "conta " + esc(i.account) : "<span style=\"color:var(--over)\">sem ID da conta</span>"} · ${plural(i.headlines.length, "título", "títulos")} · ${plural((i.keywords || []).length, "palavra-chave", "palavras-chave")}${i.addedAt ? " · adicionado " + fmtDate(i.addedAt) : ""}${i.editedAt ? " · editado " + fmtDate(i.editedAt) : ""}</small>
+        <span class="acts">
+          <button class="btn" type="button" data-ad-edit="${k}">Editar</button>
+          <button class="btn" type="button" data-ad-move="${k}" ${book.sheets.length > 1 ? "" : "disabled title=\"Crie outra planilha para mover\""}>Mover</button>
+          <button class="btn" type="button" data-ad-copy="${k}">Copiar</button>
+          ${i.sentAt ? `<button class="btn" type="button" data-sheet-unsend="${k}" title="Volta a contar como não enviado">Enviar de novo</button>` : ""}
+          <button class="btn" type="button" data-sheet-del="${k}">Remover</button>
+        </span>
       </summary>
       ${adBody(i)}
-    </details>`).join("");
+    </details>`;
+  }).join("");
   const sendLabel = !p.items.length ? "Planilha vazia" : unsent.length ? `Enviar ${unsent.length} para o Google Ads` : "Tudo enviado";
   return `<div class="screen-head">
-      <div><a class="crumb" href="#planilhas">← Minhas planilhas</a>${head}
+      <div><a class="crumb" href="#planilhas">← Todas as planilhas</a><h2>${esc(p.name)}</h2>
         <p>${plural(p.items.length, "anúncio", "anúncios")} · ${p.items.length - unsent.length} enviados · criada ${fmtDate(p.createdAt)} · alterada ${fmtDate(p.updatedAt)} · ${syncBadge()}</p></div>
-      <div class="actions">${ui.renaming ? "" : `<button class="btn" type="button" data-sheet-rename>Renomear</button><button class="btn" type="button" data-sheet-drop>Excluir</button>`}<button class="btn" type="button" data-sheet-zip="${p.id}" ${p.items.length ? "" : "disabled"}>Baixar (.zip)</button><button class="btn primary" type="button" data-send ${key && unsent.length ? "" : "disabled"}>${sendLabel}</button></div>
+      <div class="actions">
+        <button class="btn" type="button" data-sheet-rename="${p.id}">Renomear</button>
+        <button class="btn" type="button" data-sheet-dup="${p.id}">Duplicar</button>
+        <button class="btn" type="button" data-sheet-drop="${p.id}">Excluir</button>
+        <button class="btn" type="button" data-sheet-zip="${p.id}" ${p.items.length ? "" : "disabled"}>Baixar (.zip)</button>
+        <button class="btn primary" type="button" data-send ${key && unsent.length ? "" : "disabled"}>${sendLabel}</button>
+      </div>
     </div>
     <section class="sec">
       <div class="sec-head"><h2>Anúncios <small>${p.items.length}</small></h2><div class="actions"><span class="meta">clique num anúncio para ver o conteúdo</span></div></div>
-      ${items ? `<div class="sheet-list">${items}</div>` : `<p class="empty">Planilha vazia. No gerador, clique em <b>Adicionar à planilha</b> e escolha "${esc(p.name)}".</p>`}
+      ${items ? `<div class="sheet-list">${items}</div>` : `<p class="empty">Planilha vazia. No Gerador, clique em <b>Adicionar à planilha</b> e escolha "${esc(p.name)}".</p>`}
       ${files.length ? `<div class="files"><span class="meta">CSVs para upload manual:</span>${files.map((f,k) => `<button class="btn" type="button" data-sheet-file="${k}">${k+1}. ${f.label} <small>${f.rows.length}</small></button>`).join("")}</div>` : ""}
       <ul class="rules">
-        <li><b>Enviar</b> manda só os anúncios <b>não enviados</b> para o script da sua MCC. A planilha continua guardada, com a data de envio em cada anúncio.${noAcc ? ` <b>${plural(noAcc, "anúncio está", "anúncios estão")} sem ID da conta</b>: remova e adicione de novo com o ID preenchido.` : ""}</li>
-        <li><b>Baixar (.zip)</b> traz todos os CSVs da planilha num arquivo, para guardar ou subir à mão em <b>Ferramentas › Ações em massa › Uploads</b>, na ordem dos números.</li>
+        <li><b>Editar</b> muda o anúncio só na planilha. Se ele já foi enviado, o Google Ads não muda: use <b>Enviar de novo</b> para criar a versão editada.</li>
+        <li><b>Enviar</b> manda só os anúncios <b>não enviados</b> para o script da sua MCC. A planilha continua guardada, com a data de envio em cada anúncio.${noAcc ? ` <b>${plural(noAcc, "anúncio está", "anúncios estão")} sem ID da conta</b>: clique em Editar e preencha.` : ""}</li>
+        <li><b>Mover</b> e <b>Copiar</b> levam o anúncio para outra planilha. Copiar para esta mesma planilha cria uma cópia para você editar.</li>
       </ul>
     </section>
     ${remoteSection(p.name)}
@@ -1758,7 +2031,7 @@ function sheetSummary(){
   const unsent = p.items.filter(i => !i.sentAt).length;
   return `<section class="sec" id="sec-sheet">
     <div class="sec-head"><h2>Última planilha <small>${esc(p.name)}</small></h2>
-      <div class="actions"><a class="btn" href="#planilhas/${p.id}">Abrir</a><a class="btn primary" href="#planilhas">Minhas planilhas (${book.sheets.length})</a></div>
+      <div class="actions"><a class="btn" href="#planilhas/${p.id}">Abrir</a><a class="btn primary" href="#planilhas">Todas as planilhas (${book.sheets.length})</a></div>
     </div>
     <p class="empty">${plural(p.items.length, "anúncio", "anúncios")}${unsent ? ` · ${unsent} a enviar` : ""} · ${syncBadge()}</p>
   </section>`;
@@ -1768,25 +2041,24 @@ function renderSheet(){
   $("sheet-count").textContent = book.sheets.length || "";
   const r = route();
   document.body.dataset.view = r.view;
+  [["tab-gen", "gen"], ["tab-sheets", "sheets"]].forEach(([id, v]) => r.view === v ? $(id).setAttribute("aria-current", "page") : $(id).removeAttribute("aria-current"));
   $("view-gen").hidden = r.view !== "gen";
   $("view-sheets").hidden = r.view !== "sheets";
   if(r.view === "gen"){ $("sheet").innerHTML = sheetSummary(); $("view-sheets").innerHTML = ""; return; }
   $("sheet").innerHTML = "";
   const p = r.id && book.sheets.find(x => x.id === r.id);
   if(r.id && !p){
-    $("view-sheets").innerHTML = `<div class="screen-head"><div><a class="crumb" href="#planilhas">← Minhas planilhas</a><h2>Planilha não encontrada</h2><p>Ela pode ter sido excluída${getKey() ? "" : ", ou está salva em outro navegador"}.</p></div></div>`;
+    $("view-sheets").innerHTML = `<div class="screen-head"><div><a class="crumb" href="#planilhas">← Todas as planilhas</a><h2>Planilha não encontrada</h2><p>Ela pode ter sido excluída${getKey() ? "" : ", ou está salva em outro navegador"}.</p></div></div>`;
     return;
   }
   if(p && book.active !== p.id){ book.active = p.id; saveSheet(); }
   $("view-sheets").innerHTML = p ? screenDetail(p) : screenList();
-  if(ui.renaming){ const n = $("sheet-name"); if(n && n.select){ n.focus(); n.select(); } }
 }
 let lastRoute = "";
 function onRoute(){
   const h = location.hash;
   if(h === lastRoute) return;
   const was = lastRoute; lastRoute = h;
-  ui.renaming = ui.renameNext; ui.renameNext = false;   // planilha recém-criada já abre pedindo o nome
   renderSheet();
   if(was !== "" || h) window.scrollTo(0, 0);
   if(route().view === "sheets") loadRemote(true);
@@ -1902,13 +2174,6 @@ async function copyScript(){
     toast(await copyText(src) ? "Script copiado. Cole em Ferramentas › Scripts da sua MCC." : "Não deu pra copiar. Tente de novo.");
   }catch(e){ toast("Não consegui baixar o script. Abra o SnapADS pelo site."); }
 }
-function renameSheet(){
-  const p = cur(), name = ($("sheet-name").value || "").trim();
-  if(!name) return toast("Dê um nome para a planilha.");
-  if(book.sheets.some(x => x !== p && x.name.toLowerCase() === name.toLowerCase())) return toast("Já existe uma planilha com esse nome.");
-  p.name = name; ui.renaming = false; touch(p); renderSheet();
-}
-
 document.addEventListener("click", async e => {
   const t = e.target;
   if(t.closest("[data-send]")) return sendAll(t.closest("[data-send]"));
@@ -1934,39 +2199,65 @@ document.addEventListener("click", async e => {
   }
   const z = t.closest("[data-sheet-zip]");
   if(z){ const p = book.sheets.find(x => x.id === z.dataset.sheetZip); if(p) downloadZip(p); return; }
-  if(t.closest("[data-sheet-new]")){ const p = newSheet(suggestName()); touch(p); ui.renameNext = true; location.hash = "#planilhas/" + p.id; return; }
+  if(t.closest("[data-sheet-new]")){
+    return askName("Nova planilha", suggestName(), "Criar", name => {
+      if(nameTaken(name)){ toast("Já existe uma planilha com esse nome."); return false; }
+      const p = newSheet(name); touch(p); location.hash = "#planilhas/" + p.id;
+    });
+  }
+  const byId = attr => { const el = t.closest(`[${attr}]`); return el && book.sheets.find(x => x.id === el.getAttribute(attr)); };
+  let s0;
+  if((s0 = byId("data-sheet-rename"))){
+    return askName("Renomear planilha", s0.name, "Salvar", name => {
+      if(nameTaken(name, s0)){ toast("Já existe uma planilha com esse nome."); return false; }
+      s0.name = name; touch(s0); renderSheet(); toast("Planilha renomeada");
+    });
+  }
+  if((s0 = byId("data-sheet-dup"))){
+    let n = 2; while(nameTaken(`${s0.name} (${n})`)) n++;
+    return askName("Duplicar planilha", `${s0.name} (${n})`, "Duplicar", name => {
+      if(nameTaken(name)){ toast("Já existe uma planilha com esse nome."); return false; }
+      const p = newSheet(name), t0 = new Date().toISOString();
+      // a cópia começa sem nada enviado
+      p.items = JSON.parse(JSON.stringify(s0.items)).map(i => { delete i.sentAt; delete i.jobId; delete i.editedAt; return {...i, addedAt:t0}; });
+      touch(p); toast(`Cópia criada: "${name}"`); location.hash = "#planilhas/" + p.id;
+    });
+  }
+  const drop = t.closest("[data-sheet-drop]");
+  if(drop){
+    const p = book.sheets.find(x => x.id === drop.dataset.sheetDrop); if(!p) return;
+    // dois cliques, para não apagar uma planilha sem querer
+    if(!drop.dataset.armed){ drop.dataset.armed = "1"; drop.textContent = "Confirmar exclusão"; setTimeout(() => { if(drop.isConnected){ delete drop.dataset.armed; drop.textContent = "Excluir"; } }, 3000); return; }
+    book.sheets = book.sheets.filter(x => x !== p);
+    book.dirty = book.dirty.filter(x => x !== p.id);
+    if(!book.gone.includes(p.id)) book.gone.push(p.id);
+    if(book.active === p.id) book.active = book.sheets.length ? book.sheets[book.sheets.length - 1].id : null;
+    saveSheet(); schedulePush();
+    toast(`Planilha "${p.name}" excluída`);
+    if(route().id) location.hash = "#planilhas"; else renderSheet();
+    return;
+  }
   const p = route().id ? cur() : null;
   if(!p) return;
   // os botões de dentro do resumo do anúncio não abrem/fecham o detalhe
   if(t.closest("summary .acts")) e.preventDefault();
-  const del = t.closest("[data-sheet-del]");
-  if(del){ p.items.splice(+del.dataset.sheetDel, 1); touch(p); renderSheet(); return; }
-  const unsend = t.closest("[data-sheet-unsend]");
-  if(unsend){ const i = p.items[+unsend.dataset.sheetUnsend]; delete i.sentAt; delete i.jobId; touch(p); renderSheet(); toast("Marcado como não enviado. Clique em Enviar."); return; }
-  if(t.closest("[data-sheet-rename]")){ ui.renaming = true; renderSheet(); return; }
-  if(t.closest("[data-sheet-rename-cancel]")){ ui.renaming = false; renderSheet(); return; }
-  if(t.closest("[data-sheet-rename-ok]")) return renameSheet();
+  const idx = attr => { const el = t.closest(`[${attr}]`); return el ? +el.getAttribute(attr) : -1; };
+  let k;
+  if((k = idx("data-ad-edit")) >= 0) return openEdit(p, k);
+  if((k = idx("data-ad-move")) >= 0) return openPick(p.items[k], {mode:"move", from:p, index:k});
+  if((k = idx("data-ad-copy")) >= 0) return openPick(p.items[k], {mode:"copy", from:p, index:k});
+  if((k = idx("data-sheet-del")) >= 0){ p.items.splice(k, 1); touch(p); renderSheet(); toast("Anúncio removido da planilha"); return; }
+  if((k = idx("data-sheet-unsend")) >= 0){ const i = p.items[k]; delete i.sentAt; delete i.jobId; touch(p); renderSheet(); toast("Marcado como não enviado. Clique em Enviar."); return; }
   const one = t.closest("[data-sheet-file]");
   if(one){ const f = sheetFiles(p)[+one.dataset.sheetFile]; if(f) download(f.name, csv(f.head, f.rows)); return; }
-  const drop = t.closest("[data-sheet-drop]");
-  if(drop){
-    // dois cliques, para não apagar uma planilha sem querer
-    if(!drop.dataset.armed){ drop.dataset.armed = "1"; drop.textContent = "Clique de novo para excluir"; setTimeout(() => { if(drop.isConnected){ delete drop.dataset.armed; drop.textContent = "Excluir"; } }, 3000); return; }
-    book.sheets = book.sheets.filter(x => x.id !== p.id);
-    book.dirty = book.dirty.filter(x => x !== p.id);
-    if(!book.gone.includes(p.id)) book.gone.push(p.id);
-    book.active = book.sheets.length ? book.sheets[book.sheets.length - 1].id : null;
-    saveSheet(); schedulePush();
-    toast(`Planilha "${p.name}" excluída`);
-    location.hash = "#planilhas";
-  }
+});
+// busca e ordem do painel: atualiza só os cartões, para não perder o foco da busca
+document.addEventListener("input", e => {
+  if(e.target.id === "sheet-q"){ ui.q = e.target.value; $("sheet-cards").innerHTML = sheetCards(); }
+  if(e.target.id === "sheet-sort"){ ui.sort = e.target.value; $("sheet-cards").innerHTML = sheetCards(); }
 });
 document.addEventListener("keydown", e => {
   if(e.target.id === "k-key" && e.key === "Enter"){ e.preventDefault(); document.querySelector("[data-key-save]").click(); }
-  if(e.target.id === "sheet-name"){
-    if(e.key === "Enter"){ e.preventDefault(); renameSheet(); }
-    if(e.key === "Escape"){ ui.renaming = false; renderSheet(); }
-  }
 });
 // enquanto houver algo esperando o script, confere de minuto em minuto
 setInterval(() => {
