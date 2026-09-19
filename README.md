@@ -57,7 +57,8 @@ Os CSVs do upload manual:
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `snapads-N-campanhas.csv` | só se "Criar a campanha e o grupo" estiver marcado: Pesquisa, pausada, orçamento diário, lances, idioma e país |
+| `snapads-N-campanhas.csv` | só se "Criar a campanha e o grupo" estiver marcado: Pesquisa, pausada, orçamento diário, lances, idioma e a declaração `EU political ads`. Mesmas colunas e ordem do modelo que o Google aceitou no upload (`google_ads_TESTE_V4_FINAL.csv`) |
+| `snapads-N-localizacao.csv` | o país de cada campanha nova (modelo oficial "Create New Location(s)": `Campaign`, `Location`). Sem ele, a campanha mira o mundo todo |
 | `snapads-N-grupos.csv` | idem, o grupo de anúncios |
 | `snapads-N-anuncios.csv` | anúncio responsivo com 15 títulos, 4 descrições, caminhos e URL final |
 | `snapads-N-sitelinks.csv` | sitelinks no nível do grupo, com a URL final do anúncio |

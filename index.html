@@ -1796,9 +1796,16 @@ function sheetFiles(p){
   const created = items.filter(i => i.create);
   const H = Array.from({length:15}, (_,i) => "Headline "+(i+1));
   const files = [
+    // decalque do modelo que o Google aceitou no upload (google_ads_TESTE_V4_FINAL.csv): mesmas colunas, mesma ordem.
+    // "EU political ads" é obrigatório em campanha nova; o idioma vai em "Languages" (plural)
     {slug:"campanhas", label:"Campanhas",
-      head:["Action","Campaign status","Campaign","Campaign type","Networks","Budget","Budget type","Bid strategy type","Language","Location"],
-      rows: uniq(created.map(i => ["Add","Paused",i.campaign,"Search","Google search",i.create.budget.toFixed(2),"Daily",i.create.bid,i.create.lang,i.create.geo]), r => [r[2]])},
+      head:["Campaign","Campaign type","Campaign status","Budget","Bid strategy type","Bid strategy","Languages","Networks","EU political ads"],
+      rows: uniq(created.map(i => [i.campaign,"Search","Paused",String(Math.round(i.create.budget * 100) / 100),i.create.bid,"",i.create.lang,"Google Search","No"]), r => [r[0]])},
+    // o modelo de campanha não leva país; sem isso a campanha miraria o mundo todo.
+    // Vai no modelo oficial "Create New Location(s)", logo depois da campanha
+    {slug:"localizacao", label:"Localização",
+      head:["Campaign","Location"],
+      rows: uniq(created.filter(i => i.create.geo).map(i => [i.campaign, i.create.geo]), r => [r[0]])},
     {slug:"grupos", label:"Grupos de anúncios",
       head:["Action","Campaign","Ad group","Status"],
       rows: uniq(created.map(i => ["Add",i.campaign,i.adgroup,"Enabled"]), r => [r[1],r[2]])},
