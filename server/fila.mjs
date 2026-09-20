@@ -15,7 +15,8 @@
 //   GET    /api/me                email, nome e chave da conta
 //   POST   /api/me/send-key       manda a chave para o email da conta logada
 //   GET    /api/jobs              envios da conta, mais novos primeiro
-//   POST   /api/jobs              {items:[...]} entra na fila como "pending"
+//   POST   /api/jobs              {items:[...]} entra na fila como "pending"; cada item é um anúncio
+//                                 (criação direta) ou {kind:"upload"} com os CSVs da planilha
 //   DELETE /api/jobs/:id
 //   POST   /api/jobs/:id/retry
 //   GET    /api/sheets            {sheets, deleted} da conta
@@ -139,9 +140,29 @@ function cleanItem(it){
     if(!LANGS.includes(c.lang)) throw new Error("Idioma inválido.");
     if(!/^[A-Z]{2}$/.test(c.country || "")) throw new Error("País inválido.");
     out.create = {budget: num(c.budget, 0.01, 1e6, "Orçamento"), bid: c.bid, lang: c.lang, country: c.country,
-      cpc: c.cpc === "" || c.cpc == null ? null : num(c.cpc, 0.01, 1e4, "CPC máximo")};
+      cpc: c.cpc === "" || c.cpc == null ? null : num(c.cpc, 0.01, 1e4, "CPC máximo"),
+      status: c.status === "ENABLED" ? "ENABLED" : "PAUSED"};
   }
   return out;
+}
+// envio da planilha pronta: o app monta os CSVs e o script aplica no upload em massa da conta
+const FILE_SLUGS = ["campanhas","localizacao","grupos","anuncios","sitelinks","callouts","snippets"];
+function cleanUpload(it){
+  const account = str(it.account, 12, "Conta", {min:1}).replace(/-/g, "");
+  if(!/^\d{10}$/.test(account)) throw new Error("Conta: use o ID de 10 dígitos, como 123-456-7890.");
+  const files = list(it.files, 10, "Arquivo", (f, n) => {
+    if(!f || typeof f !== "object") throw new Error(`${n}: formato inválido.`);
+    if(!FILE_SLUGS.includes(f.slug)) throw new Error(`${n}: tipo desconhecido.`);
+    const head = list(f.head, 60, `${n} (colunas)`, (x, c) => str(x, 100, c, {min:1}), {min:1});
+    const rows = list(f.rows, 1000, `${n} (linhas)`, (r, c) => {
+      if(!Array.isArray(r) || r.length !== head.length) throw new Error(`${c}: número de colunas diferente do cabeçalho.`);
+      return r.map(x => str(String(x ?? ""), 2048, c));
+    }, {min:1});
+    return {slug:f.slug, label:str(f.label || f.slug, 40, `${n} (nome)`), head, rows};
+  }, {min:1});
+  return {kind:"upload", account: account.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3"),
+    sheet: str(it.sheet || "", 100, "Planilha"), apply: it.apply !== false, files,
+    ads: Math.max(0, Math.min(1000, parseInt(it.ads, 10) || 0))};
 }
 const ISO = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
 function cleanSheet(id, b, owner){
@@ -323,12 +344,12 @@ async function route(req, res){
   if(m === "GET" && p === "/jobs")
     return send(res, 200, {jobs: mine.slice().sort((a,b) => b.createdAt.localeCompare(a.createdAt)).map(pub)});
   if(m === "POST" && p === "/jobs"){
-    const body = await readBody(req);
+    const body = await readBody(req, MAX_SHEET_BODY);
     const items = Array.isArray(body.items) ? body.items : [];
     if(!items.length) return send(res, 400, {error:"Nenhum anúncio enviado."});
     if(items.length > 100) return send(res, 400, {error:"Máximo de 100 anúncios por envio."});
     let clean;
-    try{ clean = items.map((it, i) => { try{ return cleanItem(it); }catch(e){ throw new Error(`Anúncio ${i+1}: ${e.message}`); } }); }
+    try{ clean = items.map((it, i) => { try{ return it && it.kind === "upload" ? cleanUpload(it) : cleanItem(it); }catch(e){ throw new Error(`${it && it.kind === "upload" ? "Planilha" : "Anúncio"} ${i+1}: ${e.message}`); } }); }
     catch(e){ return send(res, 400, {error:e.message}); }
     const t = now();
     const added = clean.map(item => ({id:crypto.randomUUID(), owner:user.id, status:"pending", createdAt:t, updatedAt:t, item}));

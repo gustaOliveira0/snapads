@@ -1,9 +1,15 @@
 /**
  * SnapADS › Google Ads (script de MCC)
  *
- * Busca na fila do SnapADS os anúncios enviados pelo app e cria cada um na conta
- * indicada: orçamento, campanha (PAUSADA, só Pesquisa Google, país e idioma),
- * grupo, palavras-chave, anúncio responsivo, sitelinks, callouts e snippets.
+ * Busca na fila do SnapADS o que o app mandou e aplica na conta indicada. São dois modos:
+ *
+ *   Criação direta  — cria orçamento, campanha (pausada ou ativa, conforme você escolheu,
+ *                     só Pesquisa Google, com país e idioma), grupo, palavras-chave,
+ *                     anúncio responsivo, sitelinks, callouts e snippets.
+ *   Planilha        — aplica os CSVs montados pelo SnapADS no upload em massa da conta,
+ *                     um arquivo por tipo, na ordem (campanhas, localização, grupos,
+ *                     anúncios, sitelinks, callouts, snippets).
+ *
  * No fim, devolve o resultado para o app.
  *
  * Instalação: conta administradora (MCC) › Ferramentas › Ações em massa › Scripts ›
@@ -17,6 +23,10 @@ var SNAPADS = {
   url: '__SNAPADS_URL__',
   key: '__SNAPADS_KEY__'
 };
+
+// o upload em massa do Google processa cada arquivo em segundo plano; esperar um pouco entre
+// eles reduz a chance de o grupo chegar antes da campanha
+var ESPERA_ENTRE_ARQUIVOS = 15;   // segundos
 
 var BIDS = {
   'Maximize clicks': function(c){ c.targetSpend = {}; },
@@ -53,7 +63,7 @@ function processAccount(input){
   var cid = AdsApp.currentAccount().getCustomerId();
   var jobs = JSON.parse(input)[cid] || [];
   return JSON.stringify(jobs.map(function(j){
-    try{ return {id:j.id, ok:true, details:create(j.item)}; }
+    try{ return {id:j.id, ok:true, details: j.item.kind === "upload" ? upload(j.item) : create(j.item)}; }
     catch(e){ return {id:j.id, ok:false, error:String(e && e.message || e)}; }
   }));
 }
@@ -86,7 +96,28 @@ function failedFromAccounts(failed){
   return out;
 }
 
-/* ---------- Criação ---------- */
+/* ---------- Planilha: upload em massa ---------- */
+function upload(item){
+  var feitos = [];
+  for(var i = 0; i < item.files.length; i++){
+    var f = item.files[i];
+    if(i && item.apply) Utilities.sleep(ESPERA_ENTRE_ARQUIVOS * 1000);
+    var up = AdsApp.bulkUploads().newCsvUpload(f.head, {moneyInMicros:false});
+    up.forCampaignManagement();
+    for(var k = 0; k < f.rows.length; k++){
+      var linha = {}, r = f.rows[k];
+      for(var c = 0; c < f.head.length; c++) if(r[c] !== "") linha[f.head[c]] = r[c];
+      up.append(linha);
+    }
+    if(item.apply) up.apply(); else up.preview();
+    feitos.push(f.label + ": " + f.rows.length + (f.rows.length === 1 ? " linha" : " linhas"));
+    Logger.log("  " + (item.apply ? "aplicado" : "prévia") + " " + f.label + " (" + f.rows.length + ")");
+  }
+  return {account:AdsApp.currentAccount().getCustomerId(), mode:"upload", applied:!!item.apply,
+    sheet:item.sheet || "", ads:item.ads || 0, files:feitos};
+}
+
+/* ---------- Criação direta ---------- */
 function create(item){
   var cid = AdsApp.currentAccount().getCustomerId().replace(/-/g, '');
   var tmp = 0;
@@ -104,7 +135,7 @@ function create(item){
     }}});
     campaign = rn('campaigns');
     var camp = {
-      resourceName:campaign, name:item.campaign, status:'PAUSED',
+      resourceName:campaign, name:item.campaign, status: c.status === 'ENABLED' ? 'ENABLED' : 'PAUSED',
       advertisingChannelType:'SEARCH', campaignBudget:budget,
       networkSettings:{targetGoogleSearch:true, targetSearchNetwork:false, targetContentNetwork:false, targetPartnerSearchNetwork:false},
       containsEuPoliticalAdvertising:'DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING'
@@ -156,6 +187,7 @@ function create(item){
     campaignId:idOf(made.campaign ? pick(names, 'campaigns') : campaign),
     adGroupId:idOf(made.adGroup ? pick(names, 'adGroups') : adGroup),
     createdCampaign:!!made.campaign, createdAdGroup:!!made.adGroup,
+    status: item.create ? (item.create.status === 'ENABLED' ? 'ENABLED' : 'PAUSED') : null, mode:"direct",
     keywords:(item.keywords || []).length, sitelinks:item.sitelinks.length, callouts:item.callouts.length,
     snippets:item.snippets.length >= 3 ? item.snippets.length : 0
   };

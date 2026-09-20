@@ -100,7 +100,9 @@ SnapADS (navegador) ──POST /api/jobs──▶ fila no VPS ◀──claim / r
 
 - `server/fila.mjs`: fila em Node, sem dependências, atrás do nginx em `/api/`. Serviço `snapads-fila`, usuário descartável do systemd, dados em `/var/lib/snapads/fila.json`.
 - `google-ads/snapads-google-ads.js`: script para a MCC. A cada execução pega os pendentes (até 50 contas), cria em paralelo e devolve o resultado. O app copia o script já com o endereço e a chave (botão **Copiar script do Google Ads**).
-- Cada anúncio vai numa única chamada `AdsApp.mutateAll` sem falha parcial: orçamento, campanha **pausada** (só Pesquisa Google, país e idioma), grupo, palavras-chave, RSA, sitelinks, callouts e snippets entram juntos ou nada entra.
+- Dois modos, escolhidos na janela de envio: **criação direta** (API) e **subir a planilha** (os CSVs montados pelo app são aplicados com `AdsApp.bulkUploads`, um arquivo por tipo, na ordem; dá para só gerar a prévia). Anúncios de contas diferentes viram um envio por conta.
+- **Como a campanha sobe**: pausada (padrão) ou ativa, por anúncio, valendo nos dois modos.
+- Na criação direta, cada anúncio vai numa única chamada `AdsApp.mutateAll` sem falha parcial: orçamento, campanha **pausada** (só Pesquisa Google, país e idioma), grupo, palavras-chave, RSA, sitelinks, callouts e snippets entram juntos ou nada entra.
 - Campanha e grupo são procurados pelo nome. Existindo, o anúncio entra neles; não existindo, só são criados se "Criar a campanha e o grupo" estiver marcado.
 - O app fala com o servidor pela sessão de login; o script usa a chave SnapADS da conta (veja "Contas e login").
 

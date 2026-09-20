@@ -340,6 +340,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
         <div class="field" data-create><label for="s-budget">Orçamento diário</label><input type="text" id="s-budget" inputmode="decimal" placeholder="20"></div>
         <div class="field" data-create><label for="s-bid">Lances</label><select id="s-bid"><option>Maximize clicks</option><option>Maximize Conversions</option><option>Manual CPC</option></select></div>
         <div class="field" data-create data-cpc><label for="s-cpc">CPC máximo</label><input type="text" id="s-cpc" inputmode="decimal" placeholder="1.00"></div>
+        <div class="field full" data-create><label for="s-status">Como a campanha sobe</label><select id="s-status"><option value="PAUSED">Pausada (você ativa depois)</option><option value="ENABLED">Ativa, já veiculando</option></select></div>
         <p class="hint">Sem marcar, a campanha e o grupo já precisam existir na conta com esse nome exato. Marcando, a campanha é criada pausada, só na Pesquisa Google, com o país e o idioma escolhidos acima.</p>
         <div class="field full"><label for="s-keywords">Palavras-chave <small>(uma por linha)</small></label><textarea id="s-keywords" rows="4" spellcheck="false" placeholder="resqvac&#10;&quot;resqvac review&quot;&#10;[resqvac buy]"></textarea></div>
         <p class="hint">Só vão no envio direto ao Google Ads. Escreva <code>[assim]</code> para correspondência exata, <code>"assim"</code> para frase, e sem nada para ampla.</p>
@@ -355,6 +356,31 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
+
+<dialog class="help pick" id="send-dlg" aria-labelledby="send-title">
+  <form id="send-form">
+    <div class="help-head">
+      <h2 id="send-title">Enviar para o Google Ads</h2>
+      <button class="btn" type="button" data-dlg-close>Cancelar</button>
+    </div>
+    <div class="help-body">
+      <p id="send-sum"></p>
+      <div class="pick-list">
+        <label class="pick-opt">
+          <input type="radio" name="sendmode" value="direct" checked>
+          <span><b>Criação direta</b><small>O script cria campanha, grupo, palavras-chave, anúncio e extensões pela API. Cada anúncio entra de uma vez só, e o erro, se houver, volta aqui anúncio por anúncio.</small></span>
+        </label>
+        <label class="pick-opt">
+          <input type="radio" name="sendmode" value="upload">
+          <span><b>Subir a planilha</b><small>O SnapADS monta os CSVs e o script aplica no upload em massa da conta, um arquivo por tipo, na ordem. É o mesmo caminho de <i>Ferramentas › Ações em massa › Uploads</i>, sem você subir nada à mão. O resultado detalhado fica no histórico de uploads do Google Ads.</small>
+            <label class="check" style="font-size:13px"><input type="checkbox" id="send-apply" checked>Aplicar automaticamente (sem marcar, só gera a prévia para você conferir e aplicar no Google Ads)</label></span>
+        </label>
+      </div>
+      <p id="send-warn" class="note" hidden></p>
+      <div class="pick-foot"><button class="btn primary" type="submit" id="send-ok">Enviar</button></div>
+    </div>
+  </form>
+</dialog>
 
 <dialog class="help pick" id="name-dlg" aria-labelledby="name-title">
   <form id="name-form">
@@ -434,7 +460,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <li><b>Gere o anúncio.</b> Use <b>Nova variação</b> até gostar dos textos. Pode editar qualquer linha: o envio usa o texto que está na tela. Os títulos que vão ficam com uma <b>barra laranja</b>: 7 com o nome do produto e 8 sem (o limite do Google é 15).</li>
       <li><b>Diga onde entra.</b> Preencha a seção <b>Planilha Google Ads</b> (detalhes abaixo).</li>
       <li><b>Guarde numa planilha.</b> Clique em <b>Adicionar à planilha</b> e escolha em qual: uma que já existe, ou <b>Nova planilha</b> com o nome que quiser (por exemplo, "Lançamento EUA" ou "Cliente X"). Gere o próximo anúncio e adicione de novo, na mesma planilha ou em outra.</li>
-      <li><b>Envie a planilha.</b> Na aba <b>Planilhas</b>, abra a planilha e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados. Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
+      <li><b>Envie a planilha.</b> Na aba <b>Planilhas</b>, abra a planilha e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados, e você escolhe entre <b>criação direta</b> e <b>subir a planilha</b> (abaixo). Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
       <li><b>Ative.</b> Na conta, confira localização, idioma, orçamento e palavras-chave e só então ative a campanha. Promoção e extensões de preço não vão no envio: copie essas seções à mão.</li>
     </ol>
 
@@ -466,14 +492,23 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <tr><td>URL final</td><td>Obrigatória, começando com <code>https://</code>. Os sitelinks usam a mesma URL.</td></tr>
       <tr><td>Caminho 1 e 2</td><td>Opcionais, até 15 caracteres cada (o <code>/oferta/hoje</code> do link).</td></tr>
       <tr><td>Palavras-chave</td><td>Uma por linha. <code>[assim]</code> é exata, <code>"assim"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.</td></tr>
+      <tr><td>Como a campanha sobe</td><td><b>Pausada</b>: é criada mas não gasta, e você ativa depois de conferir. <b>Ativa</b>: começa a veicular assim que o Google aprovar. Vale por anúncio, e a janela de envio avisa quando algum vai subir ativo.</td></tr>
       <tr><td>Criar a campanha e o grupo</td><td>Marcado: cria campanha <b>pausada</b>, só na Pesquisa Google, com o país e o idioma do formulário, orçamento diário e lances (Manual CPC pede o CPC máximo). Se já existir uma campanha com esse nome na conta, o anúncio entra nela.<br>Desmarcado: campanha e grupo precisam existir na conta com o nome <b>exato</b>, com as mesmas maiúsculas e espaços.</td></tr>
     </table>
+
+    <h3><span>⇪</span>Dois jeitos de subir</h3>
+    <p>Ao clicar em <b>Enviar</b>, a janela pergunta como você quer criar:</p>
+    <table>
+      <tr><td>Criação direta</td><td>O script cria campanha, grupo, palavras-chave, anúncio e extensões pela API do Google Ads. Cada anúncio entra de uma vez só: ou tudo, ou nada. O erro, quando acontece, volta aqui com o motivo, anúncio por anúncio. É o caminho recomendado.</td></tr>
+      <tr><td>Subir a planilha</td><td>O SnapADS monta os CSVs e o script aplica no <b>upload em massa</b> da conta, um arquivo por tipo, na ordem (campanhas, localização, grupos, anúncios, sitelinks, callouts, snippets). É o mesmo caminho de <i>Ferramentas › Ações em massa › Uploads</i>, sem você subir nada à mão. Desmarque <b>Aplicar automaticamente</b> para só gerar a prévia e aplicar você mesmo no Google Ads. O resultado linha a linha fica no histórico de uploads do Google Ads, não aqui.</td></tr>
+    </table>
+    <p>Se a planilha tiver anúncios de contas diferentes, cada conta recebe o seu envio, com os seus arquivos.</p>
 
     <h3><span>✓</span>O que cada status quer dizer</h3>
     <table>
       <tr><td>na fila</td><td>Esperando a próxima execução do script (até 1 hora). Para criar na hora, clique em Executar no script da MCC.</td></tr>
       <tr><td>com o script</td><td>O script pegou e está criando.</td></tr>
-      <tr><td>criado</td><td>Tudo foi criado na conta. Campanha nova fica pausada.</td></tr>
+      <tr><td>criado</td><td>Tudo foi criado na conta (ou, no modo planilha, os arquivos foram aplicados). A campanha nova fica pausada ou ativa, conforme você escolheu.</td></tr>
       <tr><td>erro</td><td>Nada daquele anúncio foi criado. O motivo aparece embaixo. Corrija e clique em <b>Tentar de novo</b>.</td></tr>
       <tr><td>sem resposta</td><td>O script pegou há mais de 2 horas e não respondeu. Confira na conta antes de tentar de novo, para não duplicar.</td></tr>
     </table>
@@ -1488,7 +1523,7 @@ $("form").addEventListener("submit", e => e.preventDefault());
    garantindo ao menos 3 sem inserção de local. */
 const STORE_SHEET = "snapads-sheet-v1";    // formato antigo: uma fila só (fica guardado como cópia)
 const STORE_BOOK = "snapads-sheets-v2";     // várias planilhas com nome; depois do login, uma cópia por conta
-const SHEET_FIELDS = ["account","campaign","adgroup","url","path1","path2","budget","bid","cpc","keywords"];
+const SHEET_FIELDS = ["account","campaign","adgroup","url","path1","path2","budget","bid","cpc","status","keywords"];
 // dirty: planilhas com mudança ainda não gravada no servidor; gone: excluídas aqui, falta excluir lá
 let book = {fields:{}, active:null, sheets:[], dirty:[], gone:[]};
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -1600,7 +1635,7 @@ function sheetAdd(){
     url: s.url,
     path1: s.path1.replace(/\s+/g,"-"), path2: s.path2.replace(/\s+/g,"-"),
     create: s.create ? {budget:parseNum(s.budget), bid:s.bid, lang:f.lang, geo:m.country.geo, country:m.country.id,
-      cpc: s.bid === "Manual CPC" ? parseNum(s.cpc) : null} : null,
+      cpc: s.bid === "Manual CPC" ? parseNum(s.cpc) : null, status: s.status === "ENABLED" ? "ENABLED" : "PAUSED"} : null,
     headlines, descs, keywords,
     sitelinks: m.sitelinks.map((_,i) => [0,1,2].map(j => val(`o-s-${i}-${j}`))).filter(g => g[0]),
     callouts: m.callouts.map((_,i) => val("o-c-"+i)).filter(Boolean),
@@ -1725,6 +1760,7 @@ function openEdit(p, index){
       ${efield("e-bid", "Lances", c.bid || "Maximize clicks", {select:["Maximize clicks","Maximize Conversions","Manual CPC"].map(x => [x,x])})}
       ${efield("e-cpc", "CPC máximo (Manual CPC)", c.cpc != null ? String(c.cpc) : "")}
       ${efield("e-country", "País", country, {select:COUNTRIES.map(x => [x.id, x.name])})}
+      ${efield("e-status", "Como a campanha sobe", c.status === "ENABLED" ? "ENABLED" : "PAUSED", {select:[["PAUSED","Pausada (você ativa depois)"],["ENABLED","Ativa, já veiculando"]]})}
       ${efield("e-lang", "Idioma", c.lang || "en", {select:Object.entries(LANGS)})}
     </div>
     <h3><span>2</span>Títulos <small style="font-weight:400;color:var(--muted)">(mínimo 3, até ${LIMITS.h} caracteres)</small></h3>
@@ -1783,7 +1819,8 @@ function saveEdit(){
     const country = COUNTRIES.find(x => x.id === v("e-country"));
     if(!(budget > 0)) errs.push("Informe o orçamento diário da campanha.");
     if(bid === "Manual CPC" && !(cpc > 0)) errs.push("Com Manual CPC, informe o CPC máximo.");
-    create = {budget, bid, lang:v("e-lang"), geo:country.geo, country:country.id, cpc: bid === "Manual CPC" ? cpc : null};
+    create = {budget, bid, lang:v("e-lang"), geo:country.geo, country:country.id, cpc: bid === "Manual CPC" ? cpc : null,
+      status: v("e-status") === "ENABLED" ? "ENABLED" : "PAUSED"};
   }
   if(errs.length){
     $("edit-errs").innerHTML = `<ul class="edit-errs">${[...new Set(errs)].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -1826,7 +1863,7 @@ function sheetFiles(p){
     // "EU political ads" é obrigatório em campanha nova; o idioma vai em "Languages" (plural)
     {slug:"campanhas", label:"Campanhas",
       head:["Campaign","Campaign type","Campaign status","Budget","Bid strategy type","Bid strategy","Languages","Networks","EU political ads"],
-      rows: uniq(created.map(i => [i.campaign,"Search","Paused",String(Math.round(i.create.budget * 100) / 100),i.create.bid,"",i.create.lang,"Google Search","No"]), r => [r[0]])},
+      rows: uniq(created.map(i => [i.campaign,"Search",i.create.status === "ENABLED" ? "Enabled" : "Paused",String(Math.round(i.create.budget * 100) / 100),i.create.bid,"",i.create.lang,"Google Search","No"]), r => [r[0]])},
     // o modelo de campanha não leva país; sem isso a campanha miraria o mundo todo.
     // Vai no modelo oficial "Create New Location(s)", logo depois da campanha
     {slug:"localizacao", label:"Localização",
@@ -1931,11 +1968,12 @@ function accountPanel(){
 function remoteSection(filterSheet){
   const jobs = filterSheet ? remote.jobs.filter(j => j.item.sheet === filterSheet) : remote.jobs;
   const rows = jobs.map(j => {
-    const it = j.item, old = j.status === "sent" && Date.now() - Date.parse(j.sentAt) > 2*3600e3;
+    const it = j.item, old = j.status === "sent" && Date.now() - Date.parse(j.sentAt) > 2*3600e3, up = it.kind === "upload";
     const label = {pending:"na fila", sent: old ? "sem resposta" : "com o script", done:"criado", error:"erro"}[j.status] || j.status;
     const d = j.details || {};
     const info = j.status === "done"
-      ? (d.createdCampaign ? `campanha criada pausada (ID ${esc(d.campaignId || "?")})` : "anúncio adicionado ao grupo existente")
+      ? (up ? `${d.applied ? "aplicado" : "prévia criada"} no upload em massa · ${esc((d.files || []).join(" · "))}`
+        : d.createdCampaign ? `campanha criada ${d.status === "ENABLED" ? "ativa" : "pausada"} (ID ${esc(d.campaignId || "?")})` : "anúncio adicionado ao grupo existente")
       : j.status === "pending" ? "espera a próxima execução do script"
       : j.status === "sent" ? (old ? "o script pegou há mais de 2 horas e não respondeu. Confira na conta antes de tentar de novo." : "o script está criando agora")
       : "";
@@ -1943,8 +1981,8 @@ function remoteSection(filterSheet){
       .concat(j.status === "error" || old ? [`<button class="btn" type="button" data-job-retry="${j.id}">Tentar de novo</button>`] : [])
       .concat(j.status !== "sent" || old ? [`<button class="btn" type="button" data-job-del="${j.id}">${j.status === "pending" ? "Cancelar" : "Remover"}</button>`] : []);
     return `<div class="sheet-item">
-      <b><span class="pill ${old ? "error" : j.status}">${label}</span>${esc(it.campaign)} › ${esc(it.adgroup)}</b>
-      <small>${!filterSheet && it.sheet ? "planilha " + esc(it.sheet) + " · " : ""}conta ${esc(it.account)} · ${fmtDate(j.createdAt)}${info ? " · " + info : ""}</small>
+      <b><span class="pill ${old ? "error" : j.status}">${label}</span>${up ? `Planilha "${esc(it.sheet)}" · ${plural(it.ads || 0, "anúncio", "anúncios")} em ${plural(it.files.length, "arquivo", "arquivos")}` : esc(it.campaign) + " › " + esc(it.adgroup)}</b>
+      <small>${!filterSheet && it.sheet && !up ? "planilha " + esc(it.sheet) + " · " : ""}conta ${esc(it.account)} · ${fmtDate(j.createdAt)}${up ? " · " + (it.apply ? "aplica direto" : "só prévia") : ""}${info ? " · " + info : ""}</small>
       <span class="acts">${acts.join("")}</span>
       ${j.status === "error" ? `<span class="err">${esc(j.error || "")}</span>` : ""}
     </div>`;
@@ -2019,7 +2057,7 @@ function adBody(i){
   const c = i.create;
   return `<div class="ad-body">
     <div><h4>Destino</h4><p>${esc(i.url)}${i.path1 ? ` · /${esc(i.path1)}${i.path2 ? "/" + esc(i.path2) : ""}` : ""}</p>
-      <p>${c ? `Cria a campanha: orçamento ${esc(String(c.budget))}/dia · ${esc(c.bid)}${c.cpc ? ` · CPC ${esc(String(c.cpc))}` : ""} · ${esc(itemCountry(i))} · ${esc(c.lang)}` : "Campanha e grupo já existentes"}</p></div>
+      <p>${c ? `Cria a campanha ${c.status === "ENABLED" ? "<b style=\"color:var(--over)\">ativa</b>" : "pausada"}: orçamento ${esc(String(c.budget))}/dia · ${esc(c.bid)}${c.cpc ? ` · CPC ${esc(String(c.cpc))}` : ""} · ${esc(itemCountry(i))} · ${esc(c.lang)}` : "Campanha e grupo já existentes"}</p></div>
     ${list("Títulos", i.headlines, true)}
     ${list("Descrições", i.descs, true)}
     ${list("Palavras-chave", kw)}
@@ -2194,26 +2232,60 @@ function toPayload(i){
   const c = i.create;
   return {account:i.account, campaign:i.campaign, adgroup:i.adgroup, url:i.url, path1:i.path1, path2:i.path2,
     headlines:i.headlines, descs:i.descs, sitelinks:i.sitelinks, callouts:i.callouts, snippets:i.snippets, keywords:i.keywords || [],
-    create: c ? {budget:c.budget, bid:c.bid, lang:c.lang, cpc:c.cpc ?? null,
+    create: c ? {budget:c.budget, bid:c.bid, lang:c.lang, cpc:c.cpc ?? null, status: c.status === "ENABLED" ? "ENABLED" : "PAUSED",
       country: c.country || (COUNTRIES.find(x => x.geo === c.geo) || {}).id} : null};
 }
-async function sendAll(btn){
+function sendAll(){
   const p = cur(); if(!p) return;
   const todo = p.items.filter(i => !i.sentAt);
   if(!todo.length) return toast("Tudo desta planilha já foi enviado.");
   const noAcc = todo.filter(i => !i.account);
   if(noAcc.length) return toast(`${plural(noAcc.length, "anúncio está", "anúncios estão")} sem ID da conta. Remova e adicione de novo com o ID.`);
+  const contas = [...new Set(todo.map(i => i.account))];
+  const ativas = todo.filter(i => i.create && i.create.status === "ENABLED").length;
+  $("send-sum").textContent = `${plural(todo.length, "anúncio", "anúncios")} de "${p.name}" · ${plural(contas.length, "conta", "contas")}`;
+  const warn = $("send-warn");
+  warn.hidden = !ativas;
+  if(ativas) warn.innerHTML = `<b>${plural(ativas, "anúncio vai criar campanha ativa", "anúncios vão criar campanha ativa")}</b>: ela começa a gastar assim que o Google aprovar. Para subir pausada, edite o anúncio e troque em "Como a campanha sobe".`;
+  $("send-dlg").showModal();
+}
+async function confirmSend(){
+  const p = cur(); if(!p) return;
+  const todo = p.items.filter(i => !i.sentAt);
+  if(!todo.length) return $("send-dlg").close();
+  const modo = ($("send-dlg").querySelector("input[name=sendmode]:checked") || {}).value || "direct";
+  const aplicar = $("send-apply").checked;
+  const btn = $("send-ok");
   btn.disabled = true; btn.textContent = "Enviando…";
   try{
-    const {jobs} = await api("/jobs", "POST", {items: todo.map(i => ({...toPayload(i), sheet:p.name}))});
+    let items, donos;
+    if(modo === "upload"){
+      // uma planilha por conta: o script aplica os CSVs dentro da conta certa
+      const porConta = new Map();
+      todo.forEach(i => porConta.set(i.account, (porConta.get(i.account) || []).concat([i])));
+      donos = [...porConta.values()];
+      items = [...porConta].map(([account, arr]) => ({kind:"upload", account, sheet:p.name, apply:aplicar, ads:arr.length,
+        files: sheetFiles({name:p.name, items:arr}).map(f => ({slug:f.slug, label:f.label, head:f.head, rows:f.rows}))}));
+      if(items.some(x => !x.files.length)) throw new Error("Nenhum CSV para enviar: confira se os anúncios criam campanha ou se já existem na conta.");
+    }else{
+      donos = todo.map(i => [i]);
+      items = todo.map(i => ({...toPayload(i), sheet:p.name}));
+    }
+    const {jobs} = await api("/jobs", "POST", {items});
     const t = new Date().toISOString();
-    todo.forEach((i, k) => { i.sentAt = t; i.jobId = jobs[k] && jobs[k].id; });
+    jobs.forEach((j, k) => (donos[k] || []).forEach(i => { i.sentAt = t; i.jobId = j.id; }));
     touch(p);
-    toast(`${plural(jobs.length, "anúncio enviado", "anúncios enviados")}. O script cria na próxima execução.`);
+    toast(modo === "upload"
+      ? `${plural(items.length, "planilha enviada", "planilhas enviadas")} (${plural(todo.length, "anúncio", "anúncios")}). O script ${aplicar ? "aplica" : "gera a prévia"} na próxima execução.`
+      : `${plural(jobs.length, "anúncio enviado", "anúncios enviados")}. O script cria na próxima execução.`);
+    $("send-dlg").close();
     await loadRemote(true);
     const sec = $("sec-remote"); if(sec) sec.scrollIntoView({behavior:"smooth", block:"start"});
   }catch(e){ toast(e.message); renderSheet(); }
+  btn.disabled = false; btn.textContent = "Enviar";
 }
+$("send-dlg").addEventListener("submit", e => { e.preventDefault(); confirmSend(); });
+$("send-dlg").addEventListener("click", e => { if(e.target.closest("[data-dlg-close]")) $("send-dlg").close(); });
 async function copyScript(){
   try{
     const res = await fetch("snapads-google-ads.js", {cache:"no-store"});
@@ -2224,7 +2296,7 @@ async function copyScript(){
 }
 document.addEventListener("click", async e => {
   const t = e.target;
-  if(t.closest("[data-send]")) return sendAll(t.closest("[data-send]"));
+  if(t.closest("[data-send]")) return sendAll();
   if(t.closest("[data-key-show]")){ ui.showKey = !ui.showKey; renderSheet(); return; }
   if(t.closest("[data-key-mail]")){
     const b = t.closest("[data-key-mail]"); b.disabled = true;
@@ -2347,6 +2419,7 @@ const TIPS = {
   "s-budget":"Quanto a campanha pode gastar por dia, só o número, na moeda da conta: <code>20</code>.",
   "s-bid":"Estratégia de lances. <b>Maximize clicks</b> é o mais simples para começar; <b>Manual CPC</b> pede o CPC máximo.",
   "s-cpc":"Quanto você aceita pagar por clique, só o número: <code>0.80</code>. Só vale com Manual CPC.",
+  "s-status":"<b>Pausada</b> é o normal: a campanha é criada mas não gasta, e você ativa depois de conferir. <b>Ativa</b> começa a veicular e a gastar assim que o Google aprovar.",
   "s-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.",
   "sheet-q":"Digite parte do nome da planilha, ou de um produto, campanha ou conta que esteja nela.",
   "sheet-sort":"Ordem dos cartões: alteradas por último, por nome, por quantidade de anúncios ou pelo que falta enviar.",
@@ -2361,7 +2434,7 @@ const TIPS = {
   "e-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla."
 };
 // campos do editor que valem o mesmo que no formulário
-["account","campaign","adgroup","url","path1","path2","create","budget","bid","cpc"].forEach(k => TIPS["e-" + k] = TIPS["s-" + k]);
+["account","campaign","adgroup","url","path1","path2","create","budget","bid","cpc","status"].forEach(k => TIPS["e-" + k] = TIPS["s-" + k]);
 function tipFor(el){
   const id = el.id || "";
   if(TIPS[id]) return TIPS[id];
