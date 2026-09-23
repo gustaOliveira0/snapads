@@ -243,6 +243,11 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 .rules{margin:0;padding:12px 16px 14px 32px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
 .rules a{color:var(--link)}
 .row.sheet{box-shadow:inset 3px 0 var(--accent)}
+.kw-hint{padding:12px 16px 2px;line-height:1.5}
+.row.kw input.line{font-family:var(--mono);font-size:14px}
+.row.kw .cnt{min-width:52px;justify-content:flex-end}
+.row.kw.over .cnt{color:var(--over)}
+.sec-head .meta .btn{margin-left:2px}
 #sheet{scroll-margin-top:calc(var(--bar-h,64px) + 12px)}
 .sheet-list{display:flex;flex-direction:column}
 .sheet-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
@@ -358,7 +363,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
         <div class="field" data-promo><label for="s-promo-end">Fim <small>(opcional)</small></label><input type="date" id="s-promo-end"></div>
         <p class="hint" data-promo>Igual ao recurso de promoção do Google Ads. Vai na campanha, com a URL final do anúncio, e aparece embaixo do anúncio.</p>
         <div class="field full"><label for="s-keywords">Palavras-chave <small>(uma por linha)</small></label><textarea id="s-keywords" rows="4" spellcheck="false" placeholder="resqvac&#10;&quot;resqvac review&quot;&#10;[resqvac buy]"></textarea></div>
-        <p class="hint">Só vão no envio direto ao Google Ads. Escreva <code>[assim]</code> para correspondência exata, <code>"assim"</code> para frase, e sem nada para ampla.</p>
+        <p class="hint">Já vêm preenchidas com as recomendadas da seção <b>Palavras-chave</b>, no topo do resultado. Escrevendo as suas, o SnapADS não mexe mais aqui. Só vão no envio direto ao Google Ads. <code>[assim]</code> é correspondência exata, <code>"assim"</code> é frase, e sem nada é ampla.</p>
       </fieldset>
     </form>
 
@@ -463,7 +468,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <p>Faça numa conta sem importância, para ver o caminho inteiro funcionando.</p>
     <ol>
       <li>Preencha o produto e o país como sempre.</li>
-      <li>Em <b>Planilha Google Ads</b>, preencha: <b>ID da conta</b> de teste (<code>123-456-7890</code>, dentro da MCC), <b>Campanha</b> <code>Teste SnapADS</code>, <b>URL final</b> e duas ou três <b>palavras-chave</b>. Marque <b>Criar a campanha e o grupo</b>, com orçamento baixo e "Maximizar cliques".</li>
+      <li>Em <b>Planilha Google Ads</b>, preencha: <b>ID da conta</b> de teste (<code>123-456-7890</code>, dentro da MCC), <b>Campanha</b> <code>Teste SnapADS</code>, <b>URL final</b> e <b>palavras-chave</b> (já vêm preenchidas; para o teste, deixe duas ou três). Marque <b>Criar a campanha e o grupo</b>, com orçamento baixo e "Maximizar cliques".</li>
       <li>Clique em <b>Adicionar à planilha</b>, escolha <b>Nova planilha</b> com o nome "Teste" e clique em <b>Adicionar</b>. Depois, na aba <b>Planilhas</b>, abra a "Teste" e clique em <b>Enviar 1 para o Google Ads</b>. O anúncio aparece em <b>Envios ao Google Ads</b> como <b>na fila</b>.</li>
       <li>Para não esperar a hora cheia, abra o script na MCC e clique em <b>Executar</b>.</li>
       <li>Aqui, clique em <b>Atualizar</b>. O status vira <b>criado</b>, ou <b>erro</b> com o motivo embaixo.</li>
@@ -473,6 +478,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <h3><span>3</span>Uso no dia a dia</h3>
     <ol>
       <li><b>Gere o anúncio.</b> Use <b>Nova variação</b> até gostar dos textos. Pode editar qualquer linha: o envio usa o texto que está na tela. Os títulos que vão ficam com uma <b>barra laranja</b>: 7 com o nome do produto e 8 sem (o limite do Google é 15). Os 7 com o nome do produto vão <b>fixados na posição 1</b> do anúncio.</li>
+      <li><b>Confira as palavras-chave.</b> A primeira seção já traz as <b>recomendadas</b> (barra laranja), que é o que o grupo de anúncios precisa: um tema só, de 5 a 15. Troque o que quiser pelo <b>banco de reserva</b> logo abaixo e, se mexer muito, clique em <b>Usar as recomendadas</b> para jogar tudo de novo na planilha.</li>
       <li><b>Diga onde entra.</b> Preencha a seção <b>Planilha Google Ads</b> (detalhes abaixo).</li>
       <li><b>Guarde numa planilha.</b> Clique em <b>Adicionar à planilha</b> e escolha em qual: uma que já existe, ou <b>Nova planilha</b> com o nome que quiser (por exemplo, "Lançamento EUA" ou "Cliente X"). Gere o próximo anúncio e adicione de novo, na mesma planilha ou em outra.</li>
       <li><b>Envie a planilha.</b> Na aba <b>Planilhas</b>, abra a planilha e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados, e você escolhe entre <b>criação direta</b> e <b>subir a planilha</b> (abaixo). Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
@@ -507,7 +513,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <tr><td>Campanha e grupo</td><td>Em branco, viram <code>Produto - PAÍS</code> e <code>Produto</code>.</td></tr>
       <tr><td>URL final</td><td>Obrigatória, começando com <code>https://</code>. Os sitelinks usam a mesma URL com <code>#1</code>, <code>#2</code>… no fim (veja abaixo).</td></tr>
       <tr><td>Caminho 1 e 2</td><td>Opcionais, até 15 caracteres cada (o <code>/oferta/hoje</code> do link).</td></tr>
-      <tr><td>Palavras-chave</td><td>Uma por linha. <code>[assim]</code> é exata, <code>"assim"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.</td></tr>
+      <tr><td>Palavras-chave</td><td>Uma por linha, já preenchidas com as recomendadas da seção <b>Palavras-chave</b>. <code>[assim]</code> é exata, <code>"assim"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.</td></tr>
       <tr><td>Como a campanha sobe</td><td><b>Pausada</b>: é criada mas não gasta, e você ativa depois de conferir. <b>Ativa</b>: começa a veicular assim que o Google aprovar. Vale por anúncio, e a janela de envio avisa quando algum vai subir ativo.</td></tr>
       <tr><td>Criar a campanha e o grupo</td><td>Marcado: cria campanha <b>pausada</b> (ou ativa, se você escolher), só na Pesquisa Google, com o país do formulário, orçamento diário, <b>estratégia de lances</b> e <b>idioma da campanha</b> (veja a seção seguinte). Se já existir uma campanha com esse nome na conta, o anúncio entra nela.<br>Desmarcado: campanha e grupo precisam existir na conta com o nome <b>exato</b>, com as mesmas maiúsculas e espaços.</td></tr>
     </table>
@@ -723,6 +729,14 @@ en:{
   snipHeader:"Types",
   snip:["!Official Website","Online Order","{d}% Discount","^Free Shipping","{m} Savings","Only {pr}","{g}-Day Guarantee","Limited-Time Offer","{c} Special Offer","{p} {t}","Secure Checkout","Online Shop","Package Options","Direct Order"],
   promo:["{p} {t}","!{p} Official","{p}","{p} Online","{p} Deal"],
+  kw:{
+    ex:["{p}","{p} {tl}","buy {p}","{p} official website","{p} price","{p} reviews"],
+    ph:["where to buy {p}","buy {p} online","{p} official site","{p} discount","{p} {tl} reviews","order {p} online"],
+    br:["{p}","{p} {tl}","buy {p}"],
+    ex2:["{p} {c}","{p} cost","{p} store","{p} website"],
+    ph2:["{p} {c}","{p} for sale","{p} online store","{p} best price","{p} free shipping","{p} coupon code","{p} how to use","{p} does it work","{p} results","{p} customer reviews","is {p} worth it","{p} buy online","{p} where to buy","{p} official store"],
+    br2:["{p} online","{p} reviews","{p} price","{p} {c}","order {p}"]
+  },
   packHead:["{p} {q} {u}","{q} {u}"],
   priceDesc:[["Try {p} Today","Starter Pack"],["Most Popular Choice","Popular Choice"],["Best Value Pack","Best Value"],["Bulk Savings Pack","Bulk Pack"],["Stock Up And Save","Stock Up"]]
 },
@@ -772,6 +786,14 @@ pt:{
   snipHeader:"Tipos",
   snip:["!Site Oficial","Pedido Online","{d}% de Desconto","^Frete Grátis","Economia de {m}","Por Apenas {pr}","Garantia de {g} Dias","Oferta Limitada","Oferta Especial {c}","{p} {t}","Pagamento Seguro","Loja Online","Opções de Pacote","Pedido Direto"],
   promo:["{p} {t}","!{p} Oficial","{p}","{p} Online","Oferta {p}"],
+  kw:{
+    ex:["{p}","{p} {tl}","comprar {p}","{p} site oficial","{p} preço","{p} funciona"],
+    ph:["onde comprar {p}","comprar {p} online","{p} site oficial","{p} desconto","{p} avaliações","{p} {tl} preço"],
+    br:["{p}","{p} {tl}","comprar {p}"],
+    ex2:["{p} {c}","{p} valor","{p} loja oficial","{p} original"],
+    ph2:["{p} {c}","{p} é bom","{p} vale a pena","{p} melhor preço","{p} frete grátis","{p} cupom de desconto","{p} como usar","{p} resultados","{p} depoimentos","{p} reclame aqui","{p} comprar online","{p} onde comprar","{p} loja online","{p} promoção"],
+    br2:["{p} online","{p} avaliações","{p} preço","{p} {c}","pedir {p}"]
+  },
   packHead:["{p} {q} {u}","{q} {u}"],
   priceDesc:[["Experimente o {p}","Kit Inicial"],["Opção Mais Escolhida","Mais Escolhido"],["Kit Mais Econômico","Melhor Custo"],["Kit Economia","Economia"],["Kit Grande","Kit Grande"]]
 },
@@ -821,6 +843,14 @@ es:{
   snipHeader:"Tipos",
   snip:["!Sitio Oficial","Pedido Online","{d}% de Descuento","^Envío Gratis","Ahorro de {m}","Solo {pr}","Garantía de {g} Días","Oferta Limitada","Oferta Especial {c}","{p} {t}","Pago Seguro","Tienda Online","Opciones de Paquete","Pedido Directo"],
   promo:["{p} {t}","!{p} Oficial","{p}","{p} Online","Oferta {p}"],
+  kw:{
+    ex:["{p}","{p} {tl}","comprar {p}","{p} sitio oficial","{p} precio","{p} opiniones"],
+    ph:["dónde comprar {p}","comprar {p} online","{p} sitio oficial","{p} descuento","{p} opiniones","{p} {tl} precio"],
+    br:["{p}","{p} {tl}","comprar {p}"],
+    ex2:["{p} {c}","{p} coste","{p} tienda oficial","{p} original"],
+    ph2:["{p} {c}","{p} funciona","{p} vale la pena","{p} mejor precio","{p} envío gratis","{p} cupón de descuento","{p} cómo usar","{p} resultados","{p} reseñas","{p} es bueno","{p} comprar online","{p} donde comprar","{p} tienda online","{p} oferta"],
+    br2:["{p} online","{p} opiniones","{p} precio","{p} {c}","pedir {p}"]
+  },
   packHead:["{p} {q} {u}","{q} {u}"],
   priceDesc:[["Prueba {p} Hoy","Pack Inicial"],["Opción Más Elegida","Más Elegido"],["Pack Más Económico","Mejor Precio"],["Pack Ahorro","Ahorro"],["Pack Grande","Pack Grande"]]
 },
@@ -871,6 +901,14 @@ fr:{
   snipHeader:"Types",
   snip:["!Site officiel","Commande en ligne","Remise de {d}%","^Livraison gratuite","Économie de {m}","Seulement {pr}","Garantie {g} jours","Offre limitée","Offre spéciale {c}","{p} {tl}","Paiement sécurisé","Boutique en ligne","Choix de packs","Commande directe"],
   promo:["{p} {tl}","!{p} officiel","{p}","{p} en ligne","Offre {p}"],
+  kw:{
+    ex:["{p}","{p} {tl}","acheter {p}","{p} site officiel","{p} prix","{p} avis"],
+    ph:["où acheter {p}","acheter {p} en ligne","{p} site officiel","{p} réduction","{p} avis","{p} {tl} prix"],
+    br:["{p}","{p} {tl}","acheter {p}"],
+    ex2:["{p} {c}","{p} tarif","{p} boutique officielle","{p} original"],
+    ph2:["{p} {c}","{p} ça marche","{p} ça vaut le coup","{p} meilleur prix","{p} livraison gratuite","{p} code promo","{p} comment utiliser","{p} résultats","{p} test","{p} efficace","{p} acheter en ligne","{p} où acheter","{p} boutique en ligne","{p} promo"],
+    br2:["{p} en ligne","{p} avis","{p} prix","{p} {c}","commander {p}"]
+  },
   packHead:["{p} {q} {u}","{q} {u}"],
   priceDesc:[["Essayez {p}","Pack découverte"],["Le plus choisi","Populaire"],["Le meilleur prix","Meilleur prix"],["Pack économie","Économie"],["Grand pack","Grand pack"]]
 },
@@ -921,6 +959,14 @@ de:{
   snipHeader:"Typen",
   snip:["!Offizielle Webseite","Online-Bestellung","{d}% Rabatt","^Gratisversand","{m} Ersparnis","Nur {pr}","{g} Tage Garantie","Begrenztes Angebot","Sonderangebot {c}","{p} {t}","Sichere Bezahlung","Onlineshop","Paketauswahl","Direktbestellung"],
   promo:["{p} {t}","!{p} Offiziell","{p}","{p} online","{p} Angebot"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} kaufen","{p} offizielle website","{p} preis","{p} erfahrungen"],
+    ph:["wo {p} kaufen","{p} online kaufen","{p} offizielle seite","{p} rabatt","{p} test","{p} {tl} preis"],
+    br:["{p}","{p} {tl}","{p} kaufen"],
+    ex2:["{p} {c}","{p} kosten","{p} shop","{p} original"],
+    ph2:["{p} {c}","{p} wirkt es","{p} lohnt sich","{p} bester preis","{p} kostenloser versand","{p} gutschein code","{p} anwendung","{p} ergebnisse","{p} bewertungen","{p} erfahrungsberichte","{p} online bestellen","{p} wo kaufen","{p} online shop","{p} angebot"],
+    br2:["{p} online","{p} erfahrungen","{p} preis","{p} {c}","{p} bestellen"]
+  },
   packHead:["{p} {q} {u}","{q} {u}"],
   priceDesc:[["{p} testen","Starterpaket"],["Beliebteste Wahl","Beliebt"],["Bester Preis","Bester Preis"],["Sparpaket","Sparpaket"],["Großpackung","Großpackung"]]
 },
@@ -970,6 +1016,14 @@ it:{
   snipHeader:"Tipi",
   snip:["!Sito ufficiale","Ordine online","Sconto del {d}%","^Spedizione gratuita","Risparmio di {m}","Solo {pr}","Garanzia {g} giorni","Offerta limitata","Offerta speciale {c}","{p} {tl}","Pagamento sicuro","Negozio online","Opzioni di pacchetto","Ordine diretto"],
   promo:["{p} {tl}","!{p} ufficiale","{p}","{p} online","Offerta {p}"],
+  kw:{
+    ex:["{p}","{p} {tl}","comprare {p}","{p} sito ufficiale","{p} prezzo","{p} recensioni"],
+    ph:["dove comprare {p}","acquistare {p} online","{p} sito ufficiale","{p} sconto","{p} recensioni","{p} {tl} prezzo"],
+    br:["{p}","{p} {tl}","comprare {p}"],
+    ex2:["{p} {c}","{p} costo","{p} negozio ufficiale","{p} originale"],
+    ph2:["{p} {c}","{p} funziona","{p} ne vale la pena","{p} miglior prezzo","{p} spedizione gratuita","{p} codice sconto","{p} come si usa","{p} risultati","{p} opinioni","{p} è affidabile","{p} comprare online","{p} dove comprare","{p} negozio online","{p} offerta"],
+    br2:["{p} online","{p} recensioni","{p} prezzo","{p} {c}","ordinare {p}"]
+  },
   packHead:["{p} {q} {u}","{q} {u}"],
   priceDesc:[["Prova {p}","Confezione prova"],["La più scelta","Più scelta"],["Miglior prezzo","Miglior prezzo"],["Confezione risparmio","Risparmio"],["Confezione grande","Grande"]]
 },
@@ -1017,6 +1071,14 @@ nl:{
   snipHeader:"Typen",
   snip:["!Officiële website","Online bestellen","{d}% korting","^Gratis verzending","{m} besparing","Slechts {pr}","{g} dagen garantie","Tijdelijke actie","Actie {c}","{p} {tl}","Veilig betalen","Onlineshop","Pakketkeuze","Direct bestellen"],
   promo:["{p} {tl}","!{p} Officieel","{p}","{p} online","{p} actie"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} kopen","{p} officiële website","{p} prijs","{p} ervaringen"],
+    ph:["waar {p} kopen","{p} online kopen","{p} officiële site","{p} korting","{p} review","{p} {tl} prijs"],
+    br:["{p}","{p} {tl}","{p} kopen"],
+    ex2:["{p} {c}","{p} kosten","{p} winkel","{p} origineel"],
+    ph2:["{p} {c}","{p} werkt het","{p} de moeite waard","{p} beste prijs","{p} gratis verzending","{p} kortingscode","{p} hoe te gebruiken","{p} resultaten","{p} beoordelingen","{p} ervaringen","{p} online bestellen","{p} waar te koop","{p} online winkel","{p} aanbieding"],
+    br2:["{p} online","{p} review","{p} prijs","{p} {c}","{p} bestellen"]
+  },
   packHead:["{p} {q} {u}","{q} {u}"],
   priceDesc:[["Probeer {p}","Startpakket"],["Meest gekozen","Populair"],["Beste prijs","Beste prijs"],["Voordeelpakket","Voordeel"],["Groot pakket","Groot pakket"]]
 },
@@ -1063,6 +1125,14 @@ sv:{
   snipHeader:"Typer",
   snip:["!Officiell webbplats","Onlinebeställning","{d}% rabatt","^Fri frakt","Spara {m}","Endast {pr}","{g} dagars garanti","Begränsat erbjudande","Erbjudande {c}","{p} {tl}","Säker betalning","Onlinebutik","Paketval","Direktbeställning"],
   promo:["{p} {tl}","!{p} officiell","{p}","{p} online","{p} kampanj"],
+  kw:{
+    ex:["{p}","{p} {tl}","köp {p}","{p} officiell webbplats","{p} pris","{p} recension"],
+    ph:["var köper man {p}","köp {p} online","{p} officiell sida","{p} rabatt","{p} omdöme","{p} {tl} pris"],
+    br:["{p}","{p} {tl}","köp {p}"],
+    ex2:["{p} {c}","{p} kostnad","{p} butik","{p} original"],
+    ph2:["{p} {c}","{p} fungerar det","{p} värt det","{p} bästa pris","{p} fri frakt","{p} rabattkod","{p} hur man använder","{p} resultat","{p} recensioner","{p} erfarenheter","{p} beställ online","{p} var kan man köpa","{p} onlinebutik","{p} erbjudande"],
+    br2:["{p} online","{p} recension","{p} pris","{p} {c}","beställ {p}"]
+  },
   packHead:["{p} {q} {u}","{q} {u}"],
   priceDesc:[["Testa {p}","Startpaket"],["Mest populär","Populär"],["Bästa pris","Bästa pris"],["Sparpaket","Spar"],["Storpack","Storpack"]]
 },
@@ -1110,6 +1180,14 @@ da:{
   snipHeader:"Typer",
   snip:["!Officiel hjemmeside","Onlinebestilling","{d}% rabat","^Gratis levering","Spar {m}","Kun {pr}","{g} dages garanti","Begrænset tilbud","Tilbud {c}","{p} {tl}","Sikker betaling","Onlinebutik","Pakkevalg","Direkte bestilling"],
   promo:["{p} {tl}","!{p} officiel","{p}","{p} online","{p} tilbud"],
+  kw:{
+    ex:["{p}","{p} {tl}","køb {p}","{p} officiel hjemmeside","{p} pris","{p} anmeldelse"],
+    ph:["hvor køber man {p}","køb {p} online","{p} officiel side","{p} rabat","{p} anmeldelser","{p} {tl} pris"],
+    br:["{p}","{p} {tl}","køb {p}"],
+    ex2:["{p} {c}","{p} omkostning","{p} butik","{p} original"],
+    ph2:["{p} {c}","{p} virker det","{p} værd det","{p} bedste pris","{p} gratis fragt","{p} rabatkode","{p} sådan bruges","{p} resultater","{p} erfaringer","{p} anmeldelser","{p} bestil online","{p} hvor kan man købe","{p} onlinebutik","{p} tilbud"],
+    br2:["{p} online","{p} anmeldelse","{p} pris","{p} {c}","bestil {p}"]
+  },
   packHead:["{p} {q} {u}","{q} {u}"],
   priceDesc:[["Prøv {p}","Startpakke"],["Mest populær","Populær"],["Bedste pris","Bedste pris"],["Sparepakke","Spar"],["Storpakke","Storpakke"]]
 },
@@ -1156,6 +1234,14 @@ fi:{
   snipHeader:"Tyypit",
   snip:["!Virallinen sivusto","Verkkotilaus","{d}% alennus","^Ilmainen toimitus","Säästä {m}","Vain {pr}","{g} pv takuu","Rajoitettu tarjous","Tarjous {c}","{p} {tl}","Turvallinen maksu","Verkkokauppa","Pakkausvaihtoehdot","Suora tilaus"],
   promo:["{p} {tl}","!{p} virallinen","{p}","{p} verkossa","{p} tarjous"],
+  kw:{
+    ex:["{p}","{p} {tl}","osta {p}","{p} virallinen sivusto","{p} hinta","{p} arvostelu"],
+    ph:["mistä ostaa {p}","osta {p} verkosta","{p} virallinen sivu","{p} alennus","{p} arvostelut","{p} {tl} hinta"],
+    br:["{p}","{p} {tl}","osta {p}"],
+    ex2:["{p} {c}","{p} kustannus","{p} kauppa","{p} alkuperäinen"],
+    ph2:["{p} {c}","{p} toimiiko se","{p} kannattaako","{p} paras hinta","{p} ilmainen toimitus","{p} alennuskoodi","{p} käyttöohje","{p} tulokset","{p} kokemuksia","{p} arvostelut","{p} tilaa verkosta","{p} mistä ostaa","{p} verkkokauppa","{p} tarjous"],
+    br2:["{p} verkossa","{p} arvostelu","{p} hinta","{p} {c}","tilaa {p}"]
+  },
   packHead:["{p} {q} {u}","{q} {u}"],
   priceDesc:[["Kokeilupaketti","Kokeilu"],["Suosituin valinta","Suosituin"],["Paras hinta","Paras hinta"],["Säästöpaketti","Säästö"],["Isopakkaus","Iso"]]
 }
@@ -1326,6 +1412,42 @@ function selectDiverse(cands, n, v){
   return out;
 }
 
+/* ---------- Palavras-chave ----------
+   Google Ads: até 80 caracteres e 10 palavras por palavra-chave.
+   https://support.google.com/google-ads/answer/6323
+   Correspondência: [exata], "frase", ampla sem sinal.
+   https://support.google.com/google-ads/answer/7478529
+
+   A recomendação atual é grupo apertado, num tema só: de 5 a 15 palavras-chave
+   por grupo de anúncios, com o resto virando grupo novo em vez de inchar este.
+   Por isso o núcleo sai com até 15 (e é ele que vai para a planilha) e o resto
+   fica separado como banco de reserva, para você escolher o que entra. */
+const KW_LIMIT = 80, KW_WORDS = 10, KW_CORE = 15;
+const KW_LABEL = {EXACT:"exata", PHRASE:"frase", BROAD:"ampla"};
+const kwText = k => k.match === "EXACT" ? `[${k.text}]` : k.match === "PHRASE" ? `"${k.text}"` : k.text;
+const kwKey = k => k.match + ":" + k.text.toLowerCase();
+
+// Palavra-chave não é texto de anúncio: não passa pela política editorial, só pelo limite do Google.
+function keywordPool(pool, match, v, seen){
+  const out = [];
+  for(const tpl of pool){
+    const s = fill(tpl, v, null);
+    if(!s || s.includes("{LOCATION(")) continue;
+    const k = {text:s, match};
+    if([...k.text].length > KW_LIMIT || k.text.split(" ").length > KW_WORDS) continue;
+    if(seen.has(kwKey(k))) continue;
+    seen.add(kwKey(k)); out.push(k);
+  }
+  return out;
+}
+function keywordSet(dict, v){
+  const seen = new Set();
+  const take = (a, b, c) => keywordPool(dict.kw[a], "EXACT", v, seen)
+    .concat(keywordPool(dict.kw[b], "PHRASE", v, seen), keywordPool(dict.kw[c], "BROAD", v, seen));
+  const core = take("ex","ph","br").slice(0, KW_CORE);
+  return {core, extra: take("ex2","ph2","br2")};
+}
+
 // nome de produto longo deixa pouco espaço nos 30 caracteres: estes modelos curtos completam os 10
 function shortTemplates(dict){
   return dict.short.suf.map(x => "{p} " + x).concat(dict.short.pre.map(x => x + " {p}"), ["{p}"]);
@@ -1372,6 +1494,8 @@ function generate(f, seed){
   const headlines = A.concat(B);
 
   const descs = selectDiverse(shuffle(fits(dict.desc, LIMITS.d, v, null, "description"), sd(3)), 4, v);
+
+  const kw = keywordSet(dict, v);
 
   // Extensão não pode repetir texto que já está no anúncio (política de repetição)
   const adTexts = headlines.concat(descs).map(norm);
@@ -1420,7 +1544,7 @@ function generate(f, seed){
     prices.push({head, desc, price: money(pk.price, country.locale, f.currency)});
   });
 
-  return {v, country, hp:A, hk:B, headlines, descs, sitelinks, callouts, snippets, snipHeader:dict.snipHeader, promos, prices};
+  return {v, country, hp:A, hk:B, headlines, descs, kw, sitelinks, callouts, snippets, snipHeader:dict.snipHeader, promos, prices};
 }
 
 /* ---------- Formulário ---------- */
@@ -1501,6 +1625,23 @@ function warnHtml(value, kind){
   const issues = policyIssues(value, kind, PTK);
   return issues.length ? `<span class="warn" title="${esc(issues.join(" "))}">política</span>` : "";
 }
+// A linha da palavra-chave mostra a correspondência em vez do contador de anúncio
+function kwCntHtml(text){
+  const k = parseKeywords(text)[0];
+  const n = k ? [...k.text].length : 0;
+  const words = k ? k.text.split(" ").length : 0;
+  const over = n > KW_LIMIT || words > KW_WORDS;
+  return `<span class="n">${k ? KW_LABEL[k.match] : "vazia"}${over ? ` · ${n}/${KW_LIMIT}` : ""}</span>`;
+}
+function kwRow(id, k, rec){
+  const t = kwText(k);
+  return `<div class="row kw${rec ? " sheet" : ""}" data-limit="${KW_LIMIT}" data-kind="keyword">
+    <span class="lbl"></span>
+    <input class="line" type="text" id="${id}" value="${esc(t)}" spellcheck="false">
+    <span class="cnt">${kwCntHtml(t)}</span>
+    <button class="copy" type="button" data-copy="${id}">Copiar</button>
+  </div>`;
+}
 function row(id, label, value, limit, kind){
   return `<div class="row ${rowState(value, limit)}" data-limit="${limit}" data-kind="${kind || "asset"}">
     <span class="lbl">${esc(label)}</span>
@@ -1540,6 +1681,13 @@ function render(){
   html += `<div class="preview" aria-label="Prévia do anúncio"><div class="eyebrow">Prévia aproximada</div>
     <div class="sp">Patrocinado</div>
     <div class="ph" id="pv-h"></div><p class="pd" id="pv-d"></p></div>`;
+
+  const kwHead = `<p class="hint kw-hint">Vão só no envio direto. Um grupo de anúncios rende mais com um tema só e de 5 a 15 palavras-chave: as <b>recomendadas</b> (barra laranja) já formam esse núcleo e vão para a planilha. O banco de reserva fica aqui para você trocar uma ou outra, ou abrir um segundo grupo. <code>[assim]</code> é exata, <code>"assim"</code> é frase, sem sinal é ampla.</p>`;
+  html += section("w","Palavras-chave", r.kw.core.length + " + " + r.kw.extra.length, `<button class="btn" type="button" data-kw-fill>Usar as recomendadas</button>`,
+    kwHead + `<div class="group-title">Recomendadas · vão para a planilha</div>` +
+    r.kw.core.map((k,i) => kwRow("o-w-c-"+i, k, true)).join("") +
+    `<div class="group-title">Banco de reserva · escolha o que entra</div>` +
+    r.kw.extra.map((k,i) => kwRow("o-w-e-"+i, k, false)).join(""));
 
   // nome longo come o espaço dos 30 caracteres: avisa quanto precisa encurtar
   const curto = r.hp.length < 10
@@ -1591,6 +1739,7 @@ function render(){
   $("s-adgroup").placeholder = r.v.p;
   // vazio, o item da promoção vem da seção "Extensões de promoção" do gerador
   $("s-promo-item").placeholder = (r.promos[0] || {}).item || (r.v.p.length <= 20 ? r.v.p : "");
+  syncKeywords(false);
   markSheet();
   updatePreview();
 }
@@ -1610,6 +1759,13 @@ function sectionText(key, withCounts){
   const c = (id, lim) => { const s = val(id); return withCounts ? `${s} — [${isEst(s) ? "~" : ""}${effLen(s)}/${lim}]` : s; };
   const m = model;
   switch(key){
+    case "w": {
+      const line = id => { const s = val(id).trim(); return s && withCounts ? `${s} — ${KW_LABEL[(parseKeywords(s)[0] || {match:"BROAD"}).match]}` : s; };
+      const core = m.kw.core.map((_,i) => line("o-w-c-"+i)).filter(Boolean);
+      const extra = m.kw.extra.map((_,i) => line("o-w-e-"+i)).filter(Boolean);
+      return withCounts ? `RECOMENDADAS (${core.length})\n\n${core.join("\n")}\n\nBANCO DE RESERVA (${extra.length})\n\n${extra.join("\n")}`
+        : core.concat(extra).join("\n");
+    }
     case "h": return m.hp.map((_,i) => c("o-h-"+i, LIMITS.h)).join("\n");
     case "k": return m.hk.map((_,i) => c("o-k-"+i, LIMITS.h)).join("\n");
     case "d": return m.descs.map((_,i) => c("o-d-"+i, LIMITS.d)).join("\n");
@@ -1631,6 +1787,7 @@ function allText(){
     `Sitelinks: ${f.sitelinks}`, `Price Extensions: ${f.pricext || "None"}`
   ].join("\n");
   const blocks = [
+    [`KEYWORDS — ${m.kw.core.length} + ${m.kw.extra.length}`, "w"],
     [`HEADLINES WITH PRODUCT NAME — ${m.hp.length}`, "h"], [`HEADLINES WITHOUT PRODUCT NAME — ${m.hk.length}`, "k"],
     [`RSA — ${m.descs.length} DESCRIPTIONS`, "d"],
     [`SITELINKS — ${m.sitelinks.length}`, "s"], [`CALLOUTS — ${m.callouts.length}`, "c"],
@@ -1662,6 +1819,11 @@ $("results").addEventListener("click", async e => {
     else toast("Não deu pra copiar. Selecione o texto e use Ctrl+C.");
     return;
   }
+  if(e.target.closest("[data-kw-fill]")){
+    syncKeywords(true);
+    toast(`${kwRecommended().length} palavras-chave na planilha`);
+    return;
+  }
   const s = e.target.closest("[data-copy-sec]");
   if(s){
     const ok = await copyText(sectionText(s.dataset.copySec, false));
@@ -1672,6 +1834,13 @@ $("results").addEventListener("click", async e => {
 $("results").addEventListener("input", e => {
   const inp = e.target.closest("input.line"); if(!inp) return;
   const r = inp.closest(".row"), lim = +r.dataset.limit;
+  if(r.dataset.kind === "keyword"){
+    r.querySelector(".cnt").innerHTML = kwCntHtml(inp.value);
+    const k = parseKeywords(inp.value)[0];
+    r.classList.toggle("over", !!k && ([...k.text].length > KW_LIMIT || k.text.split(" ").length > KW_WORDS));
+    if(r.classList.contains("sheet")) syncKeywords(false);
+    return;
+  }
   r.classList.remove("over","near");
   const st = rowState(inp.value, lim); if(st) r.classList.add(st);
   r.querySelector(".cnt").innerHTML = countHtml(inp.value, lim) + warnHtml(inp.value, r.dataset.kind);
@@ -1782,6 +1951,22 @@ function sheetHeadlines(){
     if(loc(ids[i])) ids[i] = spare.shift();
   return ids.filter(id => val(id).trim());
 }
+/* As recomendadas alimentam o campo de palavras-chave da planilha.
+   Texto escrito à mão não é sobrescrito: só o que o próprio SnapADS pôs ali. */
+let kwAuto = "";
+function kwRecommended(){
+  if(!model) return [];
+  return model.kw.core.map((_,i) => val("o-w-c-"+i).trim()).filter(Boolean);
+}
+function syncKeywords(force){
+  const ta = $("s-keywords");
+  if(!ta || !model) return;
+  if(!force && ta.value.trim() && ta.value !== kwAuto) return;
+  kwAuto = kwRecommended().join("\n");
+  ta.value = kwAuto;
+  book.fields = readSheetFields(); saveSheet();
+}
+
 function markSheet(){
   const on = new Set(sheetHeadlines());
   document.querySelectorAll("#sec-h input.line, #sec-k input.line").forEach(inp => inp.closest(".row").classList.toggle("sheet", on.has(inp.id)));
@@ -2773,7 +2958,7 @@ const TIPS = {
   "s-lang":"Idioma de <b>quem vai ver</b> a campanha. <b>Todos os idiomas</b> é o padrão e não restringe ninguém. Não confunda com o <b>Idioma</b> lá em cima, que só escolhe a língua dos textos gerados.",
   "s-cpc":"Quanto você aceita pagar por clique, só o número: <code>0.80</code>. Só vale com CPC manual.",
   "s-status":"<b>Pausada</b> é o normal: a campanha é criada mas não gasta, e você ativa depois de conferir. <b>Ativa</b> começa a veicular e a gastar assim que o Google aprovar.",
-  "s-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.",
+  "s-keywords":"Vem pronto com as recomendadas da seção <b>Palavras-chave</b>. Uma por linha: <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.",
   "sheet-q":"Digite parte do nome da planilha, ou de um produto, campanha ou conta que esteja nela.",
   "sheet-sort":"Ordem dos cartões: alteradas por último, por nome, por quantidade de anúncios ou pelo que falta enviar.",
   "name-input":"Nome para reconhecer a planilha depois, por exemplo <code>Lançamento EUA</code> ou <code>Cliente X – Setembro</code>.",
