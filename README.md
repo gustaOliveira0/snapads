@@ -23,7 +23,7 @@ O formulário separa os campos que mudam a cada campanha (produto, país, moeda,
 
 A geração é por modelos de texto, um conjunto por idioma, guardados no objeto `L` dentro de `index.html`:
 
-- `{p}` produto, `{t}`/`{tl}` tipo, `{c}` país, `{d}` desconto %, `{m}` desconto em valor, `{pr}` preço, `{g}` garantia em dias
+- `{p}` produto, `{t}`/`{tl}` tipo, `{c}` país, `{d}` desconto %, `{m}` desconto em valor, `{pr}` preço, `{g}` garantia em dias, `{u}`/`{us}` unidade do tipo no singular/plural ("Bottle"/"Bottles"; `{ul}`/`{usl}` em minúsculas)
 - `{LC}` país e `{LS}` estado viram `{LOCATION(Country)}` e `{LOCATION(State)}` quando a inserção de local está ligada
 - prefixo `!` marca o modelo que usa "site oficial" (há uma caixa para desligar)
 - prefixo `^` marca o modelo que só aparece com frete grátis

@@ -671,6 +671,7 @@ const TYPES = [
    {p} produto  {t}/{tl} tipo  {c} país  {d} desconto %  {m} desconto em valor
    {pr} preço  {g} garantia (dias)  {LC} país ({LOCATION(Country)} se ativado)
    {LS} estado ({LOCATION(State)}, só com inserção de local ativada)
+   {u}/{us} unidade do tipo, singular/plural ("Bottle"/"Bottles")  {ul}/{usl} a mesma em minúsculas
    Prefixo "!" = usa "site oficial"   Prefixo "^" = exige frete grátis
    hp = títulos com o nome do produto   hk = ganchos sem o nome do produto
    Modelos com dados vazios ou acima do limite são descartados. */
@@ -678,8 +679,8 @@ const L = {
 en:{
   types:{ecommerce:["",""],capsules:["Capsules","capsules"],gummies:["Gummies","gummies"],drops:["Drops","drops"],powder:["Powder","powder"],tablets:["Tablets","tablets"],tea:["Tea","tea"],cream:["Cream","cream"],spray:["Spray","spray"],oil:["Oil","oil"],patches:["Patches","patches"]},
   units:{ecommerce:["Unit","Units"],capsules:["Bottle","Bottles"],gummies:["Bottle","Bottles"],drops:["Bottle","Bottles"],powder:["Jar","Jars"],tablets:["Bottle","Bottles"],tea:["Pack","Packs"],cream:["Jar","Jars"],spray:["Bottle","Bottles"],oil:["Bottle","Bottles"],patches:["Box","Boxes"]},
-  hp:["!{p} [Official Website]","Save Up to {d}% with {p}","Get {p} Today for {pr}","{p} for Only {pr}","!{p} {LC} Official","{p} [Save Up to {d}%]","Get {p} Today – {d}% Off","!{p} Official Store","{p} With {g}-Day Guarantee","~Try {p} Risk-Free","^{p} + Free Shipping","{p} [{pr} Deal]","{p} Flash Sale","{p} Exclusive Offer","{p}: Save {m} Today","Order {p} Online","{p} Special Price","{p} [Limited Offer]","!Official {p} Shop","Discover {p} Now","{p} {t} Sale","Shop {p} Online Today","{p} Online Store","{p} Deal of the Day","Buy {p} With Confidence","{p} – Order in Minutes","{p} {t} Online","See the {p} Offer"],
-  hk:["Hurry – Limited-Time Offer","Claim Your Discount Now","{g}-Day Money-Back Guarantee","Save Up to {d}% Today","^Free Shipping to {LS}","Act Now for the Best Price","Get Yours Before It's Gone","Shop Now for {pr}","Ends Soon – Don't Miss Out","Save {m} on Your Order","^Free Shipping Included","Flash Deal – Ends Soon","Price Drop: Now {pr}","Exclusive Online Deal","Special Offer in {LC}","Secure Checkout Online","Your Discount Is Waiting","Risk-Free {g}-Day Returns","Order Today, Save More","Don't Miss This Price","Stock Up and Save","Shop the Current Offer","Order in a Few Clicks","See Today's Best Deal","Buy Online With Confidence"],
+  hp:["!{p} [Official Website]","Save Up to {d}% with {p}","Get {p} Today for {pr}","{p} for Only {pr}","!{p} {LC} Official","{p} [Save Up to {d}%]","Get {p} Today – {d}% Off","!{p} Official Store","{p} With {g}-Day Guarantee","~Try {p} Risk-Free","^{p} + Free Shipping","{p} [{pr} Deal]","{p} Flash Sale","{p} Exclusive Offer","{p}: Save {m} Today","Order {p} Online","{p} Special Price","{p} [Limited Offer]","!Official {p} Shop","Discover {p} Now","{p} {t} Sale","Shop {p} Online Today","{p} Online Store","{p} Deal of the Day","Buy {p} With Confidence","{p} – Order in Minutes","{p} {t} Online","See the {p} Offer","!{p} Official Website","Get {p} Today – Only {pr}","Today's {p} Deal Inside","{p} – Limited-Time Price","!Shop {p} Officially Now","{p} – {d}% Off Today","{p}: Only {pr} per {u}","^{p} – Free Shipping Today","{p} Offer Ends Soon","Today Only: {p} for {pr}"],
+  hk:["Hurry – Limited-Time Offer","Claim Your Discount Now","{g}-Day Money-Back Guarantee","Save Up to {d}% Today","^Free Shipping to {LS}","Act Now for the Best Price","Get Yours Before It's Gone","Shop Now for {pr}","Ends Soon – Don't Miss Out","Save {m} on Your Order","^Free Shipping Included","Flash Deal – Ends Soon","Price Drop: Now {pr}","Exclusive Online Deal","Special Offer in {LC}","Secure Checkout Online","Your Discount Is Waiting","Risk-Free {g}-Day Returns","Order Today, Save More","Don't Miss This Price","Stock Up and Save","Shop the Current Offer","Order in a Few Clicks","See Today's Best Deal","Buy Online With Confidence","^Free Shipping Today Only","Save {m} – Today Only","{d}% Off – Limited Offer","Just {pr} per {u} Today","^{d}% Off + Free Shipping","Claim Discounted {us}","Last Chance – {d}% Off","Best Deal: {pr} per {u}","Today Only: {d}% Off","Final Hours – Save {m}","Discount Expires Today","Lowest Price: {pr} per {u}"],
   short:{suf:["{c}","{d}%","{g}d","Top","Now","Sale","Deal","Shop","Kit","New","Today","Offer","Store","Online","Price","-{d}%","{pr}","{g}-Day"], pre:["Buy","Get","Shop","See","Order"]},
   desc:[
     "{p} now with a {g}-day money-back guarantee. Hurry, this offer won't last long.",
@@ -694,7 +695,11 @@ en:{
     "Order {p} online in a few minutes. Simple checkout and clear delivery details.",
     "See what {p} offers today. Check the current price before you place your order.",
     "Choose your {p} package and complete your order online with secure payment.",
-    "Shopping for {p}? Compare the packages, pick yours and order in a few clicks."
+    "Shopping for {p}? Compare the packages, pick yours and order in a few clicks.",
+    "!^Buy {p} on the official site with {d}% off and free shipping – valid today only.",
+    "^Grab {p} today for just {pr} per {ul}. Save {m} with free shipping included.",
+    "Order {p} at {d}% off – just {pr} per {ul}. The offer ends soon, don't wait.",
+    "^Final hours: {p} is {d}% off with free shipping and a {g}-day money-back guarantee."
   ],
   sl:[
     {t:["Save Up to {d}% Off","{d}% Off Today"], l1:["Exclusive Discount Online"], l2:["Hurry Before It's Gone"]},
@@ -708,9 +713,13 @@ en:{
     {t:["~Try {p} Risk-Free","~Try It Risk-Free"], l1:["Money-Back Guarantee Included"], l2:["Order With Confidence"]},
     {t:["Choose Your Package"], l1:["Pick the Best Option for You"], l2:["Bigger Packs, Bigger Savings"]},
     {t:["Order Online"], l1:["Place Your Order in Minutes"], l2:["Simple, Clear Checkout"]},
-    {t:["See the Packages"], l1:["Compare Sizes and Prices"], l2:["Pick the Right Option"]}
+    {t:["See the Packages"], l1:["Compare Sizes and Prices"], l2:["Pick the Right Option"]},
+    {t:["Get {d}% Off Today"], l1:["Claim Your {p} Discount","Claim Your Discount"], l2:["While Supplies Last"]},
+    {t:["Best Price: Just {pr}"], l1:["Hurry – Offer Ends Soon"], l2:["Final Hours for Discount"]},
+    {t:["^Free Shipping Today"], l1:["Order {p} Right Now","Order Right Now"], l2:["^Shipping Is On Us"]},
+    {t:["Save {m} Instantly"], l1:["Special Deal – Don't Miss"], l2:["Discounted {us} Available"]}
   ],
-  call:["Huge {d}% Discount","{g}-Day Guarantee","Buy Now for {pr}","~Risk-Free Purchase","^Free Shipping","!Official Website","Flash Sale Today","Claim Your Discount","Save {m} Today","Secure Checkout","Limited-Time Offer","Exclusive Online Deal","Special {c} Offer","Order Online in Minutes","Simple Online Checkout","Packages to Choose From","Clear Delivery Info"],
+  call:["Huge {d}% Discount","{g}-Day Guarantee","Buy Now for {pr}","~Risk-Free Purchase","^Free Shipping","!Official Website","Flash Sale Today","Claim Your Discount","Save {m} Today","Secure Checkout","Limited-Time Offer","Exclusive Online Deal","Special {c} Offer","Order Online in Minutes","Simple Online Checkout","Packages to Choose From","Clear Delivery Info","{d}% Off Today Only","Save Up to {m} Now","^Free Shipping Included","Best Price: {pr}/{ul}","Today-Only Discount","Final Hours to Save"],
   snipHeader:"Types",
   snip:["!Official Website","Online Order","{d}% Discount","^Free Shipping","{m} Savings","Only {pr}","{g}-Day Guarantee","Limited-Time Offer","{c} Special Offer","{p} {t}","Secure Checkout","Online Shop","Package Options","Direct Order"],
   promo:["{p} {t}","!{p} Official","{p}","{p} Online","{p} Deal"],
@@ -720,8 +729,8 @@ en:{
 pt:{
   types:{ecommerce:["",""],capsules:["Cápsulas","cápsulas"],gummies:["Gomas","gomas"],drops:["Gotas","gotas"],powder:["em Pó","em pó"],tablets:["Comprimidos","comprimidos"],tea:["Chá","chá"],cream:["Creme","creme"],spray:["Spray","spray"],oil:["Óleo","óleo"],patches:["Adesivos","adesivos"]},
   units:{ecommerce:["Unidade","Unidades"],capsules:["Frasco","Frascos"],gummies:["Frasco","Frascos"],drops:["Frasco","Frascos"],powder:["Pote","Potes"],tablets:["Frasco","Frascos"],tea:["Caixa","Caixas"],cream:["Pote","Potes"],spray:["Frasco","Frascos"],oil:["Frasco","Frascos"],patches:["Caixa","Caixas"]},
-  hp:["!{p} [Site Oficial]","{p} com Até {d}% Off","Garanta {p} por {pr}","{p} por Apenas {pr}","!{p} {LC} Oficial","{p} [Até {d}% Off]","!{p} Loja Oficial","{p} com Garantia de {g} Dias","~Experimente {p} Sem Risco","^{p} + Frete Grátis","{p} [Oferta {pr}]","{p} Oferta Relâmpago","{p}: Economize {m}","Peça {p} Online","{p} Preço Especial","{p} [Oferta Limitada]","Conheça o {p}","Compre {p} Online Hoje","{p} Loja Online","{p} Oferta do Dia","Compre {p} com Segurança","{p} – Peça em Minutos","{p} {t} Online","Veja a Oferta do {p}"],
-  hk:["Corra, a Oferta É Limitada","Garanta Seu Desconto Agora","{g} Dias de Garantia Total","Economize Até {d}% Hoje","^Frete Grátis para {LS}","Aproveite o Melhor Preço","Garanta o Seu Antes que Acabe","Compre Agora por {pr}","Termina em Breve – Não Perca","Economize {m} no Pedido","^Frete Grátis Incluso","Relâmpago – Acaba Logo","Baixou: Agora {pr}","Oferta Exclusiva Online","Oferta Especial {LC}","Pagamento Seguro Online","Seu Desconto Está Esperando","~Devolução Sem Risco","Peça Hoje e Economize","Não Perca Este Preço","Aproveite a Oferta Atual","Peça em Poucos Cliques","Veja a Oferta de Hoje","Compre Online com Confiança"],
+  hp:["!{p} [Site Oficial]","{p} com Até {d}% Off","Garanta {p} por {pr}","{p} por Apenas {pr}","!{p} {LC} Oficial","{p} [Até {d}% Off]","!{p} Loja Oficial","{p} com Garantia de {g} Dias","~Experimente {p} Sem Risco","^{p} + Frete Grátis","{p} [Oferta {pr}]","{p} Oferta Relâmpago","{p}: Economize {m}","Peça {p} Online","{p} Preço Especial","{p} [Oferta Limitada]","Conheça o {p}","Compre {p} Online Hoje","{p} Loja Online","{p} Oferta do Dia","Compre {p} com Segurança","{p} – Peça em Minutos","{p} {t} Online","Veja a Oferta do {p}","!{p} – Site Oficial","Só Hoje: {p} por {pr}","{p} com {d}% de Desconto","{p}: {pr} por {u}","^{p} – Frete Grátis Hoje","{p} – Oferta Acaba Logo"],
+  hk:["Corra, a Oferta É Limitada","Garanta Seu Desconto Agora","{g} Dias de Garantia Total","Economize Até {d}% Hoje","^Frete Grátis para {LS}","Aproveite o Melhor Preço","Garanta o Seu Antes que Acabe","Compre Agora por {pr}","Termina em Breve – Não Perca","Economize {m} no Pedido","^Frete Grátis Incluso","Relâmpago – Acaba Logo","Baixou: Agora {pr}","Oferta Exclusiva Online","Oferta Especial {LC}","Pagamento Seguro Online","Seu Desconto Está Esperando","~Devolução Sem Risco","Peça Hoje e Economize","Não Perca Este Preço","Aproveite a Oferta Atual","Peça em Poucos Cliques","Veja a Oferta de Hoje","Compre Online com Confiança","^Frete Grátis Só Hoje","Economize {m} Só Hoje","{d}% Off – Oferta Limitada","Só {pr} por {u} Hoje","^{d}% Off + Frete Grátis","Garanta {us} com Desconto","Últimas Horas – {d}% Off","Melhor Preço: {pr}/{u}","O Desconto Acaba Hoje","Só Hoje: {d}% de Desconto"],
   short:{suf:["{c}","{d}%","{g}d","Já","Top","Kit","Hoje","Loja","Novo","Promo","Preço","Combo","Online","Oferta","-{d}%","{pr}","{g} Dias"], pre:["Ver","Peça","Quero","Compre"]},
   desc:[
     "{p} com garantia de {g} dias ou seu dinheiro de volta. Corra, a oferta acaba logo.",
@@ -736,7 +745,10 @@ pt:{
     "Peça o {p} online em poucos minutos. Compra simples e entrega informada.",
     "Veja o que o {p} oferece hoje. Confira o preço atual antes de fazer seu pedido.",
     "Escolha o seu pacote do {p} e finalize o pedido online com pagamento seguro.",
-    "Pensando em comprar o {p}? Compare os pacotes e peça em poucos cliques."
+    "Pensando em comprar o {p}? Compare os pacotes e peça em poucos cliques.",
+    "!^Compre {p} agora no site oficial com {d}% Off e frete grátis – oferta válida só hoje.",
+    "^Garanta {p} hoje por só {pr} por {ul}. Economize {m} com frete grátis.",
+    "Peça {p} hoje com {d}% Off – só {pr} por {ul}. A oferta acaba logo, não espere."
   ],
   sl:[
     {t:["Até {d}% Off","{d}% Off Hoje"], l1:["Desconto Exclusivo Online"], l2:["Corra Antes que Acabe"]},
@@ -750,9 +762,13 @@ pt:{
     {t:["~Teste Sem Risco"], l1:["Garantia de Devolução Inclusa"], l2:["Peça com Confiança"]},
     {t:["Escolha Seu Kit"], l1:["Escolha a Melhor Opção Para Você"], l2:["Kits Maiores, Mais Economia"]},
     {t:["Peça Online"], l1:["Faça seu Pedido em Minutos"], l2:["Compra Simples e Clara"]},
-    {t:["Veja os Pacotes"], l1:["Compare Tamanhos e Preços"], l2:["Escolha a Melhor Opção"]}
+    {t:["Veja os Pacotes"], l1:["Compare Tamanhos e Preços"], l2:["Escolha a Melhor Opção"]},
+    {t:["{d}% Off Só Hoje"], l1:["Garanta Seu Desconto no {p}","Garanta Seu Desconto"], l2:["Enquanto Durar o Estoque"]},
+    {t:["Melhor Preço: {pr}"], l1:["Corra – a Oferta Acaba Logo"], l2:["Últimas Horas de Desconto"]},
+    {t:["^Frete Grátis Hoje"], l1:["Peça Seu {p} Agora","Peça Agora Mesmo"], l2:["^O Frete É por Nossa Conta"]},
+    {t:["Economize {m} Já"], l1:["Oferta Especial – Não Perca"], l2:["{us} com Desconto"]}
   ],
-  call:["Super Desconto de {d}%","Garantia de {g} Dias","Compre Agora por {pr}","~Compra Sem Risco","^Frete Grátis","!Site Oficial","Oferta Relâmpago Hoje","Garanta Seu Desconto","Economize {m} Hoje","Pagamento Seguro","Oferta Limitada","Oferta Exclusiva Online","Oferta Especial {c}","Peça Online em Minutos","Compra Simples Online","Pacotes para Escolher","Entrega Informada"],
+  call:["Super Desconto de {d}%","Garantia de {g} Dias","Compre Agora por {pr}","~Compra Sem Risco","^Frete Grátis","!Site Oficial","Oferta Relâmpago Hoje","Garanta Seu Desconto","Economize {m} Hoje","Pagamento Seguro","Oferta Limitada","Oferta Exclusiva Online","Oferta Especial {c}","Peça Online em Minutos","Compra Simples Online","Pacotes para Escolher","Entrega Informada","{d}% Off Só Hoje","Economize Até {m}","Melhor Preço: {pr}","Desconto Só Hoje"],
   snipHeader:"Tipos",
   snip:["!Site Oficial","Pedido Online","{d}% de Desconto","^Frete Grátis","Economia de {m}","Por Apenas {pr}","Garantia de {g} Dias","Oferta Limitada","Oferta Especial {c}","{p} {t}","Pagamento Seguro","Loja Online","Opções de Pacote","Pedido Direto"],
   promo:["{p} {t}","!{p} Oficial","{p}","{p} Online","Oferta {p}"],
@@ -762,8 +778,8 @@ pt:{
 es:{
   types:{ecommerce:["",""],capsules:["Cápsulas","cápsulas"],gummies:["Gomitas","gomitas"],drops:["Gotas","gotas"],powder:["en Polvo","en polvo"],tablets:["Comprimidos","comprimidos"],tea:["Té","té"],cream:["Crema","crema"],spray:["Spray","spray"],oil:["Aceite","aceite"],patches:["Parches","parches"]},
   units:{ecommerce:["Unidad","Unidades"],capsules:["Frasco","Frascos"],gummies:["Frasco","Frascos"],drops:["Frasco","Frascos"],powder:["Bote","Botes"],tablets:["Frasco","Frascos"],tea:["Caja","Cajas"],cream:["Tarro","Tarros"],spray:["Frasco","Frascos"],oil:["Frasco","Frascos"],patches:["Caja","Cajas"]},
-  hp:["!{p} [Sitio Oficial]","Ahorra Hasta {d}% con {p}","Consigue {p} por {pr}","{p} por Solo {pr}","!{p} {LC} Oficial","{p} [Hasta -{d}%]","!{p} Tienda Oficial","{p} con Garantía {g} Días","~Prueba {p} Sin Riesgo","^{p} + Envío Gratis","{p} [Oferta {pr}]","{p} Oferta Flash","{p}: Ahorra {m}","Pide {p} Online","{p} Precio Especial","{p} [Oferta Limitada]","Descubre {p}","Compra {p} Online Hoy","{p} Tienda Online","{p} Oferta del Día","Compra {p} con Confianza","{p} – Pide en Minutos","{p} {t} Online","Mira la Oferta de {p}"],
-  hk:["Date Prisa, Oferta Limitada","Consigue tu Descuento Ya","Garantía de Devolución {g} Días","Ahorra Hasta {d}% Hoy","^Envío Gratis a {LS}","Aprovecha el Mejor Precio","Consíguelo Antes que se Acabe","Compra Ahora por {pr}","Termina Pronto – No te lo Pierdas","Ahorra {m} en tu Pedido","^Envío Gratis Incluido","Oferta Flash – Termina Pronto","Baja de Precio: Ahora {pr}","Oferta Exclusiva Online","Oferta Especial en {LC}","Pago Seguro Online","Tu Descuento te Espera","~Devolución Sin Riesgo","Pide Hoy y Ahorra Más","No te Pierdas Este Precio","Aprovecha la Oferta Actual","Pide en Pocos Clics","Mira la Oferta de Hoy","Compra Online con Confianza"],
+  hp:["!{p} [Sitio Oficial]","Ahorra Hasta {d}% con {p}","Consigue {p} por {pr}","{p} por Solo {pr}","!{p} {LC} Oficial","{p} [Hasta -{d}%]","!{p} Tienda Oficial","{p} con Garantía {g} Días","~Prueba {p} Sin Riesgo","^{p} + Envío Gratis","{p} [Oferta {pr}]","{p} Oferta Flash","{p}: Ahorra {m}","Pide {p} Online","{p} Precio Especial","{p} [Oferta Limitada]","Descubre {p}","Compra {p} Online Hoy","{p} Tienda Online","{p} Oferta del Día","Compra {p} con Confianza","{p} – Pide en Minutos","{p} {t} Online","Mira la Oferta de {p}","!{p} – Sitio Oficial","!Compra {p} – Oficial","!{p} – Página Oficial","!{p} – Tienda Oficial","{p} – {LC}","{p} – Compra Segura","{p} con {d}% de Descuento","{p}: Solo {pr}/{u}"],
+  hk:["Date Prisa, Oferta Limitada","Consigue tu Descuento Ya","Garantía de Devolución {g} Días","Ahorra Hasta {d}% Hoy","^Envío Gratis a {LS}","Aprovecha el Mejor Precio","Consíguelo Antes que se Acabe","Compra Ahora por {pr}","Termina Pronto – No te lo Pierdas","Ahorra {m} en tu Pedido","^Envío Gratis Incluido","Oferta Flash – Termina Pronto","Baja de Precio: Ahora {pr}","Oferta Exclusiva Online","Oferta Especial en {LC}","Pago Seguro Online","Tu Descuento te Espera","~Devolución Sin Riesgo","Pide Hoy y Ahorra Más","No te Pierdas Este Precio","Aprovecha la Oferta Actual","Pide en Pocos Clics","Mira la Oferta de Hoy","Compra Online con Confianza","^Envío Gratis en Tu Pedido","Ahorra {m} Comprando Hoy","{d}% de Descuento Disponible","Compra Hoy por Solo {pr}","^{d}% Descuento y Envío Gratis","Pide {us} con Descuento","Últimas Horas {d}% de Descuento","Mejor Precio: {pr}/{u}","Oferta Caliente: {d}% Descuento","{m} de Descuento Solo Hoy","Solo Hoy: {d}% de Descuento","El Descuento Expira Hoy"],
   short:{suf:["{c}","{d}%","{g}d","Top","Ya","Hoy","Kit","Nuevo","Tienda","Precio","Oferta","Online","Combo","-{d}%","{pr}","{g} Días"], pre:["Ver","Pide","Compra","Quiero"]},
   desc:[
     "{p} con garantía de devolución de {g} días. Date prisa, la oferta termina pronto.",
@@ -778,7 +794,10 @@ es:{
     "Pide {p} online en pocos minutos. Compra sencilla e información clara.",
     "Mira lo que ofrece {p} hoy. Consulta el precio actual antes de hacer tu pedido.",
     "Elige tu paquete de {p} y completa el pedido online con pago seguro.",
-    "¿Estás pensando en {p}? Compara los paquetes y pide en pocos clics."
+    "¿Estás pensando en {p}? Compara los paquetes y pide en pocos clics.",
+    "!^Compra {p} en el sitio oficial con {d}% de descuento y envío gratis en tu pedido hoy.",
+    "Obtén {p} hoy por {pr}/{ul} y ahorra {m}. Oferta por tiempo limitado.",
+    "^Últimas horas: {p} con {d}% de descuento y envío gratis. Garantía de {g} días."
   ],
   sl:[
     {t:["Hasta {d}% de Descuento","-{d}% Hoy"], l1:["Descuento Exclusivo Online"], l2:["Date Prisa Antes que se Acabe"]},
@@ -792,9 +811,13 @@ es:{
     {t:["~Pruébalo Sin Riesgo"], l1:["Garantía de Devolución Incluida"], l2:["Pide con Confianza"]},
     {t:["Elige tu Pack"], l1:["Elige la Mejor Opción Para Ti"], l2:["Packs Más Grandes, Más Ahorro"]},
     {t:["Pide Online"], l1:["Haz tu Pedido en Minutos"], l2:["Compra Simple y Clara"]},
-    {t:["Ver los Paquetes"], l1:["Compara Tamaños y Precios"], l2:["Elige la Mejor Opción"]}
+    {t:["Ver los Paquetes"], l1:["Compara Tamaños y Precios"], l2:["Elige la Mejor Opción"]},
+    {t:["{d}% de Descuento Hoy"], l1:["Reclama Tu Descuento Ahora"], l2:["Oferta Exclusiva – No Esperes"]},
+    {t:["Mejor Precio: {pr}"], l1:["Últimas Horas con {d}% de Descuento","Últimas Horas de Descuento"], l2:["El Descuento Expira Hoy"]},
+    {t:["^Envío Gratis Hoy"], l1:["Ordena {p} Ahora","Ordena Ahora"], l2:["^Y Obtén Envío Gratis"]},
+    {t:["!{p} Sitio Oficial","!Sitio Oficial Hoy"], l1:["Descuento Especial – No lo Pierdas"], l2:["Reclama Tus {us} con Descuento"]}
   ],
-  call:["Gran Descuento del {d}%","Garantía de {g} Días","Compra Ya por {pr}","~Compra Sin Riesgo","^Envío Gratis","!Sitio Oficial","Oferta Flash Hoy","Consigue tu Descuento","Ahorra {m} Hoy","Pago Seguro","Oferta Limitada","Oferta Exclusiva Online","Oferta Especial {c}","Pide Online en Minutos","Compra Simple Online","Paquetes a Elegir","Envío Informado"],
+  call:["Gran Descuento del {d}%","Garantía de {g} Días","Compra Ya por {pr}","~Compra Sin Riesgo","^Envío Gratis","!Sitio Oficial","Oferta Flash Hoy","Consigue tu Descuento","Ahorra {m} Hoy","Pago Seguro","Oferta Limitada","Oferta Exclusiva Online","Oferta Especial {c}","Pide Online en Minutos","Compra Simple Online","Paquetes a Elegir","Envío Informado","{d}% de Descuento Hoy","Ahorra {m} Solo Hoy","Mejor Precio: {pr}","Descuento Solo Hoy"],
   snipHeader:"Tipos",
   snip:["!Sitio Oficial","Pedido Online","{d}% de Descuento","^Envío Gratis","Ahorro de {m}","Solo {pr}","Garantía de {g} Días","Oferta Limitada","Oferta Especial {c}","{p} {t}","Pago Seguro","Tienda Online","Opciones de Paquete","Pedido Directo"],
   promo:["{p} {t}","!{p} Oficial","{p}","{p} Online","Oferta {p}"],
@@ -804,8 +827,8 @@ es:{
 fr:{
   types:{ecommerce:["",""],capsules:["Gélules","gélules"],gummies:["Gummies","gummies"],drops:["Gouttes","gouttes"],powder:["en Poudre","en poudre"],tablets:["Comprimés","comprimés"],tea:["Thé","thé"],cream:["Crème","crème"],spray:["Spray","spray"],oil:["Huile","huile"],patches:["Patchs","patchs"]},
   units:{ecommerce:["Unité","Unités"],capsules:["Flacon","Flacons"],gummies:["Flacon","Flacons"],drops:["Flacon","Flacons"],powder:["Pot","Pots"],tablets:["Flacon","Flacons"],tea:["Boîte","Boîtes"],cream:["Pot","Pots"],spray:["Flacon","Flacons"],oil:["Flacon","Flacons"],patches:["Boîte","Boîtes"]},
-  hp:["!{p} Site Officiel","{p} [Promo {d}%]","{p} à seulement {pr}","!{p} {LC} Officiel","{p} jusqu'à -{d}%","!{p} Boutique Officielle","{p} garantie {g}j","Remise {m} – {p}","{p} [Prix réduit]","~Essayez {p} sans risque","^{p} + livraison offerte","{p} prix spécial","Commandez {p} en ligne","{p} vente flash","{p} [Offre limitée]","Découvrez {p}","Achetez {p} en ligne","{p} boutique en ligne","{p} offre du jour","{p} achat en confiance","{p} – commande rapide","{p} {t} en ligne","Voir l'offre {p}"],
-  hk:["Vite, l'offre est limitée","Profitez de votre remise","Garantie {g} jours incluse","Jusqu'à -{d}% aujourd'hui","^Livraison gratuite {LS}","Le meilleur prix du moment","Offre spéciale {LC}","Commandez dès {pr}","Fin proche – ne ratez pas ça","Économisez {m} maintenant","^Livraison offerte","Vente flash – fin proche","Baisse de prix : {pr}","Offre exclusive en ligne","Paiement sécurisé en ligne","Votre remise vous attend","Satisfait ou remboursé","Commandez et économisez","Ne manquez pas ce prix","Profitez de l'offre actuelle","Commandez en quelques clics","Voir l'offre du jour","Achetez en toute confiance"],
+  hp:["!{p} Site Officiel","{p} [Promo {d}%]","{p} à seulement {pr}","!{p} {LC} Officiel","{p} jusqu'à -{d}%","!{p} Boutique Officielle","{p} garantie {g}j","Remise {m} – {p}","{p} [Prix réduit]","~Essayez {p} sans risque","^{p} + livraison offerte","{p} prix spécial","Commandez {p} en ligne","{p} vente flash","{p} [Offre limitée]","Découvrez {p}","Achetez {p} en ligne","{p} boutique en ligne","{p} offre du jour","{p} achat en confiance","{p} – commande rapide","{p} {t} en ligne","Voir l'offre {p}","!{p} – site officiel","Choisissez Votre Pack {p}","{p} – offre du jour","{p} à {pr} par {ul}","^{p} – livraison offerte"],
+  hk:["Vite, l'offre est limitée","Profitez de votre remise","Garantie {g} jours incluse","Jusqu'à -{d}% aujourd'hui","^Livraison gratuite {LS}","Le meilleur prix du moment","Offre spéciale {LC}","Commandez dès {pr}","Fin proche – ne ratez pas ça","Économisez {m} maintenant","^Livraison offerte","Vente flash – fin proche","Baisse de prix : {pr}","Offre exclusive en ligne","Paiement sécurisé en ligne","Votre remise vous attend","Satisfait ou remboursé","Commandez et économisez","Ne manquez pas ce prix","Profitez de l'offre actuelle","Commandez en quelques clics","Voir l'offre du jour","Achetez en toute confiance","Promo temporaire à prix réduit","!Achetez via le site officiel","Bénéficiez de l'offre du jour","^Frais de livraison offerts","Remboursé sous {g} jours","-{d}% seulement aujourd'hui","Économisez {m} maintenant","Seulement {pr} par {ul}"],
   short:{suf:["{c}","-{d}%","{g}j","Top","Prix","Promo","Offre","Achat","Kit","Neuf","En ligne","-{d}%","{pr}","{g} j"], pre:["Voir","Achetez","Commandez"]},
   desc:[
     "{p} satisfait ou remboursé pendant {g} jours. Faites vite, l'offre se termine bientôt.",
@@ -820,7 +843,10 @@ fr:{
     "Commandez {p} en ligne en quelques minutes. Achat simple et infos claires.",
     "Découvrez ce que propose {p} aujourd'hui. Vérifiez le prix avant de commander.",
     "Choisissez votre pack {p} et finalisez la commande avec un paiement sécurisé.",
-    "Vous hésitez pour {p} ? Comparez les packs et commandez en quelques clics."
+    "Vous hésitez pour {p} ? Comparez les packs et commandez en quelques clics.",
+    "^Commandez {p} à {pr} par {ul}, avec livraison offerte et remise exclusive.",
+    "!{p} est couvert par une garantie de {g} jours. Achetez via le site officiel : -{d}%.",
+    "{p} à -{d}% aujourd'hui, soit {m} d'économie. Garantie de {g} jours incluse."
   ],
   sl:[
     {t:["Jusqu'à -{d}%","-{d}% aujourd'hui"], l1:["Remise exclusive en ligne"], l2:["Faites vite avant la fin"]},
@@ -834,9 +860,14 @@ fr:{
     {t:["~Essai sans risque"], l1:["Garantie de remboursement incluse"], l2:["Commandez en toute confiance"]},
     {t:["Choisissez votre pack"], l1:["La meilleure option pour vous"], l2:["Plus de produits, plus d'économies"]},
     {t:["Commander en ligne"], l1:["Commandez en quelques minutes"], l2:["Achat simple et clair"]},
-    {t:["Voir les packs"], l1:["Comparez les tailles et les prix"], l2:["Choisissez la bonne option"]}
+    {t:["Voir les packs"], l1:["Comparez les tailles et les prix"], l2:["Choisissez la bonne option"]},
+    {t:["{p} à {pr}","Prix du jour : {pr}"], l1:["Offre spéciale en quantité limitée"], l2:["Aucun frais caché à la commande"]},
+    {t:["^Livraison offerte"], l1:["Commandez dès aujourd'hui"], l2:["^Livraison offerte sur les packs"]},
+    {t:["Satisfait ou remboursé"], l1:["Garantie de {g} jours"], l2:["Commande sans engagement"]},
+    {t:["Offre exclusive {c}"], l1:["Remise locale appliquée"], l2:["Offre valable aujourd'hui"]},
+    {t:["Transaction protégée"], l1:["Transaction 100 % protégée"], l2:["!Achat direct sur le site officiel","Paiement en ligne sécurisé"]}
   ],
-  call:["Remise de {d}%","Garantie {g} jours","Achetez dès {pr}","~Achat sans risque","^Livraison gratuite","!Boutique officielle","Vente flash du jour","Profitez de la remise","Économisez {m}","Paiement sécurisé","Offre à durée limitée","Offre exclusive web","Offre spéciale {c}","Commande en ligne","Achat simple en ligne","Packs au choix","Infos livraison claires"],
+  call:["Remise de {d}%","Garantie {g} jours","Achetez dès {pr}","~Achat sans risque","^Livraison gratuite","!Boutique officielle","Vente flash du jour","Profitez de la remise","Économisez {m}","Paiement sécurisé","Offre à durée limitée","Offre exclusive web","Offre spéciale {c}","Commande en ligne","Achat simple en ligne","Packs au choix","Infos livraison claires","{d}% de remise","^Livraison offerte","{m} d'économie","Offre exclusive {c}"],
   snipHeader:"Types",
   snip:["!Site officiel","Commande en ligne","Remise de {d}%","^Livraison gratuite","Économie de {m}","Seulement {pr}","Garantie {g} jours","Offre limitée","Offre spéciale {c}","{p} {tl}","Paiement sécurisé","Boutique en ligne","Choix de packs","Commande directe"],
   promo:["{p} {tl}","!{p} officiel","{p}","{p} en ligne","Offre {p}"],
@@ -846,8 +877,8 @@ fr:{
 de:{
   types:{ecommerce:["",""],capsules:["Kapseln","Kapseln"],gummies:["Gummies","Gummies"],drops:["Tropfen","Tropfen"],powder:["Pulver","Pulver"],tablets:["Tabletten","Tabletten"],tea:["Tee","Tee"],cream:["Creme","Creme"],spray:["Spray","Spray"],oil:["Öl","Öl"],patches:["Pflaster","Pflaster"]},
   units:{ecommerce:["Stück","Stück"],capsules:["Flasche","Flaschen"],gummies:["Flasche","Flaschen"],drops:["Flasche","Flaschen"],powder:["Dose","Dosen"],tablets:["Flasche","Flaschen"],tea:["Packung","Packungen"],cream:["Tiegel","Tiegel"],spray:["Flasche","Flaschen"],oil:["Flasche","Flaschen"],patches:["Packung","Packungen"]},
-  hp:["!{p} Offizielle Webseite","{p} [{d}% Rabatt jetzt]","{p} für nur {pr}","!{p} {LC} Shop","{p} [{pr} Angebot]","Jetzt {d}% Rabatt – {p}","!{p} Offizieller Shop","{p} mit {g} Tage Garantie","~{p} risikofrei testen","^{p} + Gratisversand","{p} zum Sonderpreis","{p} online bestellen","{p} Blitzangebot","{m} sparen bei {p}","{p} [Nur kurze Zeit]","Jetzt {p} entdecken","{p} online kaufen","{p} Onlineshop","{p} Angebot des Tages","{p} sicher bestellen","Jetzt {p} bestellen","{p} {t} online","{p} Angebot ansehen"],
-  hk:["Jetzt {d}% Rabatt sichern","^Kostenloser Versand {LS}","{g} Tage Garantie – risikofrei","{pr} Deal – nur kurz gültig","Angebot endet bald","Bestpreis nicht verpassen","^Versandkostenfrei bestellen","Schnell sein und sparen","Heute {m} sparen","Blitzangebot – bald vorbei","Preis gesenkt: jetzt {pr}","Exklusives Online-Angebot","Sonderangebot für {LC}","Sichere Bezahlung online","Ihr Rabatt wartet","Geld-zurück-Garantie","Heute bestellen, mehr sparen","Aktuelles Angebot ansehen","In wenigen Klicks bestellen","Heutiges Angebot entdecken","Mit gutem Gefühl kaufen"],
+  hp:["!{p} Offizielle Webseite","{p} [{d}% Rabatt jetzt]","{p} für nur {pr}","!{p} {LC} Shop","{p} [{pr} Angebot]","Jetzt {d}% Rabatt – {p}","!{p} Offizieller Shop","{p} mit {g} Tage Garantie","~{p} risikofrei testen","^{p} + Gratisversand","{p} zum Sonderpreis","{p} online bestellen","{p} Blitzangebot","{m} sparen bei {p}","{p} [Nur kurze Zeit]","Jetzt {p} entdecken","{p} online kaufen","{p} Onlineshop","{p} Angebot des Tages","{p} sicher bestellen","Jetzt {p} bestellen","{p} {t} online","{p} Angebot ansehen","!{p} Original-Webseite","Nur heute: {p} {pr}","Nur heute: {p} Rabatt","{p} – Kurzfristiges Angebot","{p} nur {pr} / {u}","{p} jetzt {d}% günstiger","^{p} – Versand gratis","{p} – Angebot endet bald"],
+  hk:["Jetzt {d}% Rabatt sichern","^Kostenloser Versand {LS}","{g} Tage Garantie – risikofrei","{pr} Deal – nur kurz gültig","Angebot endet bald","Bestpreis nicht verpassen","^Versandkostenfrei bestellen","Schnell sein und sparen","Heute {m} sparen","Blitzangebot – bald vorbei","Preis gesenkt: jetzt {pr}","Exklusives Online-Angebot","Sonderangebot für {LC}","Sichere Bezahlung online","Ihr Rabatt wartet","Geld-zurück-Garantie","Heute bestellen, mehr sparen","Aktuelles Angebot ansehen","In wenigen Klicks bestellen","Heutiges Angebot entdecken","Mit gutem Gefühl kaufen","^Gratis-Versand heute","Jetzt {m} sparen","Nur heute: {d}% Rabatt","^{d}% Rabatt + Versand frei","Sichere dir {us}-Rabatt","Sonderpreis: Spare {m}","Top-Angebot: {pr} / {u}","Letzte Stunden – {d}% Rabatt","Heute {d}% günstiger","Rabatt endet in Kürze"],
   short:{suf:["{c}","{d}%","{g}T","Top","Preis","Angebot","Shop","Neu","Online","Set","Kaufen","-{d}%","{pr}","{g} Tage"], pre:["Jetzt","Kaufen","Shop"]},
   desc:[
     "{p} mit {g} Tage Geld-zurück-Garantie. Schnell sein – das Angebot endet bald.",
@@ -862,7 +893,10 @@ de:{
     "Bestellen Sie {p} in wenigen Minuten online. Einfacher Kauf, klare Angaben.",
     "Sehen Sie, was {p} heute bietet. Preis prüfen und in Ruhe bestellen.",
     "Wählen Sie Ihr {p} Paket und schließen Sie die Bestellung sicher online ab.",
-    "Noch unsicher bei {p}? Pakete vergleichen und in wenigen Klicks bestellen."
+    "Noch unsicher bei {p}? Pakete vergleichen und in wenigen Klicks bestellen.",
+    "!^{p} auf der offiziellen Seite: {d}% Sofortrabatt und Gratisversand – nur heute!",
+    "^Jetzt {p} für {pr} pro {u} sichern – inkl. Gratis-Lieferung und {m} Rabatt.",
+    "{p} heute {d}% günstiger: nur {pr} pro {u}. Nur solange der Vorrat reicht."
   ],
   sl:[
     {t:["Bis zu {d}% Rabatt"], l1:["Angebot endet bald"], l2:["Top-Deal jetzt sichern"]},
@@ -876,9 +910,14 @@ de:{
     {t:["~Risikofrei testen"], l1:["Geld-zurück-Garantie inklusive"], l2:["Mit Vertrauen bestellen"]},
     {t:["Paket wählen"], l1:["Die beste Option für Sie"], l2:["Größere Pakete, mehr Ersparnis"]},
     {t:["Online bestellen"], l1:["In wenigen Minuten bestellen"], l2:["Einfach und übersichtlich"]},
-    {t:["Pakete ansehen"], l1:["Größen und Preise vergleichen"], l2:["Die passende Option wählen"]}
+    {t:["Pakete ansehen"], l1:["Größen und Preise vergleichen"], l2:["Die passende Option wählen"]},
+    {t:["{d}% Rabatt – Jetzt sichern","{d}% Rabatt sichern"], l1:["Dein {p}-Angebot wartet","Dein Angebot wartet"], l2:["Nur solange der Vorrat reicht"]},
+    {t:["Nur {pr} heute"], l1:["Letzte Chance auf Rabatt"], l2:["Angebot endet in Kürze"]},
+    {t:["^Gratis Lieferung heute"], l1:["Jetzt {p} bestellen","Jetzt bestellen"], l2:["^Versand völlig kostenlos"]},
+    {t:["Sofortrabatt: {m}"], l1:["Sonderaktion nur heute"], l2:["{us} mit Rabatt sichern"]},
+    {t:["~{g} Tage risikofrei testen"], l1:["Geld-zurück-Garantie inklusive"], l2:["Ohne Risiko bestellen"]}
   ],
-  call:["Bis zu {d}% Rabatt","Top-Angebot {pr}","Schnell handeln","~Risikofrei testen","Nur kurze Zeit","{g} Tage Garantie","^Kostenloser Versand","!Offizieller Shop","Direkt bestellen","{m} sparen","Sichere Bezahlung","Sonderangebot {c}","In Minuten bestellen","Einfacher Onlinekauf","Pakete zur Auswahl","Klare Lieferinfos"],
+  call:["Bis zu {d}% Rabatt","Top-Angebot {pr}","Schnell handeln","~Risikofrei testen","Nur kurze Zeit","{g} Tage Garantie","^Kostenloser Versand","!Offizieller Shop","Direkt bestellen","{m} sparen","Sichere Bezahlung","Sonderangebot {c}","In Minuten bestellen","Einfacher Onlinekauf","Pakete zur Auswahl","Klare Lieferinfos","{d}% sparen – nur heute","^Gratis Lieferung inkl.","Bis zu {m} Rabatt","Top-Preis: Nur {pr}","{g} Tage Geld zurück"],
   snipHeader:"Typen",
   snip:["!Offizielle Webseite","Online-Bestellung","{d}% Rabatt","^Gratisversand","{m} Ersparnis","Nur {pr}","{g} Tage Garantie","Begrenztes Angebot","Sonderangebot {c}","{p} {t}","Sichere Bezahlung","Onlineshop","Paketauswahl","Direktbestellung"],
   promo:["{p} {t}","!{p} Offiziell","{p}","{p} online","{p} Angebot"],
@@ -888,8 +927,8 @@ de:{
 it:{
   types:{ecommerce:["",""],capsules:["Capsule","capsule"],gummies:["Caramelle","caramelle"],drops:["Gocce","gocce"],powder:["in Polvere","in polvere"],tablets:["Compresse","compresse"],tea:["Tè","tè"],cream:["Crema","crema"],spray:["Spray","spray"],oil:["Olio","olio"],patches:["Cerotti","cerotti"]},
   units:{ecommerce:["Pezzo","Pezzi"],capsules:["Flacone","Flaconi"],gummies:["Flacone","Flaconi"],drops:["Flacone","Flaconi"],powder:["Barattolo","Barattoli"],tablets:["Flacone","Flaconi"],tea:["Confezione","Confezioni"],cream:["Vasetto","Vasetti"],spray:["Flacone","Flaconi"],oil:["Flacone","Flaconi"],patches:["Confezione","Confezioni"]},
-  hp:["!{p} [Sito ufficiale]","Risparmia il {d}% su {p}","{p} a solo {pr}","!{p} {LC} ufficiale","{p} [Fino al -{d}%]","!{p} negozio ufficiale","{p} garanzia {g} giorni","~Prova {p} senza rischi","^{p} + spedizione gratis","{p} [Offerta {pr}]","{p} offerta lampo","{p}: risparmia {m}","Ordina {p} online","{p} prezzo speciale","{p} [Offerta limitata]","Scopri {p} oggi","Compra {p} online oggi","{p} negozio online","{p} offerta del giorno","Acquista {p} online","{p} ordine rapido","{p} {t} online","Vedi l'offerta {p}"],
-  hk:["Fai presto, offerta a tempo","Ottieni subito lo sconto","Garanzia {g} giorni inclusa","Fino al -{d}% solo oggi","^Spedizione gratis in {LS}","Il miglior prezzo di oggi","Prendilo prima che finisca","Acquista ora a {pr}","Finisce presto – non perderla","Risparmia {m} sull'ordine","^Spedizione gratuita inclusa","Offerta lampo, finisce presto","Prezzo giù: ora {pr}","Offerta esclusiva online","Offerta speciale {LC}","Pagamento sicuro online","Il tuo sconto ti aspetta","Soddisfatti o rimborsati","Ordina oggi, risparmia di più","Non perdere questo prezzo","Approfitta dell'offerta attuale","Ordina in pochi clic","Guarda l'offerta di oggi","Acquista in tranquillità"],
+  hp:["!{p} [Sito ufficiale]","Risparmia il {d}% su {p}","{p} a solo {pr}","!{p} {LC} ufficiale","{p} [Fino al -{d}%]","!{p} negozio ufficiale","{p} garanzia {g} giorni","~Prova {p} senza rischi","^{p} + spedizione gratis","{p} [Offerta {pr}]","{p} offerta lampo","{p}: risparmia {m}","Ordina {p} online","{p} prezzo speciale","{p} [Offerta limitata]","Scopri {p} oggi","Compra {p} online oggi","{p} negozio online","{p} offerta del giorno","Acquista {p} online","{p} ordine rapido","{p} {t} online","Vedi l'offerta {p}","!{p} – Sito Ufficiale","Solo oggi: {p} a {pr}","{p} con il {d}% di sconto","{p} a {pr}/{ul}","^{p} – spedizione gratis"],
+  hk:["Fai presto, offerta a tempo","Ottieni subito lo sconto","Garanzia {g} giorni inclusa","Fino al -{d}% solo oggi","^Spedizione gratis in {LS}","Il miglior prezzo di oggi","Prendilo prima che finisca","Acquista ora a {pr}","Finisce presto – non perderla","Risparmia {m} sull'ordine","^Spedizione gratuita inclusa","Offerta lampo, finisce presto","Prezzo giù: ora {pr}","Offerta esclusiva online","Offerta speciale {LC}","Pagamento sicuro online","Il tuo sconto ti aspetta","Soddisfatti o rimborsati","Ordina oggi, risparmia di più","Non perdere questo prezzo","Approfitta dell'offerta attuale","Ordina in pochi clic","Guarda l'offerta di oggi","Acquista in tranquillità","^Spedizione gratis solo oggi","Risparmia {m} solo oggi","{d}% di sconto – solo oggi","Solo {pr}/{ul} oggi","^-{d}% e spedizione gratis","Ultime ore – {d}% di sconto","Miglior prezzo: {pr}/{ul}","Lo sconto scade oggi"],
   short:{suf:["{c}","{d}%","{g}gg","Top","Prezzo","Offerta","Sconto","Kit","Nuovo","Online","Ora","-{d}%","{pr}","{g} gg"], pre:["Vedi","Ordina","Compra"]},
   desc:[
     "{p} soddisfatti o rimborsati per {g} giorni. Affrettati, l'offerta finisce presto.",
@@ -904,7 +943,10 @@ it:{
     "Ordina {p} online in pochi minuti. Acquisto semplice e informazioni chiare.",
     "Scopri cosa offre {p} oggi. Controlla il prezzo attuale prima di ordinare.",
     "Scegli il tuo pacchetto di {p} e completa l'ordine con pagamento sicuro.",
-    "Stai valutando {p}? Confronta i pacchetti e ordina in pochi clic."
+    "Stai valutando {p}? Confronta i pacchetti e ordina in pochi clic.",
+    "!^Acquista {p} sul sito ufficiale con il {d}% di sconto e spedizione gratis – solo oggi.",
+    "^Prendi {p} oggi a {pr}/{ul}. Risparmia {m} con spedizione gratuita inclusa.",
+    "{p} al {d}% di sconto: solo {pr}/{ul}. L'offerta scade presto, non aspettare."
   ],
   sl:[
     {t:["Fino al {d}% di sconto","-{d}% oggi"], l1:["Sconto esclusivo online"], l2:["Affrettati prima che finisca"]},
@@ -918,9 +960,13 @@ it:{
     {t:["~Prova senza rischi"], l1:["Garanzia di rimborso inclusa"], l2:["Ordina in tranquillità"]},
     {t:["Scegli la confezione"], l1:["L'opzione migliore per te"], l2:["Più confezioni, più risparmio"]},
     {t:["Ordina online"], l1:["Completa l'ordine in pochi minuti"], l2:["Acquisto semplice e chiaro"]},
-    {t:["Vedi i pacchetti"], l1:["Confronta formati e prezzi"], l2:["Scegli l'opzione giusta"]}
+    {t:["Vedi i pacchetti"], l1:["Confronta formati e prezzi"], l2:["Scegli l'opzione giusta"]},
+    {t:["{d}% di sconto oggi"], l1:["Ottieni lo sconto su {p}","Ottieni subito lo sconto"], l2:["Fino a esaurimento scorte"]},
+    {t:["Miglior prezzo: {pr}"], l1:["Affrettati, l'offerta scade"], l2:["Ultime ore di sconto"]},
+    {t:["^Spedizione gratis oggi"], l1:["Ordina {p} adesso","Ordina adesso"], l2:["^La spedizione la offriamo noi"]},
+    {t:["Risparmia {m} subito"], l1:["Offerta speciale – non perderla"], l2:["{us} in offerta"]}
   ],
-  call:["Sconto del {d}%","Garanzia {g} giorni","Compra ora a {pr}","~Acquisto senza rischi","^Spedizione gratuita","!Sito ufficiale","Offerta lampo oggi","Ottieni lo sconto","Risparmia {m}","Pagamento sicuro","Offerta a tempo","Offerta esclusiva online","Offerta speciale {c}","Ordina in pochi minuti","Acquisto semplice online","Pacchetti a scelta","Info consegna chiare"],
+  call:["Sconto del {d}%","Garanzia {g} giorni","Compra ora a {pr}","~Acquisto senza rischi","^Spedizione gratuita","!Sito ufficiale","Offerta lampo oggi","Ottieni lo sconto","Risparmia {m}","Pagamento sicuro","Offerta a tempo","Offerta esclusiva online","Offerta speciale {c}","Ordina in pochi minuti","Acquisto semplice online","Pacchetti a scelta","Info consegna chiare","{d}% di sconto oggi","Risparmia fino a {m}","Miglior prezzo: {pr}","Sconto solo oggi"],
   snipHeader:"Tipi",
   snip:["!Sito ufficiale","Ordine online","Sconto del {d}%","^Spedizione gratuita","Risparmio di {m}","Solo {pr}","Garanzia {g} giorni","Offerta limitata","Offerta speciale {c}","{p} {tl}","Pagamento sicuro","Negozio online","Opzioni di pacchetto","Ordine diretto"],
   promo:["{p} {tl}","!{p} ufficiale","{p}","{p} online","Offerta {p}"],
@@ -930,8 +976,8 @@ it:{
 nl:{
   types:{ecommerce:["",""],capsules:["Capsules","capsules"],gummies:["Gummies","gummies"],drops:["Druppels","druppels"],powder:["Poeder","poeder"],tablets:["Tabletten","tabletten"],tea:["Thee","thee"],cream:["Crème","crème"],spray:["Spray","spray"],oil:["Olie","olie"],patches:["Pleisters","pleisters"]},
   units:{ecommerce:["Stuk","Stuks"],capsules:["Fles","Flessen"],gummies:["Pot","Potten"],drops:["Flesje","Flesjes"],powder:["Pot","Potten"],tablets:["Fles","Flessen"],tea:["Doos","Dozen"],cream:["Pot","Potten"],spray:["Fles","Flessen"],oil:["Fles","Flessen"],patches:["Doos","Dozen"]},
-  hp:["!{p} Officiële Website","{p} nu {d}% korting","{p} [nu {pr}]","!{p} {LC} Officieel","{p} met garantie","{p} [profiteer nu]","{p} bestel direct","{p} voor slechts {pr}","!{p} [Officiële Shop]","~Probeer {p} zonder risico","^{p} + gratis verzending","{p} flitsaanbieding","Bespaar {m} op {p}","{p} veilig bestellen","{p} [tijdelijke actie]","Ontdek {p} vandaag","{p} online kopen","{p} onlineshop","{p} dagaanbieding","{p} eenvoudig bestellen","Bekijk {p} vandaag","{p} {t} online","{p} nu online"],
-  hk:["Profiteer nu van {d}% korting","Slechts {pr} vandaag","Actie eindigt binnenkort","Koop nu met {g} dagen garantie","^Gratis verzending {LS}","Tijdelijke korting","Direct bestellen met garantie","Mis deze prijs niet","^Gratis verzending inbegrepen","Geld-terug-garantie","Beste prijs van dit moment","Bespaar vandaag {m}","Prijsverlaging: nu {pr}","Exclusieve online deal","Speciale actie {LC}","Veilig online betalen","Uw korting staat klaar","Bestel vandaag, bespaar meer","Bekijk de huidige actie","Bestel in een paar klikken","Zie de deal van vandaag","Koop met een gerust gevoel"],
+  hp:["!{p} Officiële Website","{p} nu {d}% korting","{p} [nu {pr}]","!{p} {LC} Officieel","{p} met garantie","{p} [profiteer nu]","{p} bestel direct","{p} voor slechts {pr}","!{p} [Officiële Shop]","~Probeer {p} zonder risico","^{p} + gratis verzending","{p} flitsaanbieding","Bespaar {m} op {p}","{p} veilig bestellen","{p} [tijdelijke actie]","Ontdek {p} vandaag","{p} online kopen","{p} onlineshop","{p} dagaanbieding","{p} eenvoudig bestellen","Bekijk {p} vandaag","{p} {t} online","{p} nu online","!{p} Officiële Winkel","{p} {pr} per {ul}","{p} met {d}% korting","{p} nu met {d}% korting","{p} – vandaag korting"],
+  hk:["Profiteer nu van {d}% korting","Slechts {pr} vandaag","Actie eindigt binnenkort","Koop nu met {g} dagen garantie","^Gratis verzending {LS}","Tijdelijke korting","Direct bestellen met garantie","Mis deze prijs niet","^Gratis verzending inbegrepen","Geld-terug-garantie","Beste prijs van dit moment","Bespaar vandaag {m}","Prijsverlaging: nu {pr}","Exclusieve online deal","Speciale actie {LC}","Veilig online betalen","Uw korting staat klaar","Bestel vandaag, bespaar meer","Bekijk de huidige actie","Bestel in een paar klikken","Zie de deal van vandaag","Koop met een gerust gevoel","^Gratis verzending vandaag","Bespaar {m} alleen vandaag","{d}% korting alleen vandaag","Slechts {pr}/{ul} vandaag","{g} dagen geld-terug-garantie","Koop je {usl} met korting","Beste prijs nu: {pr}/{ul}","Laatste uren met {d}% korting","De korting verloopt vandaag"],
   short:{suf:["{c}","{d}%","{g}d","Top","Prijs","Actie","Korting","Kit","Nieuw","Online","Nu","-{d}%","{pr}","{g} dagen"], pre:["Bekijk","Koop","Bestel"]},
   desc:[
     "Profiteer nu van {d}% korting op {p}. Actie eindigt binnenkort, bestel vandaag.",
@@ -945,7 +991,10 @@ nl:{
     "Bestel {p} online in een paar minuten. Eenvoudig kopen, duidelijke info.",
     "Bekijk wat {p} vandaag biedt. Controleer de prijs voordat u bestelt.",
     "Kies uw {p} pakket en rond de bestelling veilig online af.",
-    "Twijfelt u over {p}? Vergelijk de pakketten en bestel in een paar klikken."
+    "Twijfelt u over {p}? Vergelijk de pakketten en bestel in een paar klikken.",
+    "!^{p} op de officiële website: {d}% korting en gratis verzending, alleen vandaag.",
+    "^Haal {p} vandaag voor {pr} per {ul} + {m} besparing en gratis verzending.",
+    "{p} met {d}% korting: slechts {pr} per {ul}. Zolang de voorraad strekt."
   ],
   sl:[
     {t:["^Gratis verzending"], l1:["^Gratis verzending op uw bestelling"], l2:["Bij u thuisbezorgd"]},
@@ -958,9 +1007,13 @@ nl:{
     {t:["Veilig betalen"], l1:["Rustig online afrekenen"], l2:["Bestel met een goed gevoel"]},
     {t:["Kies uw pakket"], l1:["De beste optie voor u"], l2:["Grotere pakketten, meer korting"]},
     {t:["Online bestellen"], l1:["Bestel in een paar minuten"], l2:["Eenvoudig en duidelijk"]},
-    {t:["Bekijk de pakketten"], l1:["Vergelijk maten en prijzen"], l2:["Kies de juiste optie"]}
+    {t:["Bekijk de pakketten"], l1:["Vergelijk maten en prijzen"], l2:["Kies de juiste optie"]},
+    {t:["{d}% korting vandaag"], l1:["Pak je korting op {p}","Pak je korting nu"], l2:["Zolang de voorraad strekt"]},
+    {t:["Beste prijs: {pr}"], l1:["Laatste uren met {d}% korting","Laatste uren met korting"], l2:["De korting verloopt vandaag"]},
+    {t:["^Gratis verzending vandaag"], l1:["Bestel je {p} nu","Bestel nu"], l2:["^En ontvang gratis verzending"]},
+    {t:["{m} besparing"], l1:["Speciale korting – mis het niet"], l2:["Pak je {usl} met korting"]}
   ],
-  call:["{g} dagen garantie","{d}% korting vandaag","Slechts {pr}","Actie eindigt snel","Beperkte tijd korting","Tijdelijk beschikbaar","!Officiële website","^Gratis verzending","Veilig betalen","Bespaar {m}","Speciale actie {c}","Snel online bestellen","Eenvoudig afrekenen","Pakketten naar keuze","Duidelijke bezorginfo"],
+  call:["{g} dagen garantie","{d}% korting vandaag","Slechts {pr}","Actie eindigt snel","Beperkte tijd korting","Tijdelijk beschikbaar","!Officiële website","^Gratis verzending","Veilig betalen","Bespaar {m}","Speciale actie {c}","Snel online bestellen","Eenvoudig afrekenen","Pakketten naar keuze","Duidelijke bezorginfo","{m} besparing vandaag","Beste prijs: {pr}/{ul}","Korting alleen vandaag"],
   snipHeader:"Typen",
   snip:["!Officiële website","Online bestellen","{d}% korting","^Gratis verzending","{m} besparing","Slechts {pr}","{g} dagen garantie","Tijdelijke actie","Actie {c}","{p} {tl}","Veilig betalen","Onlineshop","Pakketkeuze","Direct bestellen"],
   promo:["{p} {tl}","!{p} Officieel","{p}","{p} online","{p} actie"],
@@ -970,8 +1023,8 @@ nl:{
 sv:{
   types:{ecommerce:["",""],capsules:["Kapslar","kapslar"],gummies:["Gummies","gummies"],drops:["Droppar","droppar"],powder:["Pulver","pulver"],tablets:["Tabletter","tabletter"],tea:["Te","te"],cream:["Kräm","kräm"],spray:["Spray","spray"],oil:["Olja","olja"],patches:["Plåster","plåster"]},
   units:{ecommerce:["st","st"],capsules:["Burk","Burkar"],gummies:["Burk","Burkar"],drops:["Flaska","Flaskor"],powder:["Burk","Burkar"],tablets:["Burk","Burkar"],tea:["Paket","Paket"],cream:["Burk","Burkar"],spray:["Flaska","Flaskor"],oil:["Flaska","Flaskor"],patches:["Förpackning","Förpackningar"]},
-  hp:["!{p} officiell webbplats","{p} [Spara {d}% nu]","{p} för {pr} idag","!{p} officiell butik {LC}","{d}% rabatt på {p}","!Officiell {p} butik","{p} pris {pr} nu","Missa inte {p} idag","{p} [Gäller idag]","{p} med {g} dagars garanti","~Testa {p} utan risk","^{p} + fri frakt","Beställ {p} online","{p} blixtrea","Spara {m} på {p}","Upptäck {p} idag","Köp {p} online idag","{p} onlinebutik","{p} dagens erbjudande","Beställ {p} enkelt","Se {p} online","{p} {t} online","{p} handla tryggt"],
-  hk:["Spara {d}% idag","Endast {pr} nu","Kampanjen slutar snart","^Fri frakt till {LS}","{g} dagars pengarna tillbaka","Handla tryggt online","Begränsat erbjudande","Spara {m} idag","^Fri frakt ingår","!Köp från officiell sida","Missa inte rabatten","Skynda att fynda","Bästa priset just nu","Exklusivt onlineerbjudande","Specialpris i {LC}","Prissänkt: nu {pr}","Din rabatt väntar","Beställ idag och spara","Se dagens erbjudande","Beställ på några klick","Ta del av kampanjen","Handla enkelt online"],
+  hp:["!{p} officiell webbplats","{p} [Spara {d}% nu]","{p} för {pr} idag","!{p} officiell butik {LC}","{d}% rabatt på {p}","!Officiell {p} butik","{p} pris {pr} nu","Missa inte {p} idag","{p} [Gäller idag]","{p} med {g} dagars garanti","~Testa {p} utan risk","^{p} + fri frakt","Beställ {p} online","{p} blixtrea","Spara {m} på {p}","Upptäck {p} idag","Köp {p} online idag","{p} onlinebutik","{p} dagens erbjudande","Beställ {p} enkelt","Se {p} online","{p} {t} online","{p} handla tryggt","!{p} officiell webbutik","{p} idag endast {pr}","{p} rabatt endast idag","Säkra {p} med {d}% rabatt","{p} endast {pr}/{ul}"],
+  hk:["Spara {d}% idag","Endast {pr} nu","Kampanjen slutar snart","^Fri frakt till {LS}","{g} dagars pengarna tillbaka","Handla tryggt online","Begränsat erbjudande","Spara {m} idag","^Fri frakt ingår","!Köp från officiell sida","Missa inte rabatten","Skynda att fynda","Bästa priset just nu","Exklusivt onlineerbjudande","Specialpris i {LC}","Prissänkt: nu {pr}","Din rabatt väntar","Beställ idag och spara","Se dagens erbjudande","Beställ på några klick","Ta del av kampanjen","Handla enkelt online","^Gratis frakt i {c} idag","Du sparar {m} idag","{d}% rabatt endast idag","Endast {pr}/{ul}","^{d}% rabatt – fri frakt ingår","Bästa pris: {pr} idag","Sista timmarna – {d}% rabatt","Rabatten går ut idag"],
   short:{suf:["{c}","{d}%","{g}d","Ny","Pris","Rea","Köp","Ny","Online","Kit","Nu","-{d}%","{pr}","{g} dagar"], pre:["Se","Köp","Beställ"]},
   desc:[
     "{p} till kampanjpris {pr} – spara {d}% nu. Skynda, erbjudandet gäller kort tid.",
@@ -984,7 +1037,10 @@ sv:{
     "Beställ {p} online på några minuter. Enkelt köp och tydlig information.",
     "Se vad {p} erbjuder i dag. Kontrollera priset innan du beställer.",
     "Välj ditt {p} paket och slutför beställningen tryggt online.",
-    "Funderar du på {p}? Jämför paketen och beställ på några klick."
+    "Funderar du på {p}? Jämför paketen och beställ på några klick.",
+    "!^Beställ {p} på officiella webbplatsen med {d}% rabatt och gratis frakt – endast idag.",
+    "^Få {p} idag för {pr} per {ul} + {m} besparing och gratis frakt.",
+    "{p} med {d}% rabatt: endast {pr} per {ul}. Så länge lagret räcker – beställ idag."
   ],
   sl:[
     {t:["Endast {pr} idag"], l1:["Exklusivt rabatterbjudande"], l2:["Kampanjpris gäller nu"]},
@@ -997,9 +1053,13 @@ sv:{
     {t:["Sista chansen nu"], l1:["Erbjudandet gäller kort tid"], l2:["Missa inte rabatten"]},
     {t:["Välj ditt paket"], l1:["Det bästa alternativet för dig"], l2:["Större paket, mer besparing"]},
     {t:["Beställ online"], l1:["Beställ på några minuter"], l2:["Enkelt och tydligt"]},
-    {t:["Se paketen"], l1:["Jämför storlekar och priser"], l2:["Välj rätt alternativ"]}
+    {t:["Se paketen"], l1:["Jämför storlekar och priser"], l2:["Välj rätt alternativ"]},
+    {t:["{d}% rabatt endast idag"], l1:["Säkra din rabatt på {p}","Säkra din rabatt nu"], l2:["Så länge lagret räcker"]},
+    {t:["Bästa pris: {pr}"], l1:["Sista timmarna med {d}% rabatt","Sista timmarna med rabatt"], l2:["Rabatten går ut idag"]},
+    {t:["^Gratis frakt idag"], l1:["Beställ din {p} nu","Beställ nu"], l2:["^Och få gratis frakt"]},
+    {t:["{m} besparing"], l1:["Specialrabatt – missa inte"], l2:["Säkra ditt rabatterade köp"]}
   ],
-  call:["Spara {d}% idag","Endast {pr} nu","^Fri frakt ingår","Missa inte rabatten","Skynda att köpa","{g} dagars garanti","!Officiell butik","Säker betalning","Spara {m} idag","Begränsat erbjudande","Specialpris {c}","Beställ på några minuter","Enkelt köp online","Paket att välja mellan","Tydlig leveransinfo"],
+  call:["Spara {d}% idag","Endast {pr} nu","^Fri frakt ingår","Missa inte rabatten","Skynda att köpa","{g} dagars garanti","!Officiell butik","Säker betalning","Spara {m} idag","Begränsat erbjudande","Specialpris {c}","Beställ på några minuter","Enkelt köp online","Paket att välja mellan","Tydlig leveransinfo","{d}% rabatt endast idag","{m} besparing","Bästa pris: {pr}","{g}-dagars garanti"],
   snipHeader:"Typer",
   snip:["!Officiell webbplats","Onlinebeställning","{d}% rabatt","^Fri frakt","Spara {m}","Endast {pr}","{g} dagars garanti","Begränsat erbjudande","Erbjudande {c}","{p} {tl}","Säker betalning","Onlinebutik","Paketval","Direktbeställning"],
   promo:["{p} {tl}","!{p} officiell","{p}","{p} online","{p} kampanj"],
@@ -1009,8 +1069,8 @@ sv:{
 da:{
   types:{ecommerce:["",""],capsules:["Kapsler","kapsler"],gummies:["Gummies","gummies"],drops:["Dråber","dråber"],powder:["Pulver","pulver"],tablets:["Tabletter","tabletter"],tea:["Te","te"],cream:["Creme","creme"],spray:["Spray","spray"],oil:["Olie","olie"],patches:["Plastre","plastre"]},
   units:{ecommerce:["stk.","stk."],capsules:["Glas","Glas"],gummies:["Glas","Glas"],drops:["Flaske","Flasker"],powder:["Dåse","Dåser"],tablets:["Glas","Glas"],tea:["Pakke","Pakker"],cream:["Krukke","Krukker"],spray:["Flaske","Flasker"],oil:["Flaske","Flasker"],patches:["Æske","Æsker"]},
-  hp:["!{p} officiel side","{p} – spar {m} i dag","{p} – køb nu {pr}","!{p} {LC} officiel","^{p} gratis levering","Spar {m} på {p}","!{p} officiel hjemmeside","Få {p} i dag","{p} [Kampagnepris]","{p} med {g} dages garanti","~Prøv {p} uden risiko","{p} nu {d}% rabat","{p} til kun {pr}","Bestil {p} online","{p} [Begrænset tilbud]","Opdag {p} i dag","Køb {p} online i dag","{p} onlinebutik","{p} dagens tilbud","Bestil {p} nemt","Se {p} online","{p} {t} online","{p} handl trygt"],
-  hk:["Kun i dag – begrænset tilbud","Bestil nu og få garanti","^Gratis fragt til {LS}","Spar {m} – tilbud i dag","Kampagnen slutter snart","{g} dages fuld garanti","Tidsbegrænset rabat","Spar {d}% i dag","Kun {pr} lige nu","Betal sikkert online","Eksklusivt onlinetilbud","Særtilbud i {LC}","Prisfald: nu {pr}","Din rabat venter","Bestil i dag og spar","Gå ikke glip af prisen","^Gratis levering inkluderet","Pengene tilbage-garanti","Se dagens tilbud","Bestil på få klik","Benyt kampagnen nu","Handl nemt online"],
+  hp:["!{p} officiel side","{p} – spar {m} i dag","{p} – køb nu {pr}","!{p} {LC} officiel","^{p} gratis levering","Spar {m} på {p}","!{p} officiel hjemmeside","Få {p} i dag","{p} [Kampagnepris]","{p} med {g} dages garanti","~Prøv {p} uden risiko","{p} nu {d}% rabat","{p} til kun {pr}","Bestil {p} online","{p} [Begrænset tilbud]","Opdag {p} i dag","Køb {p} online i dag","{p} onlinebutik","{p} dagens tilbud","Bestil {p} nemt","Se {p} online","{p} {t} online","{p} handl trygt","!{p} officiel butik","{p} i dag kun {pr}","{p} rabat kun i dag","{p} – kun i en kort periode","!{p} officiel shop","{p} kun {pr} pr. {ul}"],
+  hk:["Kun i dag – begrænset tilbud","Bestil nu og få garanti","^Gratis fragt til {LS}","Spar {m} – tilbud i dag","Kampagnen slutter snart","{g} dages fuld garanti","Tidsbegrænset rabat","Spar {d}% i dag","Kun {pr} lige nu","Betal sikkert online","Eksklusivt onlinetilbud","Særtilbud i {LC}","Prisfald: nu {pr}","Din rabat venter","Bestil i dag og spar","Gå ikke glip af prisen","^Gratis levering inkluderet","Pengene tilbage-garanti","Se dagens tilbud","Bestil på få klik","Benyt kampagnen nu","Handl nemt online","^Gratis forsendelse i dag","Spar {m} kun i dag","{d}% rabat kun i dag","Kun {pr} pr. {ul} i dag","^{d}% rabat + fri fragt","Tilbud: Spar {m} i dag","Bedste pris: {pr}/{ul}","Sidste timer med {d}% rabat","Rabatten udløber i dag"],
   short:{suf:["{c}","{d}%","{g}d","Ny","Pris","Tilbud","Køb","Ny","Online","Kit","Nu","-{d}%","{pr}","{g} dage"], pre:["Se","Køb","Bestil"]},
   desc:[
     "{p} med {m} rabat – skynd dig, tilbuddet gælder kun i kort tid.",
@@ -1024,7 +1084,10 @@ da:{
     "Bestil {p} online på få minutter. Nem handel og tydelige oplysninger.",
     "Se hvad {p} tilbyder i dag. Tjek prisen, før du bestiller.",
     "Vælg din {p} pakke, og gennemfør bestillingen sikkert online.",
-    "Overvejer du {p}? Sammenlign pakkerne, og bestil på få klik."
+    "Overvejer du {p}? Sammenlign pakkerne, og bestil på få klik.",
+    "!^Bestil {p} på den officielle side med {d}% rabat og gratis forsendelse – kun i dag.",
+    "^Få {p} i dag for {pr} pr. {ul} + {m} besparelse og gratis forsendelse.",
+    "{p} med {d}% rabat: kun {pr} pr. {ul}. Så længe lager haves – bestil i dag."
   ],
   sl:[
     {t:["{g} dages fuld garanti"], l1:["Tryg handel hver gang"], l2:["Nem og hurtig betaling"]},
@@ -1037,9 +1100,13 @@ da:{
     {t:["~Prøv uden risiko"], l1:["Pengene tilbage-garanti"], l2:["Bestil med tillid"]},
     {t:["Vælg din pakke"], l1:["Den bedste løsning til dig"], l2:["Større pakker, større besparelse"]},
     {t:["Bestil online"], l1:["Bestil på få minutter"], l2:["Nemt og overskueligt"]},
-    {t:["Se pakkerne"], l1:["Sammenlign størrelser og priser"], l2:["Vælg den rigtige løsning"]}
+    {t:["Se pakkerne"], l1:["Sammenlign størrelser og priser"], l2:["Vælg den rigtige løsning"]},
+    {t:["{d}% rabat kun i dag"], l1:["Sikr dig din rabat på {p}","Sikr dig din rabat nu"], l2:["Så længe lager haves"]},
+    {t:["Bedste pris: {pr}"], l1:["Sidste timer med {d}% rabat","Sidste timer med rabat"], l2:["Rabatten udløber i dag"]},
+    {t:["^Gratis forsendelse i dag"], l1:["Bestil din {p} nu","Bestil nu"], l2:["^Og få gratis forsendelse"]},
+    {t:["{m} besparelse"], l1:["Særtilbud – gå ikke glip af det"], l2:["Sikr dig nedsatte varer"]}
   ],
-  call:["!Officiel side","Kampagnen slutter snart","{g} dages garanti","^Gratis levering","Spar {m} i dag","Spar {d}% i dag","Kun {pr} nu","Køb nu og spar","Betal sikkert","Særtilbud {c}","Bestil på få minutter","Nem handel online","Pakker at vælge mellem","Tydelig leveringsinfo"],
+  call:["!Officiel side","Kampagnen slutter snart","{g} dages garanti","^Gratis levering","Spar {m} i dag","Spar {d}% i dag","Kun {pr} nu","Køb nu og spar","Betal sikkert","Særtilbud {c}","Bestil på få minutter","Nem handel online","Pakker at vælge mellem","Tydelig leveringsinfo","{d}% rabat kun i dag","{m} besparelse i dag","Bedste pris: {pr}","{g}-dages garanti"],
   snipHeader:"Typer",
   snip:["!Officiel hjemmeside","Onlinebestilling","{d}% rabat","^Gratis levering","Spar {m}","Kun {pr}","{g} dages garanti","Begrænset tilbud","Tilbud {c}","{p} {tl}","Sikker betaling","Onlinebutik","Pakkevalg","Direkte bestilling"],
   promo:["{p} {tl}","!{p} officiel","{p}","{p} online","{p} tilbud"],
@@ -1049,8 +1116,8 @@ da:{
 fi:{
   types:{ecommerce:["",""],capsules:["Kapselit","kapselit"],gummies:["Kumikarkit","kumikarkit"],drops:["Tipat","tipat"],powder:["Jauhe","jauhe"],tablets:["Tabletit","tabletit"],tea:["Tee","tee"],cream:["Voide","voide"],spray:["Suihke","suihke"],oil:["Öljy","öljy"],patches:["Laastarit","laastarit"]},
   units:{ecommerce:["kpl","kpl"],capsules:["purkki","purkkia"],gummies:["purkki","purkkia"],drops:["pullo","pulloa"],powder:["purkki","purkkia"],tablets:["purkki","purkkia"],tea:["paketti","pakettia"],cream:["purkki","purkkia"],spray:["pullo","pulloa"],oil:["pullo","pulloa"],patches:["rasia","rasiaa"]},
-  hp:["!{p} virallinen sivusto","{p} [{d}% ale]","{p} vain {pr}","!{p} {LC} virallinen","{p} [osta nyt]","{p} {g} pv takuu","{p} pikatarjous","{p} paras hinta","{p} tänään -{d}%","Säästä {m}: {p}","^{p} + ilmainen toimitus","{p} – tilaa verkosta","{p} [rajoitettu tarjous]","{p} tarjoushintaan","Osta {p} verkosta","{p} verkkokauppa","{p} päivän tarjous","Tilaa {p} helposti","Katso {p} verkossa","{p} {t} verkossa","{p} tarjous nyt"],
-  hk:["{d}% ale nyt","Osta heti ja säästä","Tartu päivän tarjoukseen","{g} päivän rahat takaisin","^Ilmainen toimitus: {LS}","Paras hinta juuri nyt","Tarjous päättyy pian","Säästä {m} tänään","Nyt vain {pr}","^Ilmainen toimitus","Turvallinen maksu verkossa","Eksklusiivinen verkkotarjous","Erikoistarjous: {LC}","Hinta laski: nyt {pr}","Alennuksesi odottaa","Tilaa tänään ja säästä","Älä missaa tätä hintaa","~Riskitön kokeilu","Katso päivän tarjous","Tilaa muutamalla klikillä","Hyödynnä tarjous nyt","Osta helposti verkossa"],
+  hp:["!{p} virallinen sivusto","{p} [{d}% ale]","{p} vain {pr}","!{p} {LC} virallinen","{p} [osta nyt]","{p} {g} pv takuu","{p} pikatarjous","{p} paras hinta","{p} tänään -{d}%","Säästä {m}: {p}","^{p} + ilmainen toimitus","{p} – tilaa verkosta","{p} [rajoitettu tarjous]","{p} tarjoushintaan","Osta {p} verkosta","{p} verkkokauppa","{p} päivän tarjous","Tilaa {p} helposti","Katso {p} verkossa","{p} {t} verkossa","{p} tarjous nyt","!{p} virall. sivusto","Tilaa {p} jo tänään","{p} {c} tarjous","Edullinen {p} hinta","{p} nyt {d}% alennus"],
+  hk:["{d}% ale nyt","Osta heti ja säästä","Tartu päivän tarjoukseen","{g} päivän rahat takaisin","^Ilmainen toimitus: {LS}","Paras hinta juuri nyt","Tarjous päättyy pian","Säästä {m} tänään","Nyt vain {pr}","^Ilmainen toimitus","Turvallinen maksu verkossa","Eksklusiivinen verkkotarjous","Erikoistarjous: {LC}","Hinta laski: nyt {pr}","Alennuksesi odottaa","Tilaa tänään ja säästä","Älä missaa tätä hintaa","~Riskitön kokeilu","Katso päivän tarjous","Tilaa muutamalla klikillä","Hyödynnä tarjous nyt","Osta helposti verkossa","{d}% alennus vain tänään","^Toimitus veloituksetta","Säästä {m} nyt heti","Osta pian – aika loppuu","Tilaa nyt – säästä tänään","Nyt vain {pr}/{ul}","Viimeiset hetket säästää"],
   short:{suf:["{c}","{d}%","{g}pv","Uusi","Hinta","Tarjous","Osta","Uusi","Verkossa","Nyt","-{d}%","{pr}","{g} pv"], pre:["Katso","Osta","Tilaa"]},
   desc:[
     "{p} kiiretarjous: {d}% hintaetu ja {g} päivän takuu. Tilaa nopeasti.",
@@ -1063,7 +1130,10 @@ fi:{
     "Tilaa {p} verkosta muutamassa minuutissa. Helppo osto ja selkeät tiedot.",
     "Katso, mitä {p} tarjoaa tänään. Tarkista hinta ennen tilausta.",
     "Valitse oma {p} pakkauksesi ja viimeistele tilaus turvallisesti verkossa.",
-    "Harkitsetko {p}-tuotetta? Vertaa pakkauksia ja tilaa muutamalla klikillä."
+    "Harkitsetko {p}-tuotetta? Vertaa pakkauksia ja tilaa muutamalla klikillä.",
+    "^Hanki {p} {d}% alella – sisältää ilmaisen toimituksen ja {g} päivän tyytyväisyystakuun.",
+    "{p} tarjous: nyt vain {pr}. Säästä jopa {m} ja kokeile riskittä {g} päivän ajan.",
+    "^{p} nyt {d}% alennuksella ja ilmaisella toimituksella. Tarjous päättyy pian."
   ],
   sl:[
     {t:["Päivän tarjous"], l1:["Ale voimassa nyt"], l2:["Tilaa päivän aikana"]},
@@ -1076,9 +1146,13 @@ fi:{
     {t:["Säästä {m}"], l1:["Iso säästö tilauksesta"], l2:["Tartu tarjoukseen"]},
     {t:["Valitse paketti"], l1:["Paras vaihtoehto sinulle"], l2:["Isompi paketti, isompi säästö"]},
     {t:["Tilaa verkosta"], l1:["Tilaa muutamassa minuutissa"], l2:["Helppoa ja selkeää"]},
-    {t:["Katso pakkaukset"], l1:["Vertaa kokoja ja hintoja"], l2:["Valitse sopiva vaihtoehto"]}
+    {t:["Katso pakkaukset"], l1:["Vertaa kokoja ja hintoja"], l2:["Valitse sopiva vaihtoehto"]},
+    {t:["{d}% ale tänään"], l1:["Lunasta etusi nyt"], l2:["Niin kauan kuin riittää"]},
+    {t:["Hinta vain {pr}"], l1:["Viimeiset hetket säästää"], l2:["Tarjous päättyy pian"]},
+    {t:["^Toimitus maksutta"], l1:["Tilaa {p} nyt","Tilaa heti"], l2:["^Ei postikuluja"]},
+    {t:["Tilaa nyt – tarjous"], l1:["Erikoistarjous päällä"], l2:["Säästä {m} tänään","Hyödynnä etu heti"]}
   ],
-  call:["{d}% ale nyt","Osta nyt","Kiirehdi heti","{g} pv takuu","Paras ale nyt","Säästä jo tänään","~Riskitön kokeilu","^Ilmainen toimitus","!Virallinen sivusto","Nyt vain {pr}","Säästä {m}","Turvallinen maksu","Tilaa hetkessä","Helppo verkko-osto","Pakkausvaihtoehtoja","Selkeät toimitustiedot"],
+  call:["{d}% ale nyt","Osta nyt","Kiirehdi heti","{g} pv takuu","Paras ale nyt","Säästä jo tänään","~Riskitön kokeilu","^Ilmainen toimitus","!Virallinen sivusto","Nyt vain {pr}","Säästä {m}","Turvallinen maksu","Tilaa hetkessä","Helppo verkko-osto","Pakkausvaihtoehtoja","Selkeät toimitustiedot","{d}% ale vain tänään","^Toimitus täysin ilmainen","Jopa {m} säästö","Rajoitettu tarjous"],
   snipHeader:"Tyypit",
   snip:["!Virallinen sivusto","Verkkotilaus","{d}% alennus","^Ilmainen toimitus","Säästä {m}","Vain {pr}","{g} pv takuu","Rajoitettu tarjous","Tarjous {c}","{p} {tl}","Turvallinen maksu","Verkkokauppa","Pakkausvaihtoehdot","Suora tilaus"],
   promo:["{p} {tl}","!{p} virallinen","{p}","{p} verkossa","{p} tarjous"],
@@ -1263,12 +1337,14 @@ function generate(f, seed){
   const product = f.product.trim() || "Product";
   if(t && product.toLowerCase().includes(t.toLowerCase())){ t = ""; tl = ""; }
   LOC_TAG = country.tag;
+  const units = dict.units[f.type] || dict.units.ecommerce;
   const v = {
     p: product, t, tl, c: country.tag,
     d: f.discount > 0 ? String(f.discount) : "",
     m: f.money > 0 ? money(f.money, country.locale, f.currency) : "",
     pr: f.price > 0 ? money(f.price, country.locale, f.currency) : "",
     g: f.guarantee > 0 ? String(f.guarantee) : "",
+    u: units[0], us: units[1], ul: units[0].toLowerCase(), usl: units[1].toLowerCase(),
     fs: f.shipping, official: f.official, loc: f.loc
   };
 
@@ -1334,7 +1410,6 @@ function generate(f, seed){
   if(v.m) promos.push({kind:"Desconto em valor", value:v.m, item:items[0] || ""});
   if(v.d) promos.push({kind:"Desconto percentual", value:v.d+"% Off", item:(promos.length ? items[1] : null) || items[0] || ""});
 
-  const units = dict.units[f.type] || dict.units.ecommerce;
   const prices = [];
   f.packs.slice(0, f.pricext).forEach((pk, i) => {
     if(!(pk.q > 0) || !(pk.price > 0)) return;
