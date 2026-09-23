@@ -338,10 +338,13 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
         <div class="field"><label for="s-path2">Caminho 2</label><input type="text" id="s-path2" maxlength="15"></div>
         <label class="check field full" for="s-create"><input type="checkbox" id="s-create">Criar a campanha e o grupo</label>
         <div class="field" data-create><label for="s-budget">Orçamento diário</label><input type="text" id="s-budget" inputmode="decimal" placeholder="20"></div>
-        <div class="field" data-create><label for="s-bid">Lances</label><select id="s-bid"><option>Maximize clicks</option><option>Maximize Conversions</option><option>Manual CPC</option></select></div>
-        <div class="field" data-create data-cpc><label for="s-cpc">CPC máximo</label><input type="text" id="s-cpc" inputmode="decimal" placeholder="1.00"></div>
+        <div class="field" data-create><label for="s-bid">Estratégia de lances</label><select id="s-bid"></select></div>
+        <div class="field" data-create data-bid="Manual CPC"><label for="s-cpc">CPC máximo</label><input type="text" id="s-cpc" inputmode="decimal" placeholder="1.00"></div>
+        <div class="field" data-create data-bid="Target CPA"><label for="s-cpa">CPA desejado</label><input type="text" id="s-cpa" inputmode="decimal" placeholder="25.00"></div>
+        <div class="field" data-create data-bid="Target ROAS"><label for="s-roas">ROAS desejado <small>(%)</small></label><input type="text" id="s-roas" inputmode="decimal" placeholder="400"></div>
+        <div class="field" data-create><label for="s-lang">Idioma da campanha</label><select id="s-lang"></select></div>
         <div class="field full" data-create><label for="s-status">Como a campanha sobe</label><select id="s-status"><option value="PAUSED">Pausada (você ativa depois)</option><option value="ENABLED">Ativa, já veiculando</option></select></div>
-        <p class="hint">Sem marcar, a campanha e o grupo já precisam existir na conta com esse nome exato. Marcando, a campanha é criada pausada, só na Pesquisa Google, com o país e o idioma escolhidos acima.</p>
+        <p class="hint">Sem marcar, a campanha e o grupo já precisam existir na conta com esse nome exato. Marcando, a campanha é criada só na Pesquisa Google, com o país escolhido acima e o idioma e os lances daqui.</p>
         <div class="field full"><label for="s-keywords">Palavras-chave <small>(uma por linha)</small></label><textarea id="s-keywords" rows="4" spellcheck="false" placeholder="resqvac&#10;&quot;resqvac review&quot;&#10;[resqvac buy]"></textarea></div>
         <p class="hint">Só vão no envio direto ao Google Ads. Escreva <code>[assim]</code> para correspondência exata, <code>"assim"</code> para frase, e sem nada para ampla.</p>
       </fieldset>
@@ -448,7 +451,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <p>Faça numa conta sem importância, para ver o caminho inteiro funcionando.</p>
     <ol>
       <li>Preencha o produto e o país como sempre.</li>
-      <li>Em <b>Planilha Google Ads</b>, preencha: <b>ID da conta</b> de teste (<code>123-456-7890</code>, dentro da MCC), <b>Campanha</b> <code>Teste SnapADS</code>, <b>URL final</b> e duas ou três <b>palavras-chave</b>. Marque <b>Criar a campanha e o grupo</b>, com orçamento baixo e "Maximize clicks".</li>
+      <li>Em <b>Planilha Google Ads</b>, preencha: <b>ID da conta</b> de teste (<code>123-456-7890</code>, dentro da MCC), <b>Campanha</b> <code>Teste SnapADS</code>, <b>URL final</b> e duas ou três <b>palavras-chave</b>. Marque <b>Criar a campanha e o grupo</b>, com orçamento baixo e "Maximizar cliques".</li>
       <li>Clique em <b>Adicionar à planilha</b>, escolha <b>Nova planilha</b> com o nome "Teste" e clique em <b>Adicionar</b>. Depois, na aba <b>Planilhas</b>, abra a "Teste" e clique em <b>Enviar 1 para o Google Ads</b>. O anúncio aparece em <b>Envios ao Google Ads</b> como <b>na fila</b>.</li>
       <li>Para não esperar a hora cheia, abra o script na MCC e clique em <b>Executar</b>.</li>
       <li>Aqui, clique em <b>Atualizar</b>. O status vira <b>criado</b>, ou <b>erro</b> com o motivo embaixo.</li>
@@ -494,7 +497,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <tr><td>Caminho 1 e 2</td><td>Opcionais, até 15 caracteres cada (o <code>/oferta/hoje</code> do link).</td></tr>
       <tr><td>Palavras-chave</td><td>Uma por linha. <code>[assim]</code> é exata, <code>"assim"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.</td></tr>
       <tr><td>Como a campanha sobe</td><td><b>Pausada</b>: é criada mas não gasta, e você ativa depois de conferir. <b>Ativa</b>: começa a veicular assim que o Google aprovar. Vale por anúncio, e a janela de envio avisa quando algum vai subir ativo.</td></tr>
-      <tr><td>Criar a campanha e o grupo</td><td>Marcado: cria campanha <b>pausada</b>, só na Pesquisa Google, com o país e o idioma do formulário, orçamento diário e lances (Manual CPC pede o CPC máximo). Se já existir uma campanha com esse nome na conta, o anúncio entra nela.<br>Desmarcado: campanha e grupo precisam existir na conta com o nome <b>exato</b>, com as mesmas maiúsculas e espaços.</td></tr>
+      <tr><td>Criar a campanha e o grupo</td><td>Marcado: cria campanha <b>pausada</b> (ou ativa, se você escolher), só na Pesquisa Google, com o país do formulário, orçamento diário, estratégia de lances (CPA desejado pede o custo por conversão, ROAS desejado pede o retorno em %, CPC manual pede o CPC máximo) e idioma da campanha (padrão: todos os idiomas). Cada sitelink leva a URL do anúncio com <code>#1</code>, <code>#2</code>… no fim. Se já existir uma campanha com esse nome na conta, o anúncio entra nela.<br>Desmarcado: campanha e grupo precisam existir na conta com o nome <b>exato</b>, com as mesmas maiúsculas e espaços.</td></tr>
     </table>
 
     <h3><span>⇪</span>Dois jeitos de subir</h3>
@@ -561,6 +564,15 @@ const COUNTRIES = [
   {id:"FI", name:"Finlândia", lang:"fi", locale:"fi-FI", cur:"EUR", tag:"Suomi", geo:"Finland"}
 ];
 const CURRENCIES = ["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK"];
+// estratégias de lance da campanha nova: valor guardado (nome no Google Ads) → rótulo na tela
+const BIDS = [["Maximize clicks","Maximizar cliques"],["Maximize Conversions","Maximizar conversões"],["Target CPA","CPA desejado"],
+  ["Maximize conversion value","Maximizar valor da conversão"],["Target ROAS","ROAS desejado"],["Manual CPC","CPC manual"]];
+const bidName = b => (BIDS.find(x => x[0] === b) || [b, b])[1];
+// idioma de quem vê a campanha; "all" = sem restrição de idioma (padrão do Google)
+const campLangs = () => [["all","Todos os idiomas"]].concat(Object.entries(LANGS));
+const langName = l => !l || l === "all" ? "todos os idiomas" : LANGS[l] || l;
+// URL de cada sitelink: a do anúncio com #1, #2… no fim, para cada um levar a um link diferente
+const sitelinkUrl = (url, k) => url.replace(/#.*$/, "") + "#" + (k + 1);
 const LANGS = {en:"English (en)", pt:"Português (pt)", es:"Español (es)", fr:"Français (fr)", de:"Deutsch (de)", it:"Italiano (it)", nl:"Nederlands (nl)", sv:"Svenska (sv)", da:"Dansk (da)", fi:"Suomi (fi)"};
 const TYPES = [
   ["ecommerce","Ecommerce"],["capsules","Encapsulado"],["gummies","Gomas"],["drops","Gotas"],["powder","Pó"],
@@ -1260,6 +1272,8 @@ function opt(sel, pairs){ sel.innerHTML = pairs.map(([v,t]) => `<option value="$
 opt($("f-country"), COUNTRIES.map(c => [c.id, c.name]));
 opt($("f-currency"), CURRENCIES.map(c => [c,c]));
 opt($("f-lang"), Object.entries(LANGS));
+opt($("s-bid"), BIDS);
+opt($("s-lang"), campLangs());
 opt($("f-type"), TYPES);
 opt($("f-sitelinks"), [2,3,4,5,6,7,8].map(n => [n,n]));
 opt($("f-pricext"), [["0","0 (nenhuma)"],["3","3"],["4","4"],["5","5"]]);
@@ -1524,7 +1538,7 @@ $("form").addEventListener("submit", e => e.preventDefault());
    garantindo ao menos 3 sem inserção de local. */
 const STORE_SHEET = "snapads-sheet-v1";    // formato antigo: uma fila só (fica guardado como cópia)
 const STORE_BOOK = "snapads-sheets-v2";     // várias planilhas com nome; depois do login, uma cópia por conta
-const SHEET_FIELDS = ["account","campaign","adgroup","url","path1","path2","budget","bid","cpc","status","keywords"];
+const SHEET_FIELDS = ["account","campaign","adgroup","url","path1","path2","budget","bid","cpc","cpa","roas","lang","status","keywords"];
 // dirty: planilhas com mudança ainda não gravada no servidor; gone: excluídas aqui, falta excluir lá
 let book = {fields:{}, active:null, sheets:[], dirty:[], gone:[]};
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -1574,8 +1588,8 @@ function writeSheetFields(o){
   toggleCreate();
 }
 function toggleCreate(){
-  const on = $("s-create").checked, cpc = $("s-bid").value === "Manual CPC";
-  document.querySelectorAll("[data-create]").forEach(el => el.hidden = !on || (el.hasAttribute("data-cpc") && !cpc));
+  const on = $("s-create").checked, bid = $("s-bid").value;
+  document.querySelectorAll("[data-create]").forEach(el => el.hidden = !on || (el.dataset.bid && el.dataset.bid !== bid));
 }
 
 function sheetHeadlines(){
@@ -1609,6 +1623,13 @@ function parseKeywords(text){
 }
 const accountId = s => { const d = s.replace(/\D/g, ""); return d.length === 10 ? d.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3") : ""; };
 
+// guarda só o valor que a estratégia usa: CPC máximo, CPA desejado ou ROAS desejado (%)
+function bidFields(c, s){
+  c.cpc = c.bid === "Manual CPC" ? parseNum(s.cpc) : null;
+  c.cpa = c.bid === "Target CPA" ? parseNum(s.cpa) : null;
+  c.roas = c.bid === "Target ROAS" ? parseNum(s.roas) : null;
+  return c;
+}
 function sheetAdd(){
   if(!model) return;
   const s = readSheetFields(), m = model;
@@ -1616,7 +1637,9 @@ function sheetAdd(){
   if(!/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(s.url)) return stop("Preencha a URL final, começando com https://", "s-url");
   if(s.account && !accountId(s.account)) return stop("O ID da conta tem 10 dígitos, como 123-456-7890.", "s-account");
   if(s.create && !(parseNum(s.budget) > 0)) return stop("Preencha o orçamento diário da campanha.", "s-budget");
-  if(s.create && s.bid === "Manual CPC" && !(parseNum(s.cpc) > 0)) return stop("Com Manual CPC, informe o CPC máximo do grupo.", "s-cpc");
+  if(s.create && s.bid === "Manual CPC" && !(parseNum(s.cpc) > 0)) return stop("Com CPC manual, informe o CPC máximo do grupo.", "s-cpc");
+  if(s.create && s.bid === "Target CPA" && !(parseNum(s.cpa) > 0)) return stop("Informe o CPA desejado, o custo por conversão na moeda da conta: 25.00", "s-cpa");
+  if(s.create && s.bid === "Target ROAS" && !(parseNum(s.roas) >= 1)) return stop("Informe o ROAS desejado em %: 400 quer dizer 4 de retorno para cada 1 gasto.", "s-roas");
   const keywords = parseKeywords(s.keywords);
   const longKw = keywords.find(k => k.text.length > 80);
   if(longKw) return stop(`Palavra-chave com mais de 80 caracteres: "${longKw.text}"`, "s-keywords");
@@ -1627,7 +1650,6 @@ function sheetAdd(){
   const long = headlines.map(t => [t, LIMITS.h]).concat(descs.map(t => [t, LIMITS.d])).find(([t,l]) => !isEst(t) && effLen(t) > l);
   if(long) return stop(`Passou do limite: "${long[0]}"`);
 
-  const f = toForm(lastRaw);
   const item = {
     account: accountId(s.account),
     product: m.v.p, country: m.country.id,
@@ -1635,8 +1657,8 @@ function sheetAdd(){
     adgroup: s.adgroup || $("s-adgroup").placeholder,
     url: s.url,
     path1: s.path1.replace(/\s+/g,"-"), path2: s.path2.replace(/\s+/g,"-"),
-    create: s.create ? {budget:parseNum(s.budget), bid:s.bid, lang:f.lang, geo:m.country.geo, country:m.country.id,
-      cpc: s.bid === "Manual CPC" ? parseNum(s.cpc) : null, status: s.status === "ENABLED" ? "ENABLED" : "PAUSED"} : null,
+    create: s.create ? bidFields({budget:parseNum(s.budget), bid:s.bid, lang:s.lang || "all", geo:m.country.geo, country:m.country.id,
+      status: s.status === "ENABLED" ? "ENABLED" : "PAUSED"}, s) : null,
     headlines, descs, keywords,
     sitelinks: m.sitelinks.map((_,i) => [0,1,2].map(j => val(`o-s-${i}-${j}`))).filter(g => g[0]),
     callouts: m.callouts.map((_,i) => val("o-c-"+i)).filter(Boolean),
@@ -1758,11 +1780,13 @@ function openEdit(p, index){
     <label class="check"><input type="checkbox" id="e-create" ${i.create ? "checked" : ""}>Criar a campanha e o grupo</label>
     <div class="edit-grid" id="e-create-box" ${i.create ? "" : "hidden"}>
       ${efield("e-budget", "Orçamento diário", c.budget != null ? String(c.budget) : "")}
-      ${efield("e-bid", "Lances", c.bid || "Maximize clicks", {select:["Maximize clicks","Maximize Conversions","Manual CPC"].map(x => [x,x])})}
-      ${efield("e-cpc", "CPC máximo (Manual CPC)", c.cpc != null ? String(c.cpc) : "")}
+      ${efield("e-bid", "Estratégia de lances", c.bid || "Maximize clicks", {select:BIDS})}
+      ${efield("e-cpc", "CPC máximo (CPC manual)", c.cpc != null ? String(c.cpc) : "")}
+      ${efield("e-cpa", "CPA desejado", c.cpa != null ? String(c.cpa) : "")}
+      ${efield("e-roas", "ROAS desejado (%)", c.roas != null ? String(c.roas) : "")}
       ${efield("e-country", "País", country, {select:COUNTRIES.map(x => [x.id, x.name])})}
       ${efield("e-status", "Como a campanha sobe", c.status === "ENABLED" ? "ENABLED" : "PAUSED", {select:[["PAUSED","Pausada (você ativa depois)"],["ENABLED","Ativa, já veiculando"]]})}
-      ${efield("e-lang", "Idioma", c.lang || "en", {select:Object.entries(LANGS)})}
+      ${efield("e-lang", "Idioma da campanha", c.lang || "all", {select:campLangs()})}
     </div>
     <h3><span>2</span>Títulos <small style="font-weight:400;color:var(--muted)">(mínimo 3, até ${LIMITS.h} caracteres)</small></h3>
     ${elines("e-h", i.headlines, 15, LIMITS.h)}
@@ -1816,12 +1840,14 @@ function saveEdit(){
   if(snippets.length > 10) errs.push("Máximo de 10 snippets.");
   let create = null;
   if($("e-create").checked){
-    const budget = parseNum(v("e-budget")), bid = v("e-bid"), cpc = parseNum(v("e-cpc"));
+    const budget = parseNum(v("e-budget")), bid = v("e-bid");
     const country = COUNTRIES.find(x => x.id === v("e-country"));
     if(!(budget > 0)) errs.push("Informe o orçamento diário da campanha.");
-    if(bid === "Manual CPC" && !(cpc > 0)) errs.push("Com Manual CPC, informe o CPC máximo.");
-    create = {budget, bid, lang:v("e-lang"), geo:country.geo, country:country.id, cpc: bid === "Manual CPC" ? cpc : null,
-      status: v("e-status") === "ENABLED" ? "ENABLED" : "PAUSED"};
+    if(bid === "Manual CPC" && !(parseNum(v("e-cpc")) > 0)) errs.push("Com CPC manual, informe o CPC máximo.");
+    if(bid === "Target CPA" && !(parseNum(v("e-cpa")) > 0)) errs.push("Informe o CPA desejado.");
+    if(bid === "Target ROAS" && !(parseNum(v("e-roas")) >= 1)) errs.push("Informe o ROAS desejado em %, por exemplo 400.");
+    create = bidFields({budget, bid, lang:v("e-lang"), geo:country.geo, country:country.id,
+      status: v("e-status") === "ENABLED" ? "ENABLED" : "PAUSED"}, {cpc:v("e-cpc"), cpa:v("e-cpa"), roas:v("e-roas")});
   }
   if(errs.length){
     $("edit-errs").innerHTML = `<ul class="edit-errs">${[...new Set(errs)].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -1853,6 +1879,8 @@ $("edit-dlg").addEventListener("input", e => {
   if(e.target.closest("[data-dlg-close]") || (id === "name-dlg" && e.target === $(id))) $(id).close();
 }));
 
+// no upload em massa, CPA e ROAS desejados são as estratégias de maximizar com a meta na coluna própria
+const CSV_BID = {"Target CPA":"Maximize Conversions", "Target ROAS":"Maximize conversion value"};
 function sheetFiles(p){
   const items = p ? p.items : [];
   const uniq = (rows, key) => { const seen = new Set(); return rows.filter(r => { const k = key(r).join("").toLowerCase(); return seen.has(k) ? false : seen.add(k); }); };
@@ -1863,8 +1891,11 @@ function sheetFiles(p){
     // decalque do modelo que o Google aceitou no upload (google_ads_TESTE_V4_FINAL.csv): mesmas colunas, mesma ordem.
     // "EU political ads" é obrigatório em campanha nova; o idioma vai em "Languages" (plural)
     {slug:"campanhas", label:"Campanhas",
-      head:["Campaign","Campaign type","Campaign status","Budget","Bid strategy type","Bid strategy","Languages","Networks","EU political ads"],
-      rows: uniq(created.map(i => [i.campaign,"Search",i.create.status === "ENABLED" ? "Enabled" : "Paused",String(Math.round(i.create.budget * 100) / 100),i.create.bid,"",i.create.lang,"Google Search","No"]), r => [r[0]])},
+      head:["Campaign","Campaign type","Campaign status","Budget","Bid strategy type","Bid strategy","Languages","Networks","EU political ads"]
+        .concat(created.some(i => i.create.cpa) ? ["Target CPA"] : [], created.some(i => i.create.roas) ? ["Target ROAS"] : []),
+      rows: uniq(created.map(i => [i.campaign,"Search",i.create.status === "ENABLED" ? "Enabled" : "Paused",String(Math.round(i.create.budget * 100) / 100),
+        CSV_BID[i.create.bid] || i.create.bid,"",i.create.lang === "all" ? "" : i.create.lang,"Google Search","No"]
+        .concat(created.some(x => x.create.cpa) ? [i.create.cpa ? String(i.create.cpa) : ""] : [], created.some(x => x.create.roas) ? [i.create.roas ? i.create.roas + "%" : ""] : [])), r => [r[0]])},
     // o modelo de campanha não leva país; sem isso a campanha miraria o mundo todo.
     // Vai no modelo oficial "Create New Location(s)", logo depois da campanha
     {slug:"localizacao", label:"Localização",
@@ -1878,7 +1909,7 @@ function sheetFiles(p){
       rows: items.map(i => ["Add","Enabled",i.campaign,i.adgroup,"Responsive search ad"].concat(pad(i.headlines,15), pad(i.descs,4), [i.path1,i.path2,i.url]))},
     {slug:"sitelinks", label:"Sitelinks",
       head:["Row Type","Action","Level","Campaign","Ad group","Sitelink text","Final URL","Description","Description 2"],
-      rows: uniq(items.flatMap(i => i.sitelinks.map(g => ["Sitelink","Add","Ad group",i.campaign,i.adgroup,g[0],i.url,g[1],g[2]])), r => [r[3],r[4],r[5]])},
+      rows: uniq(items.flatMap(i => i.sitelinks.map((g, k) => ["Sitelink","Add","Ad group",i.campaign,i.adgroup,g[0],sitelinkUrl(i.url, k),g[1],g[2]])), r => [r[3],r[4],r[5]])},
     {slug:"callouts", label:"Callouts",
       head:["Row type","Action","Campaign","Ad group","Callout text"],
       rows: uniq(items.flatMap(i => i.callouts.map(c => ["Callout extension","add",i.campaign,i.adgroup,c])), r => [r[2],r[3],r[4]])},
@@ -2065,7 +2096,7 @@ function adBody(i){
   const c = i.create;
   return `<div class="ad-body">
     <div><h4>Destino</h4><p>${esc(i.url)}${i.path1 ? ` · /${esc(i.path1)}${i.path2 ? "/" + esc(i.path2) : ""}` : ""}</p>
-      <p>${c ? `Cria a campanha ${c.status === "ENABLED" ? "<b style=\"color:var(--over)\">ativa</b>" : "pausada"}: orçamento ${esc(String(c.budget))}/dia · ${esc(c.bid)}${c.cpc ? ` · CPC ${esc(String(c.cpc))}` : ""} · ${esc(itemCountry(i))} · ${esc(c.lang)}` : "Campanha e grupo já existentes"}</p></div>
+      <p>${c ? `Cria a campanha ${c.status === "ENABLED" ? "<b style=\"color:var(--over)\">ativa</b>" : "pausada"}: orçamento ${esc(String(c.budget))}/dia · ${esc(bidName(c.bid))}${c.cpc ? ` · CPC ${esc(String(c.cpc))}` : ""}${c.cpa ? ` · CPA ${esc(String(c.cpa))}` : ""}${c.roas ? ` · ROAS ${esc(String(c.roas))}%` : ""} · ${esc(itemCountry(i))} · ${esc(langName(c.lang))}` : "Campanha e grupo já existentes"}</p></div>
     ${list("Títulos", i.headlines, true)}
     ${list("Descrições", i.descs, true)}
     ${list("Palavras-chave", kw)}
@@ -2240,7 +2271,7 @@ function toPayload(i){
   const c = i.create;
   return {account:i.account, campaign:i.campaign, adgroup:i.adgroup, url:i.url, path1:i.path1, path2:i.path2,
     headlines:i.headlines, descs:i.descs, sitelinks:i.sitelinks, callouts:i.callouts, snippets:i.snippets, keywords:i.keywords || [],
-    create: c ? {budget:c.budget, bid:c.bid, lang:c.lang, cpc:c.cpc ?? null, status: c.status === "ENABLED" ? "ENABLED" : "PAUSED",
+    create: c ? {budget:c.budget, bid:c.bid, lang:c.lang || "all", cpc:c.cpc ?? null, cpa:c.cpa ?? null, roas:c.roas ?? null, status: c.status === "ENABLED" ? "ENABLED" : "PAUSED",
       country: c.country || (COUNTRIES.find(x => x.geo === c.geo) || {}).id} : null};
 }
 // o que vai no envio: os anúncios não enviados da planilha aberta, ou de todas ("all")
@@ -2255,7 +2286,7 @@ function campaignConflicts(todo){
   for(const {p, i} of todo){
     if(!i.create) continue;
     const c = i.create, k = i.account + "|" + i.campaign.toLowerCase();
-    const sig = [c.budget, c.bid, c.lang, c.country || c.geo, c.status === "ENABLED" ? "ENABLED" : "PAUSED"].join("|");
+    const sig = [c.budget, c.bid, c.cpa, c.roas, c.lang, c.country || c.geo, c.status === "ENABLED" ? "ENABLED" : "PAUSED"].join("|");
     const prev = seen.get(k);
     if(!prev) seen.set(k, {sig, sheet:p.name});
     else if(prev.sig !== sig && !out.some(x => x.k === k)) out.push({k, campaign:i.campaign, a:prev.sheet, b:p.name});
@@ -2269,7 +2300,7 @@ function sendAll(scope = "sheet"){
   const noAcc = todo.filter(x => !x.i.account);
   if(noAcc.length) return toast(`${plural(noAcc.length, "anúncio está", "anúncios estão")} sem ID da conta${scope === "all" ? ` (planilha "${noAcc[0].p.name}")` : ""}. Clique em Editar e preencha.`);
   const conf = campaignConflicts(todo);
-  if(conf.length) return toast(`A campanha "${conf[0].campaign}" aparece com orçamento, lance, idioma, país ou status diferentes${conf[0].a === conf[0].b ? ` na planilha "${conf[0].a}"` : ` nas planilhas "${conf[0].a}" e "${conf[0].b}"`}. Deixe igual em todos os anúncios dela e envie de novo.`);
+  if(conf.length) return toast(`A campanha "${conf[0].campaign}" aparece com orçamento, lances, idioma, país ou status diferentes${conf[0].a === conf[0].b ? ` na planilha "${conf[0].a}"` : ` nas planilhas "${conf[0].a}" e "${conf[0].b}"`}. Deixe igual em todos os anúncios dela e envie de novo.`);
   const contas = new Set(todo.map(x => x.i.account)), sheets = new Set(todo.map(x => x.p.name));
   const ativas = todo.filter(x => x.i.create && x.i.create.status === "ENABLED").length;
   $("send-sum").textContent = scope === "all"
@@ -2479,10 +2510,13 @@ const TIPS = {
   "s-url":"Página para onde o anúncio leva, começando com <code>https://</code>. Os sitelinks usam a mesma página.",
   "s-path1":"Opcional, até 15 caracteres, sem espaço. Aparece no link do anúncio: <code>site.com/<b>oferta</b></code>.",
   "s-path2":"Opcional, até 15 caracteres. Só aparece junto com o Caminho 1: <code>site.com/oferta/<b>hoje</b></code>.",
-  "s-create":"Marque para criar campanha e grupo novos (pausados, só Pesquisa Google, com o país e o idioma acima). Desmarcado, eles já precisam existir na conta com esse nome.",
+  "s-create":"Marque para criar campanha e grupo novos (só Pesquisa Google, com o país acima e o idioma e os lances escolhidos aqui). Desmarcado, eles já precisam existir na conta com esse nome.",
   "s-budget":"Quanto a campanha pode gastar por dia, só o número, na moeda da conta: <code>20</code>.",
-  "s-bid":"Estratégia de lances. <b>Maximize clicks</b> é o mais simples para começar; <b>Manual CPC</b> pede o CPC máximo.",
-  "s-cpc":"Quanto você aceita pagar por clique, só o número: <code>0.80</code>. Só vale com Manual CPC.",
+  "s-bid":"Como o Google dá os lances. <b>Maximizar cliques</b> é o mais simples para começar. <b>CPA desejado</b> pede o custo por conversão; <b>ROAS desejado</b> pede o retorno em %; <b>CPC manual</b> pede o CPC máximo. CPA e ROAS precisam de conversões configuradas na conta.",
+  "s-cpa":"Quanto você quer pagar, em média, por conversão, na moeda da conta: <code>25.00</code>.",
+  "s-roas":"Retorno desejado em %, só o número: <code>400</code> = 4 de valor de conversão para cada 1 gasto.",
+  "s-lang":"Idioma de quem vai ver a campanha. <b>Todos os idiomas</b> é o padrão e não restringe ninguém.",
+  "s-cpc":"Quanto você aceita pagar por clique, só o número: <code>0.80</code>. Só vale com CPC manual.",
   "s-status":"<b>Pausada</b> é o normal: a campanha é criada mas não gasta, e você ativa depois de conferir. <b>Ativa</b> começa a veicular e a gastar assim que o Google aprovar.",
   "s-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.",
   "sheet-q":"Digite parte do nome da planilha, ou de um produto, campanha ou conta que esteja nela.",
@@ -2491,14 +2525,14 @@ const TIPS = {
   "pick-name":"Nome da planilha nova, por exemplo <code>Lançamento EUA</code>. Vazio, vira \"Planilha N\".",
   "e-product":"Nome do produto, só para identificar o anúncio aqui. Não muda os textos.",
   "e-country":"País da campanha nova. Define a localização e a moeda no Google Ads.",
-  "e-lang":"Idioma de quem vai ver a campanha nova.",
+  "e-lang":"Idioma de quem vai ver a campanha nova. <b>Todos os idiomas</b> não restringe ninguém.",
   "e-sitelinks":"Um sitelink por linha: <code>Título | Linha 1 | Linha 2</code>. Título até 25 caracteres, linhas até 35. As duas linhas vão juntas ou nenhuma.",
   "e-callouts":"Uma frase curta por linha, até 25 caracteres: <code>Frete Grátis</code>, <code>Pagamento Seguro</code>.",
   "e-snippets":"Tipos do produto, um por linha, até 25 caracteres. De 3 a 10 valores, senão não vai. Evite texto promocional aqui.",
   "e-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla."
 };
 // campos do editor que valem o mesmo que no formulário
-["account","campaign","adgroup","url","path1","path2","create","budget","bid","cpc","status"].forEach(k => TIPS["e-" + k] = TIPS["s-" + k]);
+["account","campaign","adgroup","url","path1","path2","create","budget","bid","cpc","cpa","roas","status"].forEach(k => TIPS["e-" + k] = TIPS["s-" + k]);
 function tipFor(el){
   const id = el.id || "";
   if(TIPS[id]) return TIPS[id];

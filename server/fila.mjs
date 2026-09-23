@@ -82,7 +82,7 @@ const hit = key => hits.set(key, [...(hits.get(key) || []), Date.now()]);
 setInterval(() => { const t = Date.now(); for(const [k, v] of hits){ if(!v.some(x => t - x < DAY)) hits.delete(k); } }, HOUR).unref();
 
 /* ---------- Validação ---------- */
-const BIDS = ["Maximize clicks", "Maximize Conversions", "Manual CPC"];
+const BIDS = ["Maximize clicks", "Maximize Conversions", "Target CPA", "Maximize conversion value", "Target ROAS", "Manual CPC"];
 const LANGS = ["en","pt","es","fr","de","it","nl","sv","da","fi"];
 const MATCH = ["BROAD","PHRASE","EXACT"];
 function str(v, max, name, {min = 0} = {}){
@@ -137,10 +137,12 @@ function cleanItem(it){
   if(it.create){
     const c = it.create;
     if(!BIDS.includes(c.bid)) throw new Error("Lances: opção inválida.");
-    if(!LANGS.includes(c.lang)) throw new Error("Idioma inválido.");
+    if(c.lang !== "all" && !LANGS.includes(c.lang)) throw new Error("Idioma inválido.");   // "all" = todos os idiomas
     if(!/^[A-Z]{2}$/.test(c.country || "")) throw new Error("País inválido.");
     out.create = {budget: num(c.budget, 0.01, 1e6, "Orçamento"), bid: c.bid, lang: c.lang, country: c.country,
       cpc: c.cpc === "" || c.cpc == null ? null : num(c.cpc, 0.01, 1e4, "CPC máximo"),
+      cpa: c.bid === "Target CPA" ? num(c.cpa, 0.01, 1e6, "CPA desejado") : null,
+      roas: c.bid === "Target ROAS" ? num(c.roas, 1, 1e6, "ROAS desejado (%)") : null,
       status: c.status === "ENABLED" ? "ENABLED" : "PAUSED"};
   }
   return out;

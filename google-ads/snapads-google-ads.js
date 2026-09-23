@@ -37,6 +37,9 @@ var FOLGA_FINAL = 3 * 60;          // segundos que sobram antes do limite do Goo
 var BIDS = {
   'Maximize clicks': function(c){ c.targetSpend = {}; },
   'Maximize Conversions': function(c){ c.maximizeConversions = {}; },
+  'Target CPA': function(c, x){ c.maximizeConversions = {targetCpaMicros:micros(x.cpa)}; },
+  'Maximize conversion value': function(c){ c.maximizeConversionValue = {}; },
+  'Target ROAS': function(c, x){ c.maximizeConversionValue = {targetRoas:x.roas / 100}; },   // 400% → 4.0
   'Manual CPC': function(c){ c.manualCpc = {}; }
 };
 
@@ -238,10 +241,12 @@ function create(item){
       networkSettings:{targetGoogleSearch:true, targetSearchNetwork:false, targetContentNetwork:false, targetPartnerSearchNetwork:false},
       containsEuPoliticalAdvertising:'DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING'
     };
-    BIDS[c.bid](camp);
+    BIDS[c.bid](camp, c);
     ops.push({campaignOperation:{create:camp}});
     ops.push({campaignCriterionOperation:{create:{campaign:campaign, location:{geoTargetConstant:geoTarget(c.country)}}}});
-    ops.push({campaignCriterionOperation:{create:{campaign:campaign, language:{languageConstant:language(c.lang)}}}});
+    // sem critério de idioma a campanha vale para todos os idiomas
+    if(c.lang && c.lang !== 'all')
+      ops.push({campaignCriterionOperation:{create:{campaign:campaign, language:{languageConstant:language(c.lang)}}}});
     made.campaign = true;
   }
 
@@ -265,10 +270,12 @@ function create(item){
   if(item.path1 && item.path2) rsa.path2 = item.path2;
   ops.push({adGroupAdOperation:{create:{adGroup:adGroup, status:'ENABLED', ad:{finalUrls:[item.url], responsiveSearchAd:rsa}}}});
 
-  item.sitelinks.forEach(function(g){
+  // cada sitelink leva a URL do anúncio com #1, #2… no fim
+  var base = item.url.replace(/#.*$/, '');
+  item.sitelinks.forEach(function(g, k){
     var sl = {linkText:g[0]};
     if(g[1] && g[2]){ sl.description1 = g[1]; sl.description2 = g[2]; }   // as duas linhas vão juntas ou nenhuma
-    link(ops, rn('assets'), adGroup, 'SITELINK', {finalUrls:[item.url], sitelinkAsset:sl});
+    link(ops, rn('assets'), adGroup, 'SITELINK', {finalUrls:[base + '#' + (k + 1)], sitelinkAsset:sl});
   });
   item.callouts.forEach(function(t){ link(ops, rn('assets'), adGroup, 'CALLOUT', {calloutAsset:{calloutText:t}}); });
   if(item.snippets.length >= 3)

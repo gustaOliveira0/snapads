@@ -58,11 +58,11 @@ Os CSVs do upload manual:
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `snapads-N-campanhas.csv` | só se "Criar a campanha e o grupo" estiver marcado: Pesquisa, pausada, orçamento diário, lances, idioma e a declaração `EU political ads`. Mesmas colunas e ordem do modelo que o Google aceitou no upload (`google_ads_TESTE_V4_FINAL.csv`) |
+| `snapads-N-campanhas.csv` | só se "Criar a campanha e o grupo" estiver marcado: Pesquisa, pausada ou ativa, orçamento diário, estratégia de lances, idioma e a declaração `EU political ads`. Idioma "Todos os idiomas" (padrão) sai vazio. CPA desejado vira `Maximize Conversions` com a coluna `Target CPA`; ROAS desejado vira `Maximize conversion value` com `Target ROAS` em % (ex.: `400%`); essas colunas só entram quando alguma campanha usa. Mesmas colunas e ordem do modelo que o Google aceitou no upload (`google_ads_TESTE_V4_FINAL.csv`) |
 | `snapads-N-localizacao.csv` | o país de cada campanha nova (modelo oficial "Create New Location(s)": `Campaign`, `Location`). Sem ele, a campanha mira o mundo todo |
 | `snapads-N-grupos.csv` | idem, o grupo de anúncios |
 | `snapads-N-anuncios.csv` | anúncio responsivo com 15 títulos, 4 descrições, caminhos e URL final |
-| `snapads-N-sitelinks.csv` | sitelinks no nível do grupo, com a URL final do anúncio |
+| `snapads-N-sitelinks.csv` | sitelinks no nível do grupo; cada um com a URL final do anúncio mais `#1`, `#2`… no fim (na criação direta também) |
 | `snapads-N-callouts.csv` | callouts no nível do grupo |
 | `snapads-N-snippets.csv` | snippet estruturado com cabeçalho `Types` (precisa de 3 a 10 valores) |
 
