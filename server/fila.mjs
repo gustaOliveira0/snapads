@@ -154,7 +154,7 @@ function cleanUpload(it){
     if(!f || typeof f !== "object") throw new Error(`${n}: formato inválido.`);
     if(!FILE_SLUGS.includes(f.slug)) throw new Error(`${n}: tipo desconhecido.`);
     const head = list(f.head, 60, `${n} (colunas)`, (x, c) => str(x, 100, c, {min:1}), {min:1});
-    const rows = list(f.rows, 1000, `${n} (linhas)`, (r, c) => {
+    const rows = list(f.rows, 3000, `${n} (linhas)`, (r, c) => {
       if(!Array.isArray(r) || r.length !== head.length) throw new Error(`${c}: número de colunas diferente do cabeçalho.`);
       return r.map(x => str(String(x ?? ""), 2048, c));
     }, {min:1});
@@ -162,6 +162,8 @@ function cleanUpload(it){
   }, {min:1});
   return {kind:"upload", account: account.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3"),
     sheet: str(it.sheet || "", 100, "Planilha"), apply: it.apply !== false, files,
+    // "Enviar tudo" junta várias planilhas num envio; cada uma mostra o envio no histórico dela
+    sheets: list(it.sheets, MAX_SHEETS, "Planilhas", (x, n) => str(x, 80, n, {min:1})),
     ads: Math.max(0, Math.min(1000, parseInt(it.ads, 10) || 0))};
 }
 const ISO = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;

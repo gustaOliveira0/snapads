@@ -8,7 +8,9 @@
  *                     anúncio responsivo, sitelinks, callouts e snippets.
  *   Planilha        — aplica os CSVs montados pelo SnapADS no upload em massa da conta,
  *                     um arquivo por tipo, na ordem (campanhas, localização, grupos,
- *                     anúncios, sitelinks, callouts, snippets).
+ *                     anúncios, sitelinks, callouts, snippets). Antes de seguir, confere
+ *                     na conta que as campanhas e os grupos já existem, e no fim conta
+ *                     os anúncios criados.
  *
  * No fim, devolve o resultado para o app.
  *
@@ -24,9 +26,13 @@ var SNAPADS = {
   key: '__SNAPADS_KEY__'
 };
 
-// o upload em massa do Google processa cada arquivo em segundo plano; esperar um pouco entre
-// eles reduz a chance de o grupo chegar antes da campanha
-var ESPERA_ENTRE_ARQUIVOS = 15;   // segundos
+// o upload em massa do Google processa cada arquivo em segundo plano e o Script não tem como
+// perguntar o status dele. Então, depois das campanhas e dos grupos, o script consulta a conta
+// até eles aparecerem, e só aí sobe o arquivo seguinte
+var ESPERA_CONSULTA = 10;          // segundos entre uma consulta e outra
+var ESPERA_MAXIMA = 6 * 60;        // segundos esperando campanhas ou grupos aparecerem
+var ESPERA_ANUNCIOS = 4 * 60;      // segundos esperando os anúncios aparecerem, para contar
+var FOLGA_FINAL = 3 * 60;          // segundos que sobram antes do limite do Google para fechar e responder
 
 var BIDS = {
   'Maximize clicks': function(c){ c.targetSpend = {}; },
@@ -63,6 +69,9 @@ function processAccount(input){
   var cid = AdsApp.currentAccount().getCustomerId();
   var jobs = JSON.parse(input)[cid] || [];
   return JSON.stringify(jobs.map(function(j){
+    // sem tempo para começar outro: nada dele foi criado, então pode tentar de novo sem risco
+    if(restante() < FOLGA_FINAL + 60)
+      return {id:j.id, ok:false, error:'Não deu tempo nesta execução do script (limite do Google). Nada deste envio foi criado: clique em Tentar de novo.'};
     try{ return {id:j.id, ok:true, details: j.item.kind === "upload" ? upload(j.item) : create(j.item)}; }
     catch(e){ return {id:j.id, ok:false, error:String(e && e.message || e)}; }
   }));
@@ -98,10 +107,16 @@ function failedFromAccounts(failed){
 
 /* ---------- Planilha: upload em massa ---------- */
 function upload(item){
-  var feitos = [];
+  var feitos = [], porSlug = {};
+  item.files.forEach(function(f){ porSlug[f.slug] = f; });
+  // o que a planilha espera encontrar na conta: campanhas, pares campanha › grupo e anúncios por par
+  var campanhas = unique(item.files.reduce(function(a, f){ return a.concat(colValues(f, 'Campaign')); }, []));
+  var grupos = porSlug.grupos ? pairs(porSlug.grupos) : [];
+  var anuncios = porSlug.anuncios ? countBy(pairs(porSlug.anuncios, true)) : {};
+  var antes = item.apply && porSlug.anuncios ? adsNow(campanhas) : {};
+
   for(var i = 0; i < item.files.length; i++){
     var f = item.files[i];
-    if(i && item.apply) Utilities.sleep(ESPERA_ENTRE_ARQUIVOS * 1000);
     var up = AdsApp.bulkUploads().newCsvUpload(f.head, {moneyInMicros:false});
     up.forCampaignManagement();
     for(var k = 0; k < f.rows.length; k++){
@@ -112,10 +127,93 @@ function upload(item){
     if(item.apply) up.apply(); else up.preview();
     feitos.push(f.label + ": " + f.rows.length + (f.rows.length === 1 ? " linha" : " linhas"));
     Logger.log("  " + (item.apply ? "aplicado" : "prévia") + " " + f.label + " (" + f.rows.length + ")");
+    if(!item.apply) continue;
+
+    // o próximo arquivo depende deste: espera aparecer na conta antes de seguir
+    if(f.slug === 'campanhas'){
+      var nomes = colValues(f, 'Campaign');
+      var faltam = waitFor('campanhas', function(){ return missingCampaigns(nomes); });
+      if(faltam.length) throw new Error(parou(feitos, 'As campanhas ' + faltam.slice(0, 5).join(', ') + (faltam.length > 5 ? '…' : '') +
+        ' não apareceram na conta depois do upload'));
+    }else if(f.slug === 'grupos'){
+      var falta = waitFor('grupos', function(){ return missingGroups(grupos); });
+      if(falta.length) throw new Error(parou(feitos, 'Os grupos ' + falta.slice(0, 5).join(', ') + (falta.length > 5 ? '…' : '') +
+        ' não apareceram na conta depois do upload'));
+    }
   }
-  return {account:AdsApp.currentAccount().getCustomerId(), mode:"upload", applied:!!item.apply,
+
+  var out = {account:AdsApp.currentAccount().getCustomerId(), mode:"upload", applied:!!item.apply,
     sheet:item.sheet || "", ads:item.ads || 0, files:feitos};
+  if(item.apply && porSlug.anuncios){
+    // conta os anúncios novos em cada grupo; o que não apareceu vai no resultado para conferir
+    var esperado = Object.keys(anuncios).reduce(function(n, k){ return n + anuncios[k]; }, 0), sem = [];
+    waitFor('anúncios', function(){
+      var agora = adsNow(campanhas);
+      sem = Object.keys(anuncios).filter(function(k){ return (agora[k] || 0) - (antes[k] || 0) < anuncios[k]; });
+      return sem;
+    }, ESPERA_ANUNCIOS);
+    var agora = adsNow(campanhas), criados = 0;
+    Object.keys(anuncios).forEach(function(k){ criados += Math.min(anuncios[k], Math.max(0, (agora[k] || 0) - (antes[k] || 0))); });
+    out.adsExpected = esperado; out.adsCreated = criados;
+    out.adsMissing = sem.slice(0, 20);
+  }
+  return out;
 }
+
+// consulta a conta até check() devolver lista vazia, ou o tempo acabar; devolve o que ainda falta
+function waitFor(what, check, max){
+  var fim = Date.now() + Math.min(max || ESPERA_MAXIMA, restante() - FOLGA_FINAL) * 1000;
+  var falta = check();
+  while(falta.length && Date.now() < fim){
+    Utilities.sleep(ESPERA_CONSULTA * 1000);
+    falta = check();
+  }
+  Logger.log('  ' + what + (falta.length ? ': ' + falta.length + ' ainda não apareceram' : ': todos na conta'));
+  return falta;
+}
+function parou(feitos, motivo){
+  return motivo + '. Parei aqui para os próximos arquivos não subirem soltos. Já aplicado: ' + feitos.join(' · ') +
+    '. Confira em Ferramentas › Ações em massa › Uploads antes de tentar de novo.';
+}
+function missingCampaigns(nomes){
+  var tem = {};
+  chunks(nomes).forEach(function(parte){
+    var it = AdsApp.search("SELECT campaign.name FROM campaign WHERE campaign.name IN (" + parte.map(q).join(",") + ") AND campaign.status != 'REMOVED'");
+    while(it.hasNext()) tem[it.next().campaign.name] = true;
+  });
+  return nomes.filter(function(n){ return !tem[n]; });
+}
+function missingGroups(lista){
+  var tem = {}, camps = unique(lista.map(function(k){ return k.split(' › ')[0]; }));
+  chunks(camps).forEach(function(parte){
+    var it = AdsApp.search("SELECT campaign.name, ad_group.name FROM ad_group WHERE campaign.name IN (" + parte.map(q).join(",") +
+      ") AND campaign.status != 'REMOVED' AND ad_group.status != 'REMOVED'");
+    while(it.hasNext()){ var r = it.next(); tem[r.campaign.name + ' › ' + r.adGroup.name] = true; }
+  });
+  return lista.filter(function(k){ return !tem[k]; });
+}
+// anúncios responsivos por "campanha › grupo" nas campanhas da planilha
+function adsNow(camps){
+  var n = {};
+  chunks(camps).forEach(function(parte){
+    var it = AdsApp.search("SELECT campaign.name, ad_group.name, ad_group_ad.ad.id FROM ad_group_ad WHERE campaign.name IN (" + parte.map(q).join(",") +
+      ") AND ad_group_ad.ad.type = 'RESPONSIVE_SEARCH_AD' AND ad_group_ad.status != 'REMOVED'");
+    while(it.hasNext()){ var r = it.next(), k = r.campaign.name + ' › ' + r.adGroup.name; n[k] = (n[k] || 0) + 1; }
+  });
+  return n;
+}
+function colValues(f, col){
+  var c = f.head.indexOf(col);
+  return c < 0 ? [] : unique(f.rows.map(function(r){ return r[c]; }).filter(function(x){ return x; }));
+}
+function pairs(f, all){
+  var c = f.head.indexOf('Campaign'), g = f.head.indexOf('Ad group');
+  var out = f.rows.map(function(r){ return r[c] + ' › ' + r[g]; });
+  return all ? out : unique(out);
+}
+function countBy(a){ var n = {}; a.forEach(function(x){ n[x] = (n[x] || 0) + 1; }); return n; }
+function chunks(a){ var out = []; for(var i = 0; i < a.length; i += 200) out.push(a.slice(i, i + 200)); return out; }
+function restante(){ return AdsApp.getExecutionInfo().getRemainingTime(); }
 
 /* ---------- Criação direta ---------- */
 function create(item){

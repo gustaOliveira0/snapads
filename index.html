@@ -372,7 +372,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
         </label>
         <label class="pick-opt">
           <input type="radio" name="sendmode" value="upload">
-          <span><b>Subir a planilha</b><small>O SnapADS monta os CSVs e o script aplica no upload em massa da conta, um arquivo por tipo, na ordem. É o mesmo caminho de <i>Ferramentas › Ações em massa › Uploads</i>, sem você subir nada à mão. O resultado detalhado fica no histórico de uploads do Google Ads.</small>
+          <span><b>Subir a planilha</b><small>O SnapADS monta os CSVs e o script aplica no upload em massa da conta, um arquivo por tipo, na ordem. É o mesmo caminho de <i>Ferramentas › Ações em massa › Uploads</i>, sem você subir nada à mão. O script espera as campanhas e os grupos aparecerem na conta antes de subir o arquivo seguinte e, no fim, conta os anúncios criados. O detalhe linha a linha fica no histórico de uploads do Google Ads.</small>
             <label class="check" style="font-size:13px"><input type="checkbox" id="send-apply" checked>Aplicar automaticamente (sem marcar, só gera a prévia para você conferir e aplicar no Google Ads)</label></span>
         </label>
       </div>
@@ -461,6 +461,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <li><b>Diga onde entra.</b> Preencha a seção <b>Planilha Google Ads</b> (detalhes abaixo).</li>
       <li><b>Guarde numa planilha.</b> Clique em <b>Adicionar à planilha</b> e escolha em qual: uma que já existe, ou <b>Nova planilha</b> com o nome que quiser (por exemplo, "Lançamento EUA" ou "Cliente X"). Gere o próximo anúncio e adicione de novo, na mesma planilha ou em outra.</li>
       <li><b>Envie a planilha.</b> Na aba <b>Planilhas</b>, abra a planilha e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados, e você escolhe entre <b>criação direta</b> e <b>subir a planilha</b> (abaixo). Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
+      <li><b>Ou envie tudo de uma vez.</b> No painel da aba <b>Planilhas</b>, o botão <b>Enviar tudo</b> manda os anúncios não enviados de todas as planilhas juntos. Se a mesma campanha estiver com orçamento, lance, idioma, país ou status diferentes em dois anúncios, o SnapADS avisa e não envia até você deixar igual. No modo planilha, o script só sobe os grupos depois de ver as campanhas na conta, e só sobe os anúncios depois de ver os grupos. No fim, mostra quantos anúncios confirmou.</li>
       <li><b>Ative.</b> Na conta, confira localização, idioma, orçamento e palavras-chave e só então ative a campanha. Promoção e extensões de preço não vão no envio: copie essas seções à mão.</li>
     </ol>
 
@@ -1965,14 +1966,20 @@ function accountPanel(){
         ${account.mail ? `Esqueceu? <button class="link-btn" type="button" data-key-mail>Mandar a chave para ${esc(account.email)}</button>` : ""}</p>
     </div></section>`;
 }
+// o script conta na conta os anúncios que apareceram depois do upload
+function adsCheck(d){
+  if(d.adsExpected == null) return "";
+  if(d.adsCreated >= d.adsExpected) return ` · <b>${plural(d.adsCreated, "anúncio confirmado", "anúncios confirmados")} na conta</b>`;
+  return ` · <b style="color:var(--over)">${d.adsCreated} de ${d.adsExpected} anúncios confirmados</b>${d.adsMissing && d.adsMissing.length ? ` (faltam em ${esc(d.adsMissing.join(", "))})` : ""}. Confira em Ferramentas › Ações em massa › Uploads: pode ter dado erro em alguma linha, ou o Google ainda estar processando`;
+}
 function remoteSection(filterSheet){
-  const jobs = filterSheet ? remote.jobs.filter(j => j.item.sheet === filterSheet) : remote.jobs;
+  const jobs = filterSheet ? remote.jobs.filter(j => j.item.sheet === filterSheet || (j.item.sheets || []).includes(filterSheet)) : remote.jobs;
   const rows = jobs.map(j => {
     const it = j.item, old = j.status === "sent" && Date.now() - Date.parse(j.sentAt) > 2*3600e3, up = it.kind === "upload";
     const label = {pending:"na fila", sent: old ? "sem resposta" : "com o script", done:"criado", error:"erro"}[j.status] || j.status;
     const d = j.details || {};
     const info = j.status === "done"
-      ? (up ? `${d.applied ? "aplicado" : "prévia criada"} no upload em massa · ${esc((d.files || []).join(" · "))}`
+      ? (up ? `${d.applied ? "aplicado" : "prévia criada"} no upload em massa · ${esc((d.files || []).join(" · "))}${adsCheck(d)}`
         : d.createdCampaign ? `campanha criada ${d.status === "ENABLED" ? "ativa" : "pausada"} (ID ${esc(d.campaignId || "?")})` : "anúncio adicionado ao grupo existente")
       : j.status === "pending" ? "espera a próxima execução do script"
       : j.status === "sent" ? (old ? "o script pegou há mais de 2 horas e não respondeu. Confira na conta antes de tentar de novo." : "o script está criando agora")
@@ -2034,7 +2041,8 @@ function screenList(){
   const all = book.sheets.flatMap(p => p.items), sent = all.filter(i => i.sentAt).length;
   return `<div class="screen-head">
       <div><h2>Planilhas</h2><p>Veja, edite, baixe e envie as planilhas que você já montou · ${syncBadge()}</p></div>
-      <div class="actions"><button class="btn" type="button" data-help>Tutorial</button><button class="btn primary" type="button" data-sheet-new>Nova planilha</button></div>
+      <div class="actions"><button class="btn" type="button" data-help>Tutorial</button><button class="btn" type="button" data-sheet-new>Nova planilha</button>
+        <button class="btn primary" type="button" data-send-all ${all.length - sent ? "" : "disabled"} title="Manda os anúncios não enviados de todas as planilhas de uma vez">${all.length - sent ? `Enviar tudo (${all.length - sent})` : "Tudo enviado"}</button></div>
     </div>
     <div class="stats">
       <div class="stat"><b>${book.sheets.length}</b><span>${book.sheets.length === 1 ? "planilha" : "planilhas"}</span></div>
@@ -2235,53 +2243,108 @@ function toPayload(i){
     create: c ? {budget:c.budget, bid:c.bid, lang:c.lang, cpc:c.cpc ?? null, status: c.status === "ENABLED" ? "ENABLED" : "PAUSED",
       country: c.country || (COUNTRIES.find(x => x.geo === c.geo) || {}).id} : null};
 }
-function sendAll(){
-  const p = cur(); if(!p) return;
-  const todo = p.items.filter(i => !i.sentAt);
-  if(!todo.length) return toast("Tudo desta planilha já foi enviado.");
-  const noAcc = todo.filter(i => !i.account);
-  if(noAcc.length) return toast(`${plural(noAcc.length, "anúncio está", "anúncios estão")} sem ID da conta. Remova e adicione de novo com o ID.`);
-  const contas = [...new Set(todo.map(i => i.account))];
-  const ativas = todo.filter(i => i.create && i.create.status === "ENABLED").length;
-  $("send-sum").textContent = `${plural(todo.length, "anúncio", "anúncios")} de "${p.name}" · ${plural(contas.length, "conta", "contas")}`;
+// o que vai no envio: os anúncios não enviados da planilha aberta, ou de todas ("all")
+let sendScope = "sheet";
+function pendingAds(scope){
+  const sheets = scope === "all" ? book.sheets : [cur()].filter(Boolean);
+  return sheets.flatMap(p => p.items.filter(i => !i.sentAt).map(i => ({p, i})));
+}
+// a mesma campanha em anúncios diferentes precisa nascer igual; senão a planilha sobe duas versões dela
+function campaignConflicts(todo){
+  const seen = new Map(), out = [];
+  for(const {p, i} of todo){
+    if(!i.create) continue;
+    const c = i.create, k = i.account + "|" + i.campaign.toLowerCase();
+    const sig = [c.budget, c.bid, c.lang, c.country || c.geo, c.status === "ENABLED" ? "ENABLED" : "PAUSED"].join("|");
+    const prev = seen.get(k);
+    if(!prev) seen.set(k, {sig, sheet:p.name});
+    else if(prev.sig !== sig && !out.some(x => x.k === k)) out.push({k, campaign:i.campaign, a:prev.sheet, b:p.name});
+  }
+  return out;
+}
+function sendAll(scope = "sheet"){
+  sendScope = scope;
+  const todo = pendingAds(scope);
+  if(!todo.length) return toast(scope === "all" ? "Tudo já foi enviado." : "Tudo desta planilha já foi enviado.");
+  const noAcc = todo.filter(x => !x.i.account);
+  if(noAcc.length) return toast(`${plural(noAcc.length, "anúncio está", "anúncios estão")} sem ID da conta${scope === "all" ? ` (planilha "${noAcc[0].p.name}")` : ""}. Clique em Editar e preencha.`);
+  const conf = campaignConflicts(todo);
+  if(conf.length) return toast(`A campanha "${conf[0].campaign}" aparece com orçamento, lance, idioma, país ou status diferentes${conf[0].a === conf[0].b ? ` na planilha "${conf[0].a}"` : ` nas planilhas "${conf[0].a}" e "${conf[0].b}"`}. Deixe igual em todos os anúncios dela e envie de novo.`);
+  const contas = new Set(todo.map(x => x.i.account)), sheets = new Set(todo.map(x => x.p.name));
+  const ativas = todo.filter(x => x.i.create && x.i.create.status === "ENABLED").length;
+  $("send-sum").textContent = scope === "all"
+    ? `${plural(todo.length, "anúncio", "anúncios")} de ${plural(sheets.size, "planilha", "planilhas")} · ${plural(contas.size, "conta", "contas")}`
+    : `${plural(todo.length, "anúncio", "anúncios")} de "${todo[0].p.name}" · ${plural(contas.size, "conta", "contas")}`;
   const warn = $("send-warn");
   warn.hidden = !ativas;
   if(ativas) warn.innerHTML = `<b>${plural(ativas, "anúncio vai criar campanha ativa", "anúncios vão criar campanha ativa")}</b>: ela começa a gastar assim que o Google aprovar. Para subir pausada, edite o anúncio e troque em "Como a campanha sobe".`;
   $("send-dlg").showModal();
 }
+// planilha por conta, em lotes de até UPLOAD_ADS anúncios; a campanha nunca é dividida entre lotes,
+// senão o segundo lote criaria a campanha de novo
+const UPLOAD_ADS = 150;
+function uploadBatches(todo){
+  const porConta = new Map();
+  todo.forEach(x => {
+    const camps = porConta.get(x.i.account) || new Map(); porConta.set(x.i.account, camps);
+    const k = x.i.campaign.toLowerCase(); camps.set(k, (camps.get(k) || []).concat([x]));
+  });
+  const out = [];
+  for(const [account, camps] of porConta){
+    let lote = [];
+    for(const arr of camps.values()){
+      if(lote.length && lote.length + arr.length > UPLOAD_ADS){ out.push({account, ads:lote}); lote = []; }
+      lote = lote.concat(arr);
+    }
+    if(lote.length) out.push({account, ads:lote});
+  }
+  return out;
+}
 async function confirmSend(){
-  const p = cur(); if(!p) return;
-  const todo = p.items.filter(i => !i.sentAt);
+  const todo = pendingAds(sendScope);
   if(!todo.length) return $("send-dlg").close();
   const modo = ($("send-dlg").querySelector("input[name=sendmode]:checked") || {}).value || "direct";
   const aplicar = $("send-apply").checked;
   const btn = $("send-ok");
   btn.disabled = true; btn.textContent = "Enviando…";
+  const mexidas = new Set();
+  let enviados = 0, envios = 0;
   try{
     let items, donos;
     if(modo === "upload"){
       // uma planilha por conta: o script aplica os CSVs dentro da conta certa
-      const porConta = new Map();
-      todo.forEach(i => porConta.set(i.account, (porConta.get(i.account) || []).concat([i])));
-      donos = [...porConta.values()];
-      items = [...porConta].map(([account, arr]) => ({kind:"upload", account, sheet:p.name, apply:aplicar, ads:arr.length,
-        files: sheetFiles({name:p.name, items:arr}).map(f => ({slug:f.slug, label:f.label, head:f.head, rows:f.rows}))}));
+      const lotes = uploadBatches(todo);
+      donos = lotes.map(l => l.ads);
+      items = lotes.map(l => {
+        const nomes = [...new Set(l.ads.map(x => x.p.name))];
+        return {kind:"upload", account:l.account, sheet: nomes.length === 1 ? nomes[0] : `${nomes.length} planilhas`, sheets:nomes,
+          apply:aplicar, ads:l.ads.length,
+          files: sheetFiles({name: nomes.length === 1 ? nomes[0] : "tudo", items:l.ads.map(x => x.i)}).map(f => ({slug:f.slug, label:f.label, head:f.head, rows:f.rows}))};
+      });
       if(items.some(x => !x.files.length)) throw new Error("Nenhum CSV para enviar: confira se os anúncios criam campanha ou se já existem na conta.");
     }else{
-      donos = todo.map(i => [i]);
-      items = todo.map(i => ({...toPayload(i), sheet:p.name}));
+      donos = todo.map(x => [x]);
+      items = todo.map(x => ({...toPayload(x.i), sheet:x.p.name}));
     }
-    const {jobs} = await api("/jobs", "POST", {items});
-    const t = new Date().toISOString();
-    jobs.forEach((j, k) => (donos[k] || []).forEach(i => { i.sentAt = t; i.jobId = j.id; }));
-    touch(p);
+    // o servidor aceita até 100 por pedido; cada pedido que passa já fica marcado, para não mandar em dobro se o seguinte falhar
+    for(let k = 0; k < items.length; k += 100){
+      const {jobs} = await api("/jobs", "POST", {items:items.slice(k, k + 100)});
+      const t = new Date().toISOString();
+      jobs.forEach((j, n) => (donos[k + n] || []).forEach(({p, i}) => { i.sentAt = t; i.jobId = j.id; mexidas.add(p); enviados++; }));
+      envios += jobs.length;
+      mexidas.forEach(touch);
+    }
     toast(modo === "upload"
-      ? `${plural(items.length, "planilha enviada", "planilhas enviadas")} (${plural(todo.length, "anúncio", "anúncios")}). O script ${aplicar ? "aplica" : "gera a prévia"} na próxima execução.`
-      : `${plural(jobs.length, "anúncio enviado", "anúncios enviados")}. O script cria na próxima execução.`);
+      ? `${plural(envios, "planilha enviada", "planilhas enviadas")} (${plural(enviados, "anúncio", "anúncios")}). O script ${aplicar ? "aplica" : "gera a prévia"} na próxima execução.`
+      : `${plural(envios, "anúncio enviado", "anúncios enviados")}. O script cria na próxima execução.`);
     $("send-dlg").close();
     await loadRemote(true);
     const sec = $("sec-remote"); if(sec) sec.scrollIntoView({behavior:"smooth", block:"start"});
-  }catch(e){ toast(e.message); renderSheet(); }
+  }catch(e){
+    mexidas.forEach(touch);
+    toast(enviados ? `${plural(enviados, "anúncio foi", "anúncios foram")} para a fila, o resto não: ${e.message} Clique em Enviar de novo para mandar o que faltou.` : e.message);
+    renderSheet();
+  }
   btn.disabled = false; btn.textContent = "Enviar";
 }
 $("send-dlg").addEventListener("submit", e => { e.preventDefault(); confirmSend(); });
@@ -2297,6 +2360,7 @@ async function copyScript(){
 document.addEventListener("click", async e => {
   const t = e.target;
   if(t.closest("[data-send]")) return sendAll();
+  if(t.closest("[data-send-all]")) return sendAll("all");
   if(t.closest("[data-key-show]")){ ui.showKey = !ui.showKey; renderSheet(); return; }
   if(t.closest("[data-key-mail]")){
     const b = t.closest("[data-key-mail]"); b.disabled = true;

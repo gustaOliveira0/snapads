@@ -49,6 +49,7 @@ Com a chave salva, as planilhas ficam no servidor (`/var/lib/snapads/planilhas.j
 Uma planilha sobe para o Google Ads de dois jeitos:
 
 - **Envio direto** (padrão): **Enviar N para o Google Ads** manda os anúncios ainda não enviados da planilha aberta para o script da MCC, que cria tudo nas contas. A planilha continua guardada, com cada anúncio marcado pela data de envio. Veja a seção seguinte.
+- **Enviar tudo**: no painel da aba **Planilhas**, manda de uma vez os anúncios não enviados de **todas** as planilhas, nos mesmos dois modos. Antes, confere se a mesma campanha aparece com orçamento, lance, idioma, país ou status diferentes e, nesse caso, não envia.
 - **Upload manual**: os botões numerados baixam um CSV por tipo para *Ferramentas › Ações em massa › Uploads*.
 
 O botão **Tutorial**, na aba **Planilhas**, abre o tutorial completo dentro do SnapADS (ele não aparece no Gerador). Cada campo do formulário e do editor mostra uma dica do que preencher ao receber o foco ou o mouse. O tutorial cobre preparação (chave e instalação do script), primeiro teste, uso no dia a dia, status e erros comuns.
@@ -100,7 +101,7 @@ SnapADS (navegador) ──POST /api/jobs──▶ fila no VPS ◀──claim / r
 
 - `server/fila.mjs`: fila em Node, sem dependências, atrás do nginx em `/api/`. Serviço `snapads-fila`, usuário descartável do systemd, dados em `/var/lib/snapads/fila.json`.
 - `google-ads/snapads-google-ads.js`: script para a MCC. A cada execução pega os pendentes (até 50 contas), cria em paralelo e devolve o resultado. O app copia o script já com o endereço e a chave (botão **Copiar script do Google Ads**).
-- Dois modos, escolhidos na janela de envio: **criação direta** (API) e **subir a planilha** (os CSVs montados pelo app são aplicados com `AdsApp.bulkUploads`, um arquivo por tipo, na ordem; dá para só gerar a prévia). Anúncios de contas diferentes viram um envio por conta.
+- Dois modos, escolhidos na janela de envio: **criação direta** (API) e **subir a planilha** (os CSVs montados pelo app são aplicados com `AdsApp.bulkUploads`, um arquivo por tipo, na ordem; dá para só gerar a prévia). Anúncios de contas diferentes viram um envio por conta. No modo planilha, cada envio leva até 150 anúncios e uma campanha nunca fica dividida entre dois envios. O script não espera um tempo fixo entre os arquivos: depois das campanhas e dos grupos, consulta a conta até eles aparecerem (até 6 minutos). Se não aparecerem, para ali e devolve erro dizendo o que já foi aplicado. No fim, conta os anúncios criados em cada grupo e mostra no app "N de M anúncios confirmados". Se o limite de 30 minutos do Google estiver acabando, os envios que ainda não começaram voltam como erro, sem nada criado, e dá para clicar em Tentar de novo.
 - **Como a campanha sobe**: pausada (padrão) ou ativa, por anúncio, valendo nos dois modos.
 - Na criação direta, cada anúncio vai numa única chamada `AdsApp.mutateAll` sem falha parcial: orçamento, campanha **pausada** (só Pesquisa Google, país e idioma), grupo, palavras-chave, RSA, sitelinks, callouts e snippets entram juntos ou nada entra.
 - Campanha e grupo são procurados pelo nome. Existindo, o anúncio entra neles; não existindo, só são criados se "Criar a campanha e o grupo" estiver marcado.
