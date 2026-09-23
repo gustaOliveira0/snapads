@@ -472,7 +472,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 
     <h3><span>3</span>Uso no dia a dia</h3>
     <ol>
-      <li><b>Gere o anúncio.</b> Use <b>Nova variação</b> até gostar dos textos. Pode editar qualquer linha: o envio usa o texto que está na tela. Os títulos que vão ficam com uma <b>barra laranja</b>: 7 com o nome do produto e 8 sem (o limite do Google é 15).</li>
+      <li><b>Gere o anúncio.</b> Use <b>Nova variação</b> até gostar dos textos. Pode editar qualquer linha: o envio usa o texto que está na tela. Os títulos que vão ficam com uma <b>barra laranja</b>: 7 com o nome do produto e 8 sem (o limite do Google é 15). Os 7 com o nome do produto vão <b>fixados na posição 1</b> do anúncio.</li>
       <li><b>Diga onde entra.</b> Preencha a seção <b>Planilha Google Ads</b> (detalhes abaixo).</li>
       <li><b>Guarde numa planilha.</b> Clique em <b>Adicionar à planilha</b> e escolha em qual: uma que já existe, ou <b>Nova planilha</b> com o nome que quiser (por exemplo, "Lançamento EUA" ou "Cliente X"). Gere o próximo anúncio e adicione de novo, na mesma planilha ou em outra.</li>
       <li><b>Envie a planilha.</b> Na aba <b>Planilhas</b>, abra a planilha e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados, e você escolhe entre <b>criação direta</b> e <b>subir a planilha</b> (abaixo). Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
@@ -525,6 +525,10 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <tr><td>Recursos (sitelinks, callouts, snippets)</td><td>Entram no <b>nível da campanha</b>, valendo para todos os grupos dela. Se vários anúncios vão para a mesma campanha, cada recurso entra uma vez só: o que a campanha já tem não se repete.</td></tr>
       <tr><td>Sitelinks</td><td>Cada sitelink leva à URL final do anúncio com um número no fim: o 1º da campanha vai para <code>site.com/produto#1</code>, o 2º para <code>#2</code>, e assim até o último (<code>#6</code> com 6 sitelinks). A contagem é por campanha: se outro anúncio da mesma campanha trouxer sitelinks novos, eles continuam do número seguinte. Se a URL já tiver um <code>#</code>, ele é trocado. Assim cada sitelink tem um link próprio, sem mudar a página que abre.</td></tr>
     </table>
+    <h3><span>📌</span>Títulos fixados na posição 1</h3>
+    <p>Os <b>7 primeiros títulos</b> de cada anúncio (os com o nome do produto) vão <b>fixados na posição 1</b>: o anúncio sempre abre com um deles, e o Google alterna entre os 7. Os outros ficam livres para as posições 2 e 3. No cartão do anúncio, eles aparecem com 📌. Para trocar quais ficam fixados, mude a ordem dos títulos no <b>Editar</b>: os 7 primeiros da lista são os fixados.</p>
+    <p class="note">O Google exige pelo menos 2 títulos livres para as posições 2 e 3: um anúncio com menos de 9 títulos fixa menos de 7 (com 5 títulos, fixa 3). Fixar reduz a "força do anúncio" que o Google mostra; é o esperado. Na criação direta o anúncio já nasce fixado; no modo <b>Subir a planilha</b>, o script fixa pela API logo depois que os anúncios aparecem na conta (na prévia, não fixa).</p>
+
     <h3><span>%</span>Promoção da campanha</h3>
     <p>Marque <b>Adicionar promoção à campanha</b>, no formulário ou no <b>Editar</b> do anúncio. Os campos são os mesmos do recurso de promoção do Google Ads:</p>
     <table>
@@ -1466,7 +1470,7 @@ function render(){
   const curto = r.hp.length < 10
     ? `<p class="empty" style="color:var(--over)">Só couberam ${r.hp.length} de 10. O nome do produto tem ${[...r.v.p].length} caracteres e cada título vai até ${LIMITS.h}, contando o que vem depois do nome. Encurte para até 24 caracteres (ou use um apelido curto) para ter os 10.</p>`
     : "";
-  html += section("h","Títulos com o nome do produto", r.hp.length+"/10", "máx. 30 caracteres · barra laranja: vai para a planilha (15 no total)",
+  html += section("h","Títulos com o nome do produto", r.hp.length+"/10", "máx. 30 caracteres · barra laranja: vai para a planilha (15 no total) · os 7 primeiros com barra laranja vão fixados na posição 1",
     r.hp.map((s,i) => row("o-h-"+i, "", s, LIMITS.h, "headline")).join("") + curto);
 
   html += section("k","Títulos sem o nome do produto", r.hk.length+"/15", "máx. 30 caracteres · ganchos de oferta",
@@ -1894,7 +1898,7 @@ function openEdit(p, index){
       ${efield("e-status", "Como a campanha sobe", c.status === "ENABLED" ? "ENABLED" : "PAUSED", {select:[["PAUSED","Pausada (você ativa depois)"],["ENABLED","Ativa, já veiculando"]]})}
       ${efield("e-lang", "Idioma da campanha", c.lang || "all", {select:campLangs()})}
     </div>
-    <h3><span>2</span>Títulos <small style="font-weight:400;color:var(--muted)">(mínimo 3, até ${LIMITS.h} caracteres)</small></h3>
+    <h3><span>2</span>Títulos <small style="font-weight:400;color:var(--muted)">(mínimo 3, até ${LIMITS.h} caracteres · os 7 primeiros vão fixados na posição 1)</small></h3>
     ${elines("e-h", i.headlines, 15, LIMITS.h)}
     <h3><span>3</span>Descrições <small style="font-weight:400;color:var(--muted)">(mínimo 2, até ${LIMITS.d} caracteres)</small></h3>
     ${elines("e-d", i.descs, 4, LIMITS.d)}
@@ -2162,7 +2166,7 @@ function remoteSection(filterSheet){
     const label = {pending:"na fila", sent: old ? "sem resposta" : "com o script", done:"criado", error:"erro"}[j.status] || j.status;
     const d = j.details || {};
     const info = j.status === "done"
-      ? (up ? `${d.applied ? "aplicado" : "prévia criada"} no upload em massa · ${esc((d.files || []).join(" · "))}${adsCheck(d)}${d.promos ? ` · ${plural(d.promos, "promoção criada", "promoções criadas")}` : ""}${d.promoError ? ` · <b style="color:var(--over)">promoção não criada: ${esc(d.promoError)}</b>` : ""}`
+      ? (up ? `${d.applied ? "aplicado" : "prévia criada"} no upload em massa · ${esc((d.files || []).join(" · "))}${adsCheck(d)}${d.pinned ? ` · títulos fixados em ${plural(d.pinned, "anúncio", "anúncios")}` : ""}${d.pinError ? ` · <b style="color:var(--over)">fixação dos títulos falhou: ${esc(d.pinError)}</b>` : ""}${d.promos ? ` · ${plural(d.promos, "promoção criada", "promoções criadas")}` : ""}${d.promoError ? ` · <b style="color:var(--over)">promoção não criada: ${esc(d.promoError)}</b>` : ""}`
         : (d.createdCampaign ? `campanha criada ${d.status === "ENABLED" ? "ativa" : "pausada"} (ID ${esc(d.campaignId || "?")})` : "anúncio adicionado ao grupo existente") + (d.promos ? " · com promoção" : ""))
       : j.status === "pending" ? "espera a próxima execução do script"
       : j.status === "sent" ? (old ? "o script pegou há mais de 2 horas e não respondeu. Confira na conta antes de tentar de novo." : "o script está criando agora")
@@ -2243,6 +2247,13 @@ function screenList(){
     ${accountPanel()}`;
 }
 
+// no Google, os primeiros títulos (os com o nome do produto) vão fixados na posição 1; sobram 2 livres no mínimo
+const PIN_FIRST = 7;
+const pinCount = n => Math.max(0, Math.min(PIN_FIRST, n - 2));
+function pinnedList(hs){
+  const k = pinCount(hs.length);
+  return `<div><h4>Títulos (${hs.length})${k ? ` · os ${k} primeiros fixados na posição 1` : ""}</h4><ol>${hs.map((t, n) => `<li>${esc(t)}${n < k ? ` <small class="pin" title="Fixado na posição 1 no Google Ads">📌 posição 1</small>` : ""}</li>`).join("")}</ol></div>`;
+}
 function adBody(i){
   const list = (title, arr, ordered) => arr && arr.length ? `<div><h4>${title} (${arr.length})</h4><${ordered ? "ol" : "ul"}>${arr.map(x => `<li>${esc(x)}</li>`).join("")}</${ordered ? "ol" : "ul"}></div>` : "";
   const kw = (i.keywords || []).map(k => k.match === "EXACT" ? `[${k.text}]` : k.match === "PHRASE" ? `"${k.text}"` : k.text);
@@ -2250,7 +2261,7 @@ function adBody(i){
   return `<div class="ad-body">
     <div><h4>Destino</h4><p>${esc(i.url)}${i.path1 ? ` · /${esc(i.path1)}${i.path2 ? "/" + esc(i.path2) : ""}` : ""}</p>
       <p>${c ? `Cria a campanha ${c.status === "ENABLED" ? "<b style=\"color:var(--over)\">ativa</b>" : "pausada"}: orçamento ${esc(String(c.budget))}/dia · ${esc(bidName(c.bid))}${c.cpc ? ` · CPC ${esc(String(c.cpc))}` : ""}${c.cpa ? ` · CPA ${esc(String(c.cpa))}` : ""}${c.roas ? ` · ROAS ${esc(String(c.roas))}%` : ""} · ${esc(itemCountry(i))} · ${esc(langName(c.lang))}` : "Campanha e grupo já existentes"}</p>${i.promo ? `<p>Promoção: ${esc(promoText(i.promo))}</p>` : ""}</div>
-    ${list("Títulos", i.headlines, true)}
+    ${pinnedList(i.headlines)}
     ${list("Descrições", i.descs, true)}
     ${list("Palavras-chave", kw)}
     ${list("Sitelinks", (i.sitelinks || []).map(g => g.filter(Boolean).join(" · ")))}

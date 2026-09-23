@@ -26,7 +26,7 @@ var SNAPADS = {
   key: '__SNAPADS_KEY__'
 };
 // o servidor só entrega envios a partir desta versão (SCRIPT_MIN em server/fila.mjs)
-var VERSAO = 5;
+var VERSAO = 6;
 
 // o upload em massa do Google processa cada arquivo em segundo plano e o Script não tem como
 // perguntar o status dele. Então, depois das campanhas e dos grupos, o script consulta a conta
@@ -35,6 +35,15 @@ var ESPERA_CONSULTA = 10;          // segundos entre uma consulta e outra
 var ESPERA_MAXIMA = 6 * 60;        // segundos esperando campanhas ou grupos aparecerem
 var ESPERA_ANUNCIOS = 4 * 60;      // segundos esperando os anúncios aparecerem, para contar
 var FOLGA_FINAL = 3 * 60;          // segundos que sobram antes do limite do Google para fechar e responder
+
+// os primeiros títulos (os com o nome do produto) ficam fixados na posição 1. O Google exige ao menos
+// 2 títulos livres para as posições 2 e 3, então anúncio com poucos títulos fixa menos
+var FIXAR_NA_POSICAO_1 = 7;
+function pinCount(n){ return Math.max(0, Math.min(FIXAR_NA_POSICAO_1, n - 2)); }
+function pinnedHeadlines(list){
+  var k = pinCount(list.length);
+  return list.map(function(t, i){ return i < k ? {text:t, pinnedField:'HEADLINE_1'} : {text:t}; });
+}
 
 var BIDS = {
   'Maximize clicks': function(c){ c.targetSpend = {}; },
@@ -190,8 +199,42 @@ function upload(item){
     Object.keys(anuncios).forEach(function(k){ criados += Math.min(anuncios[k], Math.max(0, (agora[k] || 0) - (antes[k] || 0))); });
     out.adsExpected = esperado; out.adsCreated = criados;
     out.adsMissing = sem.slice(0, 20);
+    var fx = pinUploaded(porSlug.anuncios, campanhas);
+    out.pinned = fx.pinned; if(fx.pinError) out.pinError = fx.pinError;
+    Logger.log('  títulos fixados: ' + (fx.pinError || fx.pinned + ' anúncio(s)'));
   }
   return out;
+}
+
+// modo planilha: a planilha não fixa títulos, então os anúncios recém-criados recebem a fixação pela API.
+// Acha cada anúncio pelo grupo e pelos títulos, e só mexe no que ainda não tem nada fixado
+function pinUploaded(f, camps){
+  var H = [];
+  for(var h = 1; h <= 15; h++) H.push(f.head.indexOf('Headline ' + h));
+  var cc = f.head.indexOf('Campaign'), gc = f.head.indexOf('Ad group'), want = {};
+  f.rows.forEach(function(r){
+    var list = H.map(function(c){ return r[c]; }).filter(function(t){ return t; });
+    var k = r[cc] + ' › ' + r[gc] + ' › ' + list.slice().sort().join('|');
+    if(pinCount(list.length)) want[k] = {list:list, n:(want[k] ? want[k].n : 0) + 1};   // anúncios iguais no mesmo grupo contam cada um
+  });
+  var ops = [];
+  chunks(camps).forEach(function(parte){
+    var it = AdsApp.search("SELECT campaign.name, ad_group.name, ad_group_ad.ad.resource_name, ad_group_ad.ad.responsive_search_ad.headlines FROM ad_group_ad WHERE campaign.name IN (" +
+      parte.map(q).join(",") + ") AND ad_group_ad.ad.type = 'RESPONSIVE_SEARCH_AD' AND ad_group_ad.status != 'REMOVED'");
+    while(it.hasNext()){
+      var r = it.next(), hs = ((r.adGroupAd.ad.responsiveSearchAd || {}).headlines) || [];
+      if(hs.some(function(x){ return x.pinnedField && x.pinnedField !== 'UNSPECIFIED'; })) continue;
+      var k = r.campaign.name + ' › ' + r.adGroup.name + ' › ' + hs.map(function(x){ return x.text; }).sort().join('|');
+      if(!want[k] || !want[k].n) continue;
+      ops.push({adOperation:{update:{resourceName:r.adGroupAd.ad.resourceName, responsiveSearchAd:{headlines:pinnedHeadlines(want[k].list)}},
+        updateMask:'responsive_search_ad.headlines'}});
+      want[k].n--;
+    }
+  });
+  if(!ops.length) return {pinned:0};
+  var errors = [];
+  AdsApp.mutateAll(ops, {partialFailure:true}).forEach(function(r){ if(!r.isSuccessful()) errors = errors.concat(r.getErrorMessages()); });
+  return {pinned:ops.length - (errors.length ? unique(errors).length : 0), pinError: errors.length ? unique(errors).join(' | ') : ''};
 }
 
 // consulta a conta até check() devolver lista vazia, ou o tempo acabar; devolve o que ainda falta
@@ -297,7 +340,7 @@ function create(item){
     ops.push({adGroupCriterionOperation:{create:{adGroup:adGroup, status:'ENABLED', keyword:{text:k.text, matchType:k.match}}}});
   });
 
-  var rsa = {headlines:item.headlines.map(text), descriptions:item.descs.map(text)};
+  var rsa = {headlines:pinnedHeadlines(item.headlines), descriptions:item.descs.map(text)};
   if(item.path1) rsa.path1 = item.path1;
   if(item.path1 && item.path2) rsa.path2 = item.path2;
   ops.push({adGroupAdOperation:{create:{adGroup:adGroup, status:'ENABLED', ad:{finalUrls:[item.url], responsiveSearchAd:rsa}}}});
@@ -341,7 +384,7 @@ function create(item){
     adGroupId:idOf(made.adGroup ? pick(names, 'adGroups') : adGroup),
     createdCampaign:!!made.campaign, createdAdGroup:!!made.adGroup,
     status: item.create ? (item.create.status === 'ENABLED' ? 'ENABLED' : 'PAUSED') : null, mode:"direct",
-    keywords:(item.keywords || []).length, sitelinks:novos.sitelinks, callouts:novos.callouts, snippets:novos.snippets, promos:novos.promos || 0, assetsLevel:'campaign'
+    pinned:pinCount(item.headlines.length), keywords:(item.keywords || []).length, sitelinks:novos.sitelinks, callouts:novos.callouts, snippets:novos.snippets, promos:novos.promos || 0, assetsLevel:'campaign'
   };
 }
 
