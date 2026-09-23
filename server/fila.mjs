@@ -40,7 +40,7 @@ const MAX_JOBS = 2000, MAX_SHEETS = 300, MAX_SHEET_ITEMS = 500, MAX_ACCOUNTS = 5
 const HOUR = 3600e3, DAY = 24 * HOUR;
 // versão mínima do script da MCC; suba junto com VERSAO em google-ads/snapads-google-ads.js
 // sempre que o script precisar entender algo novo que o app manda
-const SCRIPT_MIN = 4;
+const SCRIPT_MIN = 5;
 const SESSION_SHORT = 12 * HOUR, SESSION_LONG = 30 * DAY;
 
 /* ---------- Dados ---------- */
@@ -136,7 +136,8 @@ function cleanItem(it){
       if(!MATCH.includes(k.match)) throw new Error(`${n}: correspondência inválida.`);
       return {text: str(k.text, 80, n, {min:1}), match:k.match};
     }),
-    create: null
+    create: null,
+    promo: cleanPromo(it.promo)
   };
   if(it.create){
     const c = it.create;
@@ -170,7 +171,34 @@ function cleanUpload(it){
     sheet: str(it.sheet || "", 100, "Planilha"), apply: it.apply !== false, files,
     // "Enviar tudo" junta várias planilhas num envio; cada uma mostra o envio no histórico dela
     sheets: list(it.sheets, MAX_SHEETS, "Planilhas", (x, n) => str(x, 80, n, {min:1})),
+    promos: list(it.promos, 1000, "Promoção", (x, n) => {
+      if(!x || typeof x !== "object") throw new Error(`${n}: formato inválido.`);
+      if(!/^https?:\/\//i.test(x.url || "")) throw new Error(`${n}: URL inválida.`);
+      return {campaign: str(x.campaign, 255, `${n} (campanha)`, {min:1}), url: str(x.url, 2048, `${n} (URL)`), promo: cleanPromo(x.promo)};
+    }),
     ads: Math.max(0, Math.min(1000, parseInt(it.ads, 10) || 0))};
+}
+// promoção da campanha (recurso de promoção do Google Ads)
+const PROMO_TYPES = ["PERCENT","UPTO_PERCENT","MONEY","UPTO_MONEY"], PROMO_DETAILS = ["NONE","ORDERS_OVER","CODE"];
+const OCCASIONS = ["NEW_YEARS","VALENTINES_DAY","CARNIVAL","WOMENS_DAY","EASTER","MOTHERS_DAY","FATHERS_DAY","BACK_TO_SCHOOL","INDEPENDENCE_DAY",
+  "HALLOWEEN","BLACK_FRIDAY","CYBER_MONDAY","CHRISTMAS","BOXING_DAY","END_OF_SEASON","SPRING_SALE","SUMMER_SALE","FALL_SALE","WINTER_SALE"];
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+function cleanPromo(p){
+  if(p == null) return null;
+  if(typeof p !== "object") throw new Error("Promoção: formato inválido.");
+  if(!PROMO_TYPES.includes(p.type)) throw new Error("Promoção: tipo inválido.");
+  if(!PROMO_DETAILS.includes(p.details)) throw new Error("Promoção: detalhes inválidos.");
+  if(p.occasion && !OCCASIONS.includes(p.occasion)) throw new Error("Promoção: ocasião inválida.");
+  const money = p.type === "MONEY" || p.type === "UPTO_MONEY", needCur = money || p.details === "ORDERS_OVER";
+  if(needCur && !/^[A-Z]{3}$/.test(p.currency || "")) throw new Error("Promoção: moeda inválida.");
+  if(!LANGS.includes(p.lang)) throw new Error("Promoção: idioma inválido.");
+  for(const k of ["start","end"]) if(p[k] && !DAY_RE.test(p[k])) throw new Error("Promoção: data inválida.");
+  return {type:p.type, details:p.details, occasion:p.occasion || "", lang:p.lang,
+    value: num(p.value, 0.01, money ? 1e7 : 100, "Desconto da promoção"),
+    currency: needCur ? p.currency : "", item: str(p.item, 20, "Item da promoção", {min:1}),
+    over: p.details === "ORDERS_OVER" ? num(p.over, 0.01, 1e7, "Pedidos acima de") : null,
+    code: p.details === "CODE" ? str(p.code, 15, "Código promocional", {min:1}) : "",
+    start: p.start || "", end: p.end || ""};
 }
 const ISO = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
 function cleanSheet(id, b, owner){

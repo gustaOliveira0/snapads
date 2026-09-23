@@ -345,6 +345,18 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
         <div class="field" data-create><label for="s-lang">Idioma da campanha</label><select id="s-lang"></select></div>
         <div class="field full" data-create><label for="s-status">Como a campanha sobe</label><select id="s-status"><option value="PAUSED">Pausada (você ativa depois)</option><option value="ENABLED">Ativa, já veiculando</option></select></div>
         <p class="hint">Sem marcar, a campanha e o grupo já precisam existir na conta com esse nome exato. Marcando, a campanha é criada só na Pesquisa Google, com o país escolhido acima e o idioma e os lances daqui.</p>
+        <label class="check field full" for="s-promo"><input type="checkbox" id="s-promo">Adicionar promoção à campanha</label>
+        <div class="field full" data-promo><label for="s-promo-occasion">Ocasião <small>(opcional)</small></label><select id="s-promo-occasion"></select></div>
+        <div class="field full" data-promo><label for="s-promo-type">Tipo de promoção</label><select id="s-promo-type"></select></div>
+        <div class="field" data-promo><label for="s-promo-value" id="s-promo-value-label">Desconto (%)</label><input type="text" id="s-promo-value" inputmode="decimal" placeholder="50"></div>
+        <div class="field" data-promo><label for="s-promo-currency">Moeda</label><select id="s-promo-currency"></select></div>
+        <div class="field full" data-promo><label for="s-promo-item">Item <small>(até 20 caracteres)</small></label><input type="text" id="s-promo-item" maxlength="20"></div>
+        <div class="field full" data-promo><label for="s-promo-details">Detalhes da promoção</label><select id="s-promo-details"></select></div>
+        <div class="field" data-promo><label for="s-promo-over">Pedidos acima de</label><input type="text" id="s-promo-over" inputmode="decimal" placeholder="100"></div>
+        <div class="field" data-promo><label for="s-promo-code">Código promocional</label><input type="text" id="s-promo-code" maxlength="15" placeholder="BLACK50"></div>
+        <div class="field" data-promo><label for="s-promo-start">Início <small>(opcional)</small></label><input type="date" id="s-promo-start"></div>
+        <div class="field" data-promo><label for="s-promo-end">Fim <small>(opcional)</small></label><input type="date" id="s-promo-end"></div>
+        <p class="hint" data-promo>Igual ao recurso de promoção do Google Ads. Vai na campanha, com a URL final do anúncio, e aparece embaixo do anúncio.</p>
         <div class="field full"><label for="s-keywords">Palavras-chave <small>(uma por linha)</small></label><textarea id="s-keywords" rows="4" spellcheck="false" placeholder="resqvac&#10;&quot;resqvac review&quot;&#10;[resqvac buy]"></textarea></div>
         <p class="hint">Só vão no envio direto ao Google Ads. Escreva <code>[assim]</code> para correspondência exata, <code>"assim"</code> para frase, e sem nada para ampla.</p>
       </fieldset>
@@ -465,7 +477,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <li><b>Guarde numa planilha.</b> Clique em <b>Adicionar à planilha</b> e escolha em qual: uma que já existe, ou <b>Nova planilha</b> com o nome que quiser (por exemplo, "Lançamento EUA" ou "Cliente X"). Gere o próximo anúncio e adicione de novo, na mesma planilha ou em outra.</li>
       <li><b>Envie a planilha.</b> Na aba <b>Planilhas</b>, abra a planilha e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados, e você escolhe entre <b>criação direta</b> e <b>subir a planilha</b> (abaixo). Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
       <li><b>Ou envie tudo de uma vez.</b> No painel da aba <b>Planilhas</b>, o botão <b>Enviar tudo</b> manda os anúncios não enviados de todas as planilhas juntos. Se a mesma campanha estiver com orçamento, lance, idioma, país ou status diferentes em dois anúncios, o SnapADS avisa e não envia até você deixar igual. No modo planilha, o script só sobe os grupos depois de ver as campanhas na conta, e só sobe os anúncios depois de ver os grupos. No fim, mostra quantos anúncios confirmou.</li>
-      <li><b>Ative.</b> Na conta, confira localização, idioma, orçamento e palavras-chave e só então ative a campanha. Promoção e extensões de preço não vão no envio: copie essas seções à mão.</li>
+      <li><b>Ative.</b> Na conta, confira localização, idioma, orçamento e palavras-chave e só então ative a campanha. A promoção vai se você marcar <b>Adicionar promoção à campanha</b>; extensões de preço não vão no envio: copie essa seção à mão.</li>
     </ol>
 
     <h3><span>▦</span>A aba Planilhas</h3>
@@ -513,6 +525,17 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <tr><td>Recursos (sitelinks, callouts, snippets)</td><td>Entram no <b>nível da campanha</b>, valendo para todos os grupos dela. Se vários anúncios vão para a mesma campanha, cada recurso entra uma vez só: o que a campanha já tem não se repete.</td></tr>
       <tr><td>Sitelinks</td><td>Cada sitelink leva à URL final do anúncio com um número no fim: o 1º da campanha vai para <code>site.com/produto#1</code>, o 2º para <code>#2</code>, e assim até o último (<code>#6</code> com 6 sitelinks). A contagem é por campanha: se outro anúncio da mesma campanha trouxer sitelinks novos, eles continuam do número seguinte. Se a URL já tiver um <code>#</code>, ele é trocado. Assim cada sitelink tem um link próprio, sem mudar a página que abre.</td></tr>
     </table>
+    <h3><span>%</span>Promoção da campanha</h3>
+    <p>Marque <b>Adicionar promoção à campanha</b>, no formulário ou no <b>Editar</b> do anúncio. Os campos são os mesmos do recurso de promoção do Google Ads:</p>
+    <table>
+      <tr><td>Ocasião</td><td>Opcional: Black Friday, Natal, Dia das Mães… O Google mostra o nome da ocasião e só exibe a promoção perto dessa data.</td></tr>
+      <tr><td>Tipo de promoção</td><td><b>Desconto percentual</b> ("50% off"), <b>Até X%</b> (percentual máximo: "Até 50% off"), <b>Desconto monetário</b> ("$20 off") ou <b>Até X</b> (valor máximo: "Até $20 off").</td></tr>
+      <tr><td>Desconto e moeda</td><td>Só o número: <code>50</code> para 50%, ou <code>20</code> para 20 na moeda escolhida. A moeda aparece quando o desconto é em valor ou quando há "pedidos acima de".</td></tr>
+      <tr><td>Item</td><td>O que está em promoção, até 20 caracteres. Vazio, usa o item gerado na seção <b>Extensões de promoção</b>.</td></tr>
+      <tr><td>Detalhes</td><td><b>Nenhum</b>, <b>Em pedidos acima de</b> um valor, ou <b>Com código promocional</b> (até 15 caracteres).</td></tr>
+      <tr><td>Início e fim</td><td>Opcionais. Sem datas, a promoção aparece assim que aprovada e não tem fim.</td></tr>
+    </table>
+    <p>Ao marcar, o SnapADS já preenche o desconto e a moeda com o que está no gerador. A promoção vai na <b>campanha</b>, com a URL final do anúncio; outro anúncio da mesma campanha com o mesmo item não cria outra. No modo <b>Subir a planilha</b>, o script cria a promoção pela API logo depois de aplicar os arquivos (na prévia ela não é criada), e ela não vai nos CSVs baixados para upload manual.</p>
     <p class="note">CPA desejado, Maximizar valor e ROAS desejado só funcionam com <b>conversões configuradas</b> na conta (e, para valor e ROAS, com o valor da venda). Sem isso, o Google recusa a estratégia. Na primeira vez que usar uma delas no modo <b>Subir a planilha</b>, desmarque <b>Aplicar automaticamente</b> e confira a prévia no Google Ads.</p>
 
     <h3><span>⇪</span>Dois jeitos de subir</h3>
@@ -587,6 +610,51 @@ const bidName = b => (BIDS.find(x => x[0] === b) || [b, b])[1];
 // idioma de quem vê a campanha; "all" = sem restrição de idioma (padrão do Google)
 const campLangs = () => [["all","Todos os idiomas"]].concat(Object.entries(LANGS));
 const langName = l => !l || l === "all" ? "todos os idiomas" : LANGS[l] || l;
+// promoção da campanha, nos moldes do recurso de promoção do Google Ads
+const PROMO_TYPES = [["PERCENT","Desconto percentual"],["UPTO_PERCENT","Até X% (percentual máximo)"],
+  ["MONEY","Desconto monetário (valor)"],["UPTO_MONEY","Até X em valor (valor máximo)"]];
+const PROMO_DETAILS = [["NONE","Nenhum"],["ORDERS_OVER","Em pedidos acima de um valor"],["CODE","Com código promocional"]];
+const OCCASIONS = [["","Nenhuma"],["NEW_YEARS","Ano-Novo"],["VALENTINES_DAY","Dia dos Namorados"],["CARNIVAL","Carnaval"],["WOMENS_DAY","Dia das Mulheres"],
+  ["EASTER","Páscoa"],["MOTHERS_DAY","Dia das Mães"],["FATHERS_DAY","Dia dos Pais"],["BACK_TO_SCHOOL","Volta às aulas"],["INDEPENDENCE_DAY","Dia da Independência"],
+  ["HALLOWEEN","Halloween"],["BLACK_FRIDAY","Black Friday"],["CYBER_MONDAY","Cyber Monday"],["CHRISTMAS","Natal"],["BOXING_DAY","Boxing Day"],
+  ["END_OF_SEASON","Fim de temporada"],["SPRING_SALE","Liquidação de primavera"],["SUMMER_SALE","Liquidação de verão"],["FALL_SALE","Liquidação de outono"],["WINTER_SALE","Liquidação de inverno"]];
+const PROMO_KEYS = ["occasion","type","value","currency","item","details","over","code","start","end"];
+const promoMoney = t => t === "MONEY" || t === "UPTO_MONEY";
+// mostra só o que o tipo e os detalhes pedem, no formulário (s-) e no editor (e-)
+function togglePromo(pre){
+  const on = $(pre + "promo").checked, t = $(pre + "promo-type").value, d = $(pre + "promo-details").value;
+  const show = {currency: promoMoney(t) || d === "ORDERS_OVER", over: d === "ORDERS_OVER", code: d === "CODE"};
+  PROMO_KEYS.forEach(k => { const box = $(pre + "promo-" + k).closest(".field, .efield"); box.hidden = !on || show[k] === false; });
+  document.querySelectorAll(pre === "s-" ? "#sheet-fields p[data-promo]" : "#edit-dlg p[data-promo]").forEach(el => el.hidden = !on);
+  const lab = $(pre + "promo-value-label") || $(pre + "promo-value").closest(".field, .efield").querySelector("label");
+  if(lab) lab.firstChild.textContent = promoMoney(t) ? "Desconto (valor)" : "Desconto (%)";
+}
+// lê e valida a promoção; get(k) devolve o campo "promo-k". Devolve {promo} ou {err, field}
+function readPromo(get, lang, fallbackItem){
+  const type = get("type"), money = promoMoney(type), details = get("details");
+  const value = parseNum(get("value")), over = parseNum(get("over"));
+  const item = (get("item") || fallbackItem || "").trim(), code = get("code").trim();
+  const start = get("start"), end = get("end"), today = new Date().toISOString().slice(0, 10);
+  const bad = (err, field) => ({err, field});
+  if(!(value > 0)) return bad(money ? "Informe o valor do desconto da promoção: 20" : "Informe o desconto da promoção em %: 50", "value");
+  if(!money && value > 100) return bad("O desconto percentual vai até 100%.", "value");
+  if(!item) return bad("Informe o item da promoção, até 20 caracteres.", "item");
+  if(item.length > 20) return bad(`Item da promoção com mais de 20 caracteres: "${item}"`, "item");
+  if(details === "ORDERS_OVER" && !(over > 0)) return bad("Informe o valor mínimo do pedido.", "over");
+  if(details === "CODE" && !code) return bad("Informe o código promocional, até 15 caracteres.", "code");
+  if(end && end < today) return bad("A data de fim da promoção já passou.", "end");
+  if(start && end && end < start) return bad("A data de fim da promoção é antes do início.", "end");
+  return {promo:{occasion:get("occasion"), type, value, currency: money || details === "ORDERS_OVER" ? get("currency") : "",
+    item, details, over: details === "ORDERS_OVER" ? over : null, code: details === "CODE" ? code : "", start, end, lang}};
+}
+function promoText(p){
+  const v = promoMoney(p.type) ? `${p.value} ${p.currency}` : `${p.value}%`;
+  return `${p.type.startsWith("UPTO") ? "Até " : ""}${v} de desconto · ${p.item}` +
+    (p.details === "ORDERS_OVER" ? ` · em pedidos acima de ${p.over} ${p.currency}` : p.details === "CODE" ? ` · código ${p.code}` : "") +
+    (p.occasion ? ` · ${(OCCASIONS.find(o => o[0] === p.occasion) || ["", p.occasion])[1]}` : "") +
+    (p.start || p.end ? ` · ${p.start ? fmtDay(p.start) : "já"} a ${p.end ? fmtDay(p.end) : "sem fim"}` : "");
+}
+const fmtDay = d => d.split("-").reverse().join("/");
 // URL de cada sitelink: a do anúncio com #1, #2… no fim, para cada um levar a um link diferente
 const sitelinkUrl = (url, k) => url.replace(/#.*$/, "") + "#" + (k + 1);
 const LANGS = {en:"English (en)", pt:"Português (pt)", es:"Español (es)", fr:"Français (fr)", de:"Deutsch (de)", it:"Italiano (it)", nl:"Nederlands (nl)", sv:"Svenska (sv)", da:"Dansk (da)", fi:"Suomi (fi)"};
@@ -1290,6 +1358,9 @@ opt($("f-currency"), CURRENCIES.map(c => [c,c]));
 opt($("f-lang"), Object.entries(LANGS));
 opt($("s-bid"), BIDS);
 opt($("s-lang"), campLangs());
+opt($("s-promo-occasion"), OCCASIONS); opt($("s-promo-type"), PROMO_TYPES); opt($("s-promo-details"), PROMO_DETAILS);
+opt($("s-promo-currency"), CURRENCIES.map(c => [c,c]));
+togglePromo("s-");
 opt($("f-type"), TYPES);
 opt($("f-sitelinks"), [2,3,4,5,6,7,8].map(n => [n,n]));
 opt($("f-pricext"), [["0","0 (nenhuma)"],["3","3"],["4","4"],["5","5"]]);
@@ -1439,6 +1510,8 @@ function render(){
   $("results").innerHTML = html;
   $("s-campaign").placeholder = r.v.p + " - " + r.country.id;
   $("s-adgroup").placeholder = r.v.p;
+  // vazio, o item da promoção vem da seção "Extensões de promoção" do gerador
+  $("s-promo-item").placeholder = (r.promos[0] || {}).item || (r.v.p.length <= 20 ? r.v.p : "");
   markSheet();
   updatePreview();
 }
@@ -1533,6 +1606,8 @@ $("form").addEventListener("input", e => {
   // campos da planilha não mudam os textos, então não geram de novo
   if(e.target.closest("#sheet-fields")){
     if(e.target.id === "s-create" || e.target.id === "s-bid") toggleCreate();
+    if(e.target.id === "s-promo" && e.target.checked) prefillPromo();
+    if(e.target.id.startsWith("s-promo")) togglePromo("s-");
     book.fields = readSheetFields(); saveSheet();
     return;
   }
@@ -1554,7 +1629,7 @@ $("form").addEventListener("submit", e => e.preventDefault());
    garantindo ao menos 3 sem inserção de local. */
 const STORE_SHEET = "snapads-sheet-v1";    // formato antigo: uma fila só (fica guardado como cópia)
 const STORE_BOOK = "snapads-sheets-v2";     // várias planilhas com nome; depois do login, uma cópia por conta
-const SHEET_FIELDS = ["account","campaign","adgroup","url","path1","path2","budget","bid","cpc","cpa","roas","lang","status","keywords"];
+const SHEET_FIELDS = ["account","campaign","adgroup","url","path1","path2","budget","bid","cpc","cpa","roas","lang","status","keywords"].concat(PROMO_KEYS.map(k => "promo-" + k));
 // dirty: planilhas com mudança ainda não gravada no servidor; gone: excluídas aqui, falta excluir lá
 let book = {fields:{}, active:null, sheets:[], dirty:[], gone:[]};
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -1594,14 +1669,23 @@ function markDirty(id){ if(!book.dirty.includes(id)) book.dirty.push(id); }
 function touch(p){ p.updatedAt = new Date().toISOString(); markDirty(p.id); saveSheet(); schedulePush(); }
 
 function readSheetFields(){
-  const o = {create:$("s-create").checked};
+  const o = {create:$("s-create").checked, promo:$("s-promo").checked};
   for(const k of SHEET_FIELDS) o[k] = $("s-"+k).value.trim();
   return o;
 }
 function writeSheetFields(o){
   for(const k of SHEET_FIELDS) if(o[k]) $("s-"+k).value = o[k];
   $("s-create").checked = !!o.create;
-  toggleCreate();
+  $("s-promo").checked = !!o.promo;
+  toggleCreate(); togglePromo("s-");
+}
+// ao ligar a promoção, parte do desconto e da moeda que já estão no gerador
+function prefillPromo(){
+  if($("s-promo-value").value) return;
+  const d = parseNum($("f-discount").value), m = parseNum($("f-money").value);
+  if(d > 0){ $("s-promo-type").value = "PERCENT"; $("s-promo-value").value = String(d); }
+  else if(m > 0){ $("s-promo-type").value = "MONEY"; $("s-promo-value").value = String(m); }
+  $("s-promo-currency").value = $("f-currency").value;
 }
 function toggleCreate(){
   const on = $("s-create").checked, bid = $("s-bid").value;
@@ -1656,6 +1740,12 @@ function sheetAdd(){
   if(s.create && s.bid === "Manual CPC" && !(parseNum(s.cpc) > 0)) return stop("Com CPC manual, informe o CPC máximo do grupo.", "s-cpc");
   if(s.create && s.bid === "Target CPA" && !(parseNum(s.cpa) > 0)) return stop("Informe o CPA desejado, o custo por conversão na moeda da conta: 25.00", "s-cpa");
   if(s.create && s.bid === "Target ROAS" && !(parseNum(s.roas) >= 1)) return stop("Informe o ROAS desejado em %: 400 quer dizer 4 de retorno para cada 1 gasto.", "s-roas");
+  let promo = null;
+  if(s.promo){
+    const r = readPromo(k => s["promo-" + k] || "", $("f-lang").value, val("o-p-0") || (m.v.p.length <= 20 ? m.v.p : ""));
+    if(r.err) return stop(r.err, "s-promo-" + r.field);
+    promo = r.promo;
+  }
   const keywords = parseKeywords(s.keywords);
   const longKw = keywords.find(k => k.text.length > 80);
   if(longKw) return stop(`Palavra-chave com mais de 80 caracteres: "${longKw.text}"`, "s-keywords");
@@ -1675,7 +1765,7 @@ function sheetAdd(){
     path1: s.path1.replace(/\s+/g,"-"), path2: s.path2.replace(/\s+/g,"-"),
     create: s.create ? bidFields({budget:parseNum(s.budget), bid:s.bid, lang:s.lang || "all", geo:m.country.geo, country:m.country.id,
       status: s.status === "ENABLED" ? "ENABLED" : "PAUSED"}, s) : null,
-    headlines, descs, keywords,
+    headlines, descs, keywords, promo,
     sitelinks: m.sitelinks.map((_,i) => [0,1,2].map(j => val(`o-s-${i}-${j}`))).filter(g => g[0]),
     callouts: m.callouts.map((_,i) => val("o-c-"+i)).filter(Boolean),
     snippets: m.snippets.map((_,i) => val("o-n-"+i)).filter(Boolean)
@@ -1778,7 +1868,7 @@ function elines(prefix, values, n, limit){
 function openEdit(p, index){
   const i = p.items[index];
   editing = {p, index};
-  const c = i.create || {}, country = itemCountry(i) || "US";
+  const c = i.create || {}, country = itemCountry(i) || "US", pr = i.promo || {};
   const kw = (i.keywords || []).map(k => k.match === "EXACT" ? `[${k.text}]` : k.match === "PHRASE" ? `"${k.text}"` : k.text).join("\n");
   $("edit-title").textContent = `Editar anúncio · ${i.campaign}`;
   $("edit-body").innerHTML = `
@@ -1815,8 +1905,24 @@ function openEdit(p, index){
       ${efield("e-callouts", "Callouts (um por linha, até 25)", (i.callouts || []).join("\n"), {area:true, rows:5})}
       ${efield("e-snippets", "Snippets, cabeçalho Types (um por linha, 3 a 10)", (i.snippets || []).join("\n"), {area:true, rows:5})}
     </div>
+    <h3><span>5</span>Promoção da campanha</h3>
+    <label class="check"><input type="checkbox" id="e-promo" ${i.promo ? "checked" : ""}>Adicionar promoção à campanha</label>
+    <div class="edit-grid">
+      ${efield("e-promo-occasion", "Ocasião (opcional)", pr.occasion || "", {select:OCCASIONS})}
+      ${efield("e-promo-type", "Tipo de promoção", pr.type || "PERCENT", {select:PROMO_TYPES})}
+      ${efield("e-promo-value", "Desconto (%)", pr.value != null ? String(pr.value) : "")}
+      ${efield("e-promo-currency", "Moeda", pr.currency || COUNTRIES.find(x => x.id === country)?.cur || "USD", {select:CURRENCIES.map(c => [c,c])})}
+      ${efield("e-promo-item", "Item (até 20 caracteres)", pr.item || "", {max:20})}
+      ${efield("e-promo-details", "Detalhes da promoção", pr.details || "NONE", {select:PROMO_DETAILS})}
+      ${efield("e-promo-over", "Pedidos acima de", pr.over != null ? String(pr.over) : "")}
+      ${efield("e-promo-code", "Código promocional", pr.code || "", {max:15})}
+      ${efield("e-promo-start", "Início (opcional, AAAA-MM-DD)", pr.start || "", {placeholder:"2026-11-01"})}
+      ${efield("e-promo-end", "Fim (opcional, AAAA-MM-DD)", pr.end || "", {placeholder:"2026-11-30"})}
+    </div>
+    <p class="note" data-promo>Vai na campanha, com a URL final do anúncio. Se outro anúncio da mesma campanha já levou uma promoção com o mesmo item, ela não se repete.</p>
     <div id="edit-errs"></div>
     <div class="edit-foot"><button class="btn" type="button" data-dlg-close>Cancelar</button><button class="btn primary" type="submit">Salvar alterações</button></div>`;
+  togglePromo("e-");
   $("edit-dlg").showModal();
   $("edit-dlg").scrollTop = 0;
 }
@@ -1865,6 +1971,13 @@ function saveEdit(){
     create = bidFields({budget, bid, lang:v("e-lang"), geo:country.geo, country:country.id,
       status: v("e-status") === "ENABLED" ? "ENABLED" : "PAUSED"}, {cpc:v("e-cpc"), cpa:v("e-cpa"), roas:v("e-roas")});
   }
+  let promo = null;
+  if($("e-promo").checked){
+    const d = k => /^\d{4}-\d{2}-\d{2}$/.test(v("e-promo-" + k)) || !v("e-promo-" + k);
+    if(!d("start") || !d("end")) errs.push("Datas da promoção no formato AAAA-MM-DD, por exemplo 2026-11-30.");
+    const r = readPromo(k => v("e-promo-" + k), (old.promo && old.promo.lang) || (COUNTRIES.find(x => x.id === itemCountry(old)) || {}).lang || "en");
+    if(r.err) errs.push(r.err); else promo = r.promo;
+  }
   if(errs.length){
     $("edit-errs").innerHTML = `<ul class="edit-errs">${[...new Set(errs)].map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
     $("edit-errs").scrollIntoView({block:"center"});
@@ -1872,7 +1985,7 @@ function saveEdit(){
   }
   const item = {...old, account, product:v("e-product"), campaign:v("e-campaign"), adgroup:v("e-adgroup"), url:v("e-url"),
     path1:v("e-path1").replace(/\s+/g, "-"), path2:v("e-path2").replace(/\s+/g, "-"),
-    headlines, descs, keywords, sitelinks, callouts, snippets, create,
+    headlines, descs, keywords, sitelinks, callouts, snippets, create, promo,
     country: create ? create.country : (old.country || ""), editedAt:new Date().toISOString()};
   p.items[index] = item; touch(p);
   editing = null; $("edit-dlg").close();
@@ -1880,7 +1993,10 @@ function saveEdit(){
   toast("Anúncio salvo");
 }
 $("edit-dlg").addEventListener("submit", e => { e.preventDefault(); saveEdit(); });
-$("edit-dlg").addEventListener("change", e => { if(e.target.id === "e-create") $("e-create-box").hidden = !e.target.checked; });
+$("edit-dlg").addEventListener("change", e => {
+  if(e.target.id === "e-create") $("e-create-box").hidden = !e.target.checked;
+  if(e.target.id.startsWith("e-promo")) togglePromo("e-");
+});
 // contador ao vivo nos campos com limite
 $("edit-dlg").addEventListener("input", e => {
   const box = e.target.closest("[data-limit]"); if(!box) return;
@@ -2046,8 +2162,8 @@ function remoteSection(filterSheet){
     const label = {pending:"na fila", sent: old ? "sem resposta" : "com o script", done:"criado", error:"erro"}[j.status] || j.status;
     const d = j.details || {};
     const info = j.status === "done"
-      ? (up ? `${d.applied ? "aplicado" : "prévia criada"} no upload em massa · ${esc((d.files || []).join(" · "))}${adsCheck(d)}`
-        : d.createdCampaign ? `campanha criada ${d.status === "ENABLED" ? "ativa" : "pausada"} (ID ${esc(d.campaignId || "?")})` : "anúncio adicionado ao grupo existente")
+      ? (up ? `${d.applied ? "aplicado" : "prévia criada"} no upload em massa · ${esc((d.files || []).join(" · "))}${adsCheck(d)}${d.promos ? ` · ${plural(d.promos, "promoção criada", "promoções criadas")}` : ""}${d.promoError ? ` · <b style="color:var(--over)">promoção não criada: ${esc(d.promoError)}</b>` : ""}`
+        : (d.createdCampaign ? `campanha criada ${d.status === "ENABLED" ? "ativa" : "pausada"} (ID ${esc(d.campaignId || "?")})` : "anúncio adicionado ao grupo existente") + (d.promos ? " · com promoção" : ""))
       : j.status === "pending" ? "espera a próxima execução do script"
       : j.status === "sent" ? (old ? "o script pegou há mais de 2 horas e não respondeu. Confira na conta antes de tentar de novo." : "o script está criando agora")
       : "";
@@ -2133,7 +2249,7 @@ function adBody(i){
   const c = i.create;
   return `<div class="ad-body">
     <div><h4>Destino</h4><p>${esc(i.url)}${i.path1 ? ` · /${esc(i.path1)}${i.path2 ? "/" + esc(i.path2) : ""}` : ""}</p>
-      <p>${c ? `Cria a campanha ${c.status === "ENABLED" ? "<b style=\"color:var(--over)\">ativa</b>" : "pausada"}: orçamento ${esc(String(c.budget))}/dia · ${esc(bidName(c.bid))}${c.cpc ? ` · CPC ${esc(String(c.cpc))}` : ""}${c.cpa ? ` · CPA ${esc(String(c.cpa))}` : ""}${c.roas ? ` · ROAS ${esc(String(c.roas))}%` : ""} · ${esc(itemCountry(i))} · ${esc(langName(c.lang))}` : "Campanha e grupo já existentes"}</p></div>
+      <p>${c ? `Cria a campanha ${c.status === "ENABLED" ? "<b style=\"color:var(--over)\">ativa</b>" : "pausada"}: orçamento ${esc(String(c.budget))}/dia · ${esc(bidName(c.bid))}${c.cpc ? ` · CPC ${esc(String(c.cpc))}` : ""}${c.cpa ? ` · CPA ${esc(String(c.cpa))}` : ""}${c.roas ? ` · ROAS ${esc(String(c.roas))}%` : ""} · ${esc(itemCountry(i))} · ${esc(langName(c.lang))}` : "Campanha e grupo já existentes"}</p>${i.promo ? `<p>Promoção: ${esc(promoText(i.promo))}</p>` : ""}</div>
     ${list("Títulos", i.headlines, true)}
     ${list("Descrições", i.descs, true)}
     ${list("Palavras-chave", kw)}
@@ -2309,7 +2425,7 @@ async function pullSheets(){
 
 function toPayload(i){
   const c = i.create;
-  return {account:i.account, campaign:i.campaign, adgroup:i.adgroup, url:i.url, path1:i.path1, path2:i.path2,
+  return {account:i.account, campaign:i.campaign, adgroup:i.adgroup, url:i.url, path1:i.path1, path2:i.path2, promo:i.promo || null,
     headlines:i.headlines, descs:i.descs, sitelinks:i.sitelinks, callouts:i.callouts, snippets:i.snippets, keywords:i.keywords || [],
     create: c ? {budget:c.budget, bid:c.bid, lang:c.lang || "all", cpc:c.cpc ?? null, cpa:c.cpa ?? null, roas:c.roas ?? null, status: c.status === "ENABLED" ? "ENABLED" : "PAUSED",
       country: c.country || (COUNTRIES.find(x => x.geo === c.geo) || {}).id} : null};
@@ -2390,6 +2506,8 @@ async function confirmSend(){
         const nomes = [...new Set(l.ads.map(x => x.p.name))];
         return {kind:"upload", account:l.account, sheet: nomes.length === 1 ? nomes[0] : `${nomes.length} planilhas`, sheets:nomes,
           apply:aplicar, ads:l.ads.length,
+          // a promoção não tem modelo de planilha: o script cria pela API, depois que a campanha aparece
+          promos: l.ads.filter(x => x.i.promo).map(x => ({campaign:x.i.campaign, url:x.i.url, promo:x.i.promo})),
           files: sheetFiles({name: nomes.length === 1 ? nomes[0] : "tudo", items:l.ads.map(x => x.i)}).map(f => ({slug:f.slug, label:f.label, head:f.head, rows:f.rows}))};
       });
       if(items.some(x => !x.files.length)) throw new Error("Nenhum CSV para enviar: confira se os anúncios criam campanha ou se já existem na conta.");
@@ -2555,6 +2673,17 @@ const TIPS = {
   "s-bid":"Como o Google dá os lances.<br><b>Maximizar cliques</b>: mais cliques no orçamento, o mais simples para começar.<br><b>Maximizar conversões</b>: mais vendas/cadastros, sem meta de custo.<br><b>CPA desejado</b>: conversões com meta de custo por conversão.<br><b>Maximizar valor</b>: mais valor em vendas.<br><b>ROAS desejado</b>: valor com meta de retorno em %.<br><b>CPC manual</b>: você define o máximo por clique.<br>Conversões, CPA, valor e ROAS precisam de conversões configuradas na conta.",
   "s-cpa":"<b>CPA desejado</b>: quanto você quer pagar, em média, por conversão (compra, cadastro), só o número, na moeda da conta: <code>25.00</code>. O Google tenta ficar perto dessa média. Precisa de conversões configuradas na conta.",
   "s-roas":"<b>ROAS desejado</b>: retorno em %, só o número. <code>400</code> = 4 de venda para cada 1 gasto; <code>100</code> = empatar. Meta alta demais faz a campanha gastar pouco. Precisa de conversões com valor da venda na conta.",
+  "s-promo":"Marque para colocar um <b>recurso de promoção</b> na campanha, igual ao do Google Ads: aparece embaixo do anúncio com o desconto e um link. Vai na campanha, com a URL final do anúncio.",
+  "s-promo-occasion":"Data comemorativa da promoção, opcional: <b>Black Friday</b>, <b>Natal</b>, <b>Dia das Mães</b>… O Google mostra o nome da ocasião junto e só exibe a promoção perto dessa data.",
+  "s-promo-type":"Como o Google mostra o desconto:<br><b>Desconto percentual</b>: \"50% off\".<br><b>Até X%</b>: \"Até 50% off\", quando 50% é o máximo e nem tudo tem esse desconto.<br><b>Desconto monetário</b>: \"$20 off\", valor fixo.<br><b>Até X</b>: \"Até $20 off\", valor máximo.",
+  "s-promo-value":"Só o número. Em percentual: <code>50</code> = 50% (até 100). Em valor: <code>20</code> = 20 na moeda escolhida ao lado.",
+  "s-promo-currency":"Moeda do desconto em valor e do \"pedidos acima de\". Use a moeda do site de destino; vem da moeda do gerador.",
+  "s-promo-item":"O que está em promoção, até 20 caracteres: <code>ResQVac</code>, <code>Kit 3 unidades</code>. Vazio, usa o item da seção <b>Extensões de promoção</b> do gerador.",
+  "s-promo-details":"Condição da promoção, opcional, como no Google:<br><b>Em pedidos acima de</b>: \"em pedidos acima de $100\".<br><b>Com código promocional</b>: mostra o código, por exemplo <code>BLACK50</code>.",
+  "s-promo-over":"Valor mínimo do pedido para ganhar o desconto, só o número, na moeda escolhida: <code>100</code>.",
+  "s-promo-code":"Código que o cliente usa no site, até 15 caracteres: <code>BLACK50</code>. Precisa funcionar no checkout.",
+  "s-promo-start":"Primeiro dia em que a promoção aparece. Vazio, começa assim que for aprovada.",
+  "s-promo-end":"Último dia da promoção. Vazio, fica sem data de fim. A oferta precisa ser real no site enquanto aparecer.",
   "s-lang":"Idioma de <b>quem vai ver</b> a campanha. <b>Todos os idiomas</b> é o padrão e não restringe ninguém. Não confunda com o <b>Idioma</b> lá em cima, que só escolhe a língua dos textos gerados.",
   "s-cpc":"Quanto você aceita pagar por clique, só o número: <code>0.80</code>. Só vale com CPC manual.",
   "s-status":"<b>Pausada</b> é o normal: a campanha é criada mas não gasta, e você ativa depois de conferir. <b>Ativa</b> começa a veicular e a gastar assim que o Google aprovar.",
@@ -2572,7 +2701,7 @@ const TIPS = {
   "e-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla."
 };
 // campos do editor que valem o mesmo que no formulário
-["account","campaign","adgroup","url","path1","path2","create","budget","bid","cpc","cpa","roas","status"].forEach(k => TIPS["e-" + k] = TIPS["s-" + k]);
+["account","campaign","adgroup","url","path1","path2","create","budget","bid","cpc","cpa","roas","status","promo"].concat(PROMO_KEYS.map(k => "promo-" + k)).forEach(k => TIPS["e-" + k] = TIPS["s-" + k]);
 // no editor os três ficam sempre à vista: cada um diz com qual estratégia vale
 TIPS["e-cpa"] += " Só vale com a estratégia <b>CPA desejado</b>.";
 TIPS["e-roas"] += " Só vale com a estratégia <b>ROAS desejado</b>.";

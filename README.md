@@ -66,7 +66,9 @@ Os CSVs do upload manual:
 | `snapads-N-callouts.csv` | callouts no nível da campanha |
 | `snapads-N-snippets.csv` | snippet estruturado na campanha, com cabeçalho `Types` (precisa de 3 a 10 valores) |
 
-As colunas seguem os modelos oficiais do Google (https://support.google.com/google-ads/answer/10702525). O anúncio aceita no máximo 15 títulos, então vão 7 com o nome do produto e 8 ganchos, sempre com pelo menos 3 sem inserção de local. Na tela, esses títulos ficam marcados com uma barra laranja. Palavras-chave só vão no envio direto. Promoção e preço não vão em nenhum dos dois e continuam sendo copiados à mão.
+As colunas seguem os modelos oficiais do Google (https://support.google.com/google-ads/answer/10702525). O anúncio aceita no máximo 15 títulos, então vão 7 com o nome do produto e 8 ganchos, sempre com pelo menos 3 sem inserção de local. Na tela, esses títulos ficam marcados com uma barra laranja. Palavras-chave só vão no envio direto. Extensões de preço não vão e continuam sendo copiadas à mão.
+
+**Promoção da campanha** (opcional, "Adicionar promoção à campanha" no formulário e no editor): os mesmos campos do recurso de promoção do Google Ads — ocasião, tipo (desconto percentual, até X%, desconto monetário, até X em valor), desconto e moeda, item (20 caracteres), detalhes (pedidos acima de / código promocional) e datas. Vai na campanha como `PromotionAsset` com a URL final do anúncio (`percentOff`: 1.000.000 = 100%), sem repetir o mesmo item na mesma campanha. Na criação direta entra junto com o resto; no modo planilha o script cria pela API depois de aplicar os arquivos (não há modelo de planilha para promoção, então ela não vai nos CSVs).
 
 ## Contas e login
 

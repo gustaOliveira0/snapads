@@ -26,7 +26,7 @@ var SNAPADS = {
   key: '__SNAPADS_KEY__'
 };
 // o servidor só entrega envios a partir desta versão (SCRIPT_MIN em server/fila.mjs)
-var VERSAO = 4;
+var VERSAO = 5;
 
 // o upload em massa do Google processa cada arquivo em segundo plano e o Script não tem como
 // perguntar o status dele. Então, depois das campanhas e dos grupos, o script consulta a conta
@@ -170,6 +170,14 @@ function upload(item){
 
   var out = {account:AdsApp.currentAccount().getCustomerId(), mode:"upload", applied:!!item.apply,
     sheet:item.sheet || "", ads:item.ads || 0, files:feitos};
+  if(item.promos && item.promos.length){
+    if(!item.apply) out.promoError = 'na prévia a promoção não é criada; ela sobe quando a planilha é aplicada';
+    else{
+      var pr = uploadPromos(item.promos, unique(item.promos.map(function(x){ return x.campaign; })));
+      out.promos = pr.promos; if(pr.promoError) out.promoError = pr.promoError;
+      Logger.log('  promoções: ' + (pr.promoError || pr.promos + ' criada(s)'));
+    }
+  }
   if(item.apply && porSlug.anuncios){
     // conta os anúncios novos em cada grupo; o que não apareceu vai no resultado para conferir
     var esperado = Object.keys(anuncios).reduce(function(n, k){ return n + anuncios[k]; }, 0), sem = [];
@@ -316,6 +324,10 @@ function create(item){
     link(ops, rn('assets'), campaign, 'STRUCTURED_SNIPPET', {structuredSnippetAsset:{header:'Types', values:item.snippets.slice(0, 10)}});
     novos.snippets = Math.min(item.snippets.length, 10);
   }
+  if(item.promo && falta('PROMOTION', item.promo.item)){
+    link(ops, rn('assets'), campaign, 'PROMOTION', promotionAsset(item.promo, item.url));
+    novos.promos = 1;
+  }
 
   var results = AdsApp.mutateAll(ops, {partialFailure:false});
   var errors = [];
@@ -329,7 +341,7 @@ function create(item){
     adGroupId:idOf(made.adGroup ? pick(names, 'adGroups') : adGroup),
     createdCampaign:!!made.campaign, createdAdGroup:!!made.adGroup,
     status: item.create ? (item.create.status === 'ENABLED' ? 'ENABLED' : 'PAUSED') : null, mode:"direct",
-    keywords:(item.keywords || []).length, sitelinks:novos.sitelinks, callouts:novos.callouts, snippets:novos.snippets, assetsLevel:'campaign'
+    keywords:(item.keywords || []).length, sitelinks:novos.sitelinks, callouts:novos.callouts, snippets:novos.snippets, promos:novos.promos || 0, assetsLevel:'campaign'
   };
 }
 
@@ -344,15 +356,50 @@ function campaignAssets(camps){
   var tem = {};
   chunks(camps).forEach(function(parte){
     var it = AdsApp.search("SELECT campaign.name, campaign_asset.field_type, asset.sitelink_asset.link_text, asset.callout_asset.callout_text, " +
-      "asset.structured_snippet_asset.header FROM campaign_asset WHERE campaign.name IN (" + parte.map(q).join(",") +
-      ") AND campaign_asset.status != 'REMOVED' AND campaign_asset.field_type IN ('SITELINK', 'CALLOUT', 'STRUCTURED_SNIPPET')");
+      "asset.structured_snippet_asset.header, asset.promotion_asset.promotion_target FROM campaign_asset WHERE campaign.name IN (" + parte.map(q).join(",") +
+      ") AND campaign_asset.status != 'REMOVED' AND campaign_asset.field_type IN ('SITELINK', 'CALLOUT', 'STRUCTURED_SNIPPET', 'PROMOTION')");
     while(it.hasNext()){
       var r = it.next(), a = r.asset || {}, type = r.campaignAsset.fieldType;
-      var t = type === 'SITELINK' ? (a.sitelinkAsset || {}).linkText : type === 'CALLOUT' ? (a.calloutAsset || {}).calloutText : (a.structuredSnippetAsset || {}).header;
+      var t = type === 'SITELINK' ? (a.sitelinkAsset || {}).linkText : type === 'CALLOUT' ? (a.calloutAsset || {}).calloutText :
+        type === 'PROMOTION' ? (a.promotionAsset || {}).promotionTarget : (a.structuredSnippetAsset || {}).header;
       if(t) tem[assetKey(type, r.campaign.name, t)] = true;
     }
   });
   return tem;
+}
+// recurso de promoção do Google Ads; percentOff: 1.000.000 = 100%
+function promotionAsset(p, url){
+  var pa = {promotionTarget:p.item, languageCode:p.lang};
+  if(p.type === 'UPTO_PERCENT' || p.type === 'UPTO_MONEY') pa.discountModifier = 'UP_TO';
+  if(p.type === 'MONEY' || p.type === 'UPTO_MONEY') pa.moneyAmountOff = {currencyCode:p.currency, amountMicros:micros(p.value)};
+  else pa.percentOff = String(Math.round(p.value * 10000));
+  if(p.details === 'ORDERS_OVER') pa.ordersOverAmount = {currencyCode:p.currency, amountMicros:micros(p.over)};
+  if(p.details === 'CODE') pa.promotionCode = p.code;
+  if(p.occasion) pa.occasion = p.occasion;
+  if(p.start) pa.startDate = p.start;
+  if(p.end) pa.endDate = p.end;
+  return {finalUrls:[url], promotionAsset:pa};
+}
+// modo planilha: as promoções vão pela API, uma por item em cada campanha, sem repetir o que ela já tem
+function uploadPromos(list, campanhas){
+  var rnByName = {};
+  chunks(campanhas).forEach(function(parte){
+    var it = AdsApp.search("SELECT campaign.name, campaign.resource_name FROM campaign WHERE campaign.name IN (" + parte.map(q).join(",") + ") AND campaign.status != 'REMOVED'");
+    while(it.hasNext()){ var r = it.next(); rnByName[r.campaign.name] = r.campaign.resourceName; }
+  });
+  var tem = campaignAssets(campanhas), cid = AdsApp.currentAccount().getCustomerId().replace(/-/g, ''), tmp = 0, ops = [], n = 0, faltou = [];
+  list.forEach(function(x){
+    var k = assetKey('PROMOTION', x.campaign, x.promo.item);
+    if(tem[k]) return;
+    if(!rnByName[x.campaign]){ faltou.push(x.campaign); return; }
+    tem[k] = true; n++;
+    link(ops, 'customers/' + cid + '/assets/' + (--tmp), rnByName[x.campaign], 'PROMOTION', promotionAsset(x.promo, x.url));
+  });
+  if(faltou.length) return {promos:0, promoError:'campanha não encontrada: ' + unique(faltou).join(', ')};
+  if(!ops.length) return {promos:0};
+  var errors = [];
+  AdsApp.mutateAll(ops, {partialFailure:false}).forEach(function(r){ if(!r.isSuccessful()) errors = errors.concat(r.getErrorMessages()); });
+  return errors.length ? {promos:0, promoError:unique(errors).join(' | ')} : {promos:n};
 }
 function sitelinkCount(tem, campaign){
   var pre = 'SITELINK|' + campaign + '|';
