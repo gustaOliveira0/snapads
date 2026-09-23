@@ -493,12 +493,26 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
     <table>
       <tr><td>ID da conta</td><td>A conta onde o anúncio vai ser criado, no formato <code>123-456-7890</code>. Precisa estar dentro da MCC onde o script está.</td></tr>
       <tr><td>Campanha e grupo</td><td>Em branco, viram <code>Produto - PAÍS</code> e <code>Produto</code>.</td></tr>
-      <tr><td>URL final</td><td>Obrigatória, começando com <code>https://</code>. Os sitelinks usam a mesma URL.</td></tr>
+      <tr><td>URL final</td><td>Obrigatória, começando com <code>https://</code>. Os sitelinks usam a mesma URL com <code>#1</code>, <code>#2</code>… no fim (veja abaixo).</td></tr>
       <tr><td>Caminho 1 e 2</td><td>Opcionais, até 15 caracteres cada (o <code>/oferta/hoje</code> do link).</td></tr>
       <tr><td>Palavras-chave</td><td>Uma por linha. <code>[assim]</code> é exata, <code>"assim"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.</td></tr>
       <tr><td>Como a campanha sobe</td><td><b>Pausada</b>: é criada mas não gasta, e você ativa depois de conferir. <b>Ativa</b>: começa a veicular assim que o Google aprovar. Vale por anúncio, e a janela de envio avisa quando algum vai subir ativo.</td></tr>
-      <tr><td>Criar a campanha e o grupo</td><td>Marcado: cria campanha <b>pausada</b> (ou ativa, se você escolher), só na Pesquisa Google, com o país do formulário, orçamento diário, estratégia de lances (CPA desejado pede o custo por conversão, ROAS desejado pede o retorno em %, CPC manual pede o CPC máximo) e idioma da campanha (padrão: todos os idiomas). Cada sitelink leva a URL do anúncio com <code>#1</code>, <code>#2</code>… no fim. Se já existir uma campanha com esse nome na conta, o anúncio entra nela.<br>Desmarcado: campanha e grupo precisam existir na conta com o nome <b>exato</b>, com as mesmas maiúsculas e espaços.</td></tr>
+      <tr><td>Criar a campanha e o grupo</td><td>Marcado: cria campanha <b>pausada</b> (ou ativa, se você escolher), só na Pesquisa Google, com o país do formulário, orçamento diário, <b>estratégia de lances</b> e <b>idioma da campanha</b> (veja a seção seguinte). Se já existir uma campanha com esse nome na conta, o anúncio entra nela.<br>Desmarcado: campanha e grupo precisam existir na conta com o nome <b>exato</b>, com as mesmas maiúsculas e espaços.</td></tr>
     </table>
+
+    <h3><span>$</span>Lances, idioma e sitelinks da campanha nova</h3>
+    <p>Esses campos aparecem ao marcar <b>Criar a campanha e o grupo</b>, e também no <b>Editar</b> de cada anúncio. Valem nos dois jeitos de subir.</p>
+    <table>
+      <tr><td>Maximizar cliques</td><td>O Google busca o maior número de cliques dentro do orçamento. É o mais simples para começar e não pede nada além do orçamento.</td></tr>
+      <tr><td>Maximizar conversões</td><td>O Google busca o maior número de conversões (compras, cadastros) dentro do orçamento, sem meta de custo.</td></tr>
+      <tr><td>CPA desejado</td><td>Maximizar conversões com uma meta: quanto você quer pagar, em média, por conversão, na moeda da conta. Ex.: <code>25.00</code>. O Google tenta ficar perto disso; algumas conversões saem mais caras, outras mais baratas.</td></tr>
+      <tr><td>Maximizar valor da conversão</td><td>O Google busca o maior <b>valor</b> em vendas dentro do orçamento, não a maior quantidade. Precisa que as conversões da conta enviem o valor da venda.</td></tr>
+      <tr><td>ROAS desejado</td><td>Maximizar valor com uma meta de retorno, em %. <code>400</code> quer dizer 4 de venda para cada 1 gasto em anúncio; <code>100</code> é empatar. Meta alta demais faz a campanha gastar pouco.</td></tr>
+      <tr><td>CPC manual</td><td>Você define o máximo por clique no grupo (<b>CPC máximo</b>, ex.: <code>0.80</code>). Dá mais controle e mais trabalho.</td></tr>
+      <tr><td>Idioma da campanha</td><td>O idioma de quem vai ver o anúncio. O padrão, <b>Todos os idiomas</b>, não restringe ninguém. É diferente do <b>Idioma</b> lá em cima, que só escolhe a língua dos textos gerados.</td></tr>
+      <tr><td>Sitelinks</td><td>Cada sitelink leva à URL final do anúncio com um número no fim: o 1º vai para <code>site.com/produto#1</code>, o 2º para <code>#2</code>, e assim até o último (<code>#6</code> com 6 sitelinks). Se a URL já tiver um <code>#</code>, ele é trocado. Assim cada sitelink tem um link próprio, sem mudar a página que abre.</td></tr>
+    </table>
+    <p class="note">CPA desejado, Maximizar valor e ROAS desejado só funcionam com <b>conversões configuradas</b> na conta (e, para valor e ROAS, com o valor da venda). Sem isso, o Google recusa a estratégia. Na primeira vez que usar uma delas no modo <b>Subir a planilha</b>, desmarque <b>Aplicar automaticamente</b> e confira a prévia no Google Ads.</p>
 
     <h3><span>⇪</span>Dois jeitos de subir</h3>
     <p>Ao clicar em <b>Enviar</b>, a janela pergunta como você quer criar:</p>
@@ -527,6 +541,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <tr><td>Botão de enviar apagado</td><td>Todos os anúncios da planilha já foram enviados. Para mandar algum de novo, use <b>Enviar de novo</b> nele.</td></tr>
       <tr><td>Voltou para a tela de login</td><td>A sessão acabou: sem "Lembrar de mim" ela dura 12 horas; com, 30 dias desde o último uso. Troca de senha também desconecta. Entre de novo e você volta para onde estava.</td></tr>
       <tr><td>Selo "não salvo no servidor"</td><td>O servidor não respondeu. As planilhas continuam neste navegador e são gravadas lá na próxima mudança ou visita.</td></tr>
+      <tr><td>Erro de estratégia de lances</td><td>CPA desejado, Maximizar valor ou ROAS desejado numa conta sem conversões configuradas. Configure as conversões ou troque para Maximizar cliques em <b>Editar</b>.</td></tr>
     </table>
 
     <h3><span>↓</span>Sem o script: upload manual</h3>
@@ -2499,8 +2514,8 @@ const TIPS = {
   "f-discount":"Desconto em porcentagem, só o número: <code>50</code> vira \"50% Off\". Vazio, sem textos de desconto percentual.",
   "f-money":"Desconto em valor fixo, por exemplo <code>20</code> para \"Economize $20\". Deixe vazio se não tiver.",
   "f-type":"Formato do produto (cápsulas, gomas, creme…). Entra em alguns textos e nas unidades da extensão de preço. Use Ecommerce para produto comum.",
-  "f-lang":"Idioma dos textos gerados. Muda sozinho com o país.",
-  "f-sitelinks":"Quantos sitelinks gerar (links extras embaixo do anúncio).",
+  "f-lang":"Idioma dos <b>textos gerados</b>. Muda sozinho com o país. Para escolher o idioma de quem vê a campanha, use <b>Idioma da campanha</b>, na parte da planilha.",
+  "f-sitelinks":"Quantos sitelinks gerar (links extras embaixo do anúncio). Cada um leva à URL final com um número no fim: <code>#1</code>, <code>#2</code>… até o último.",
   "f-pricext":"Quantos itens de extensão de preço gerar. Para cada um, informe quantidade e preço do pacote.",
   "f-official":"Marque só se você é o dono da marca ou revendedor autorizado. Afiliado que se passa por site oficial pode ter a conta suspensa.",
   "f-loc":"Troca o nome do país por <code>{LOCATION(Country)}</code>, que o Google preenche com o país de quem vê o anúncio.",
@@ -2512,10 +2527,10 @@ const TIPS = {
   "s-path2":"Opcional, até 15 caracteres. Só aparece junto com o Caminho 1: <code>site.com/oferta/<b>hoje</b></code>.",
   "s-create":"Marque para criar campanha e grupo novos (só Pesquisa Google, com o país acima e o idioma e os lances escolhidos aqui). Desmarcado, eles já precisam existir na conta com esse nome.",
   "s-budget":"Quanto a campanha pode gastar por dia, só o número, na moeda da conta: <code>20</code>.",
-  "s-bid":"Como o Google dá os lances. <b>Maximizar cliques</b> é o mais simples para começar. <b>CPA desejado</b> pede o custo por conversão; <b>ROAS desejado</b> pede o retorno em %; <b>CPC manual</b> pede o CPC máximo. CPA e ROAS precisam de conversões configuradas na conta.",
-  "s-cpa":"Quanto você quer pagar, em média, por conversão, na moeda da conta: <code>25.00</code>.",
-  "s-roas":"Retorno desejado em %, só o número: <code>400</code> = 4 de valor de conversão para cada 1 gasto.",
-  "s-lang":"Idioma de quem vai ver a campanha. <b>Todos os idiomas</b> é o padrão e não restringe ninguém.",
+  "s-bid":"Como o Google dá os lances.<br><b>Maximizar cliques</b>: mais cliques no orçamento, o mais simples para começar.<br><b>Maximizar conversões</b>: mais vendas/cadastros, sem meta de custo.<br><b>CPA desejado</b>: conversões com meta de custo por conversão.<br><b>Maximizar valor</b>: mais valor em vendas.<br><b>ROAS desejado</b>: valor com meta de retorno em %.<br><b>CPC manual</b>: você define o máximo por clique.<br>Conversões, CPA, valor e ROAS precisam de conversões configuradas na conta.",
+  "s-cpa":"<b>CPA desejado</b>: quanto você quer pagar, em média, por conversão (compra, cadastro), só o número, na moeda da conta: <code>25.00</code>. O Google tenta ficar perto dessa média. Precisa de conversões configuradas na conta.",
+  "s-roas":"<b>ROAS desejado</b>: retorno em %, só o número. <code>400</code> = 4 de venda para cada 1 gasto; <code>100</code> = empatar. Meta alta demais faz a campanha gastar pouco. Precisa de conversões com valor da venda na conta.",
+  "s-lang":"Idioma de <b>quem vai ver</b> a campanha. <b>Todos os idiomas</b> é o padrão e não restringe ninguém. Não confunda com o <b>Idioma</b> lá em cima, que só escolhe a língua dos textos gerados.",
   "s-cpc":"Quanto você aceita pagar por clique, só o número: <code>0.80</code>. Só vale com CPC manual.",
   "s-status":"<b>Pausada</b> é o normal: a campanha é criada mas não gasta, e você ativa depois de conferir. <b>Ativa</b> começa a veicular e a gastar assim que o Google aprovar.",
   "s-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.",
@@ -2525,14 +2540,17 @@ const TIPS = {
   "pick-name":"Nome da planilha nova, por exemplo <code>Lançamento EUA</code>. Vazio, vira \"Planilha N\".",
   "e-product":"Nome do produto, só para identificar o anúncio aqui. Não muda os textos.",
   "e-country":"País da campanha nova. Define a localização e a moeda no Google Ads.",
-  "e-lang":"Idioma de quem vai ver a campanha nova. <b>Todos os idiomas</b> não restringe ninguém.",
-  "e-sitelinks":"Um sitelink por linha: <code>Título | Linha 1 | Linha 2</code>. Título até 25 caracteres, linhas até 35. As duas linhas vão juntas ou nenhuma.",
+  "e-lang":"Idioma de <b>quem vai ver</b> a campanha nova. <b>Todos os idiomas</b> é o padrão e não restringe ninguém.",
+  "e-sitelinks":"Um sitelink por linha: <code>Título | Linha 1 | Linha 2</code>. Título até 25 caracteres, linhas até 35. As duas linhas vão juntas ou nenhuma. O link de cada um é a URL final com <code>#1</code>, <code>#2</code>… na ordem das linhas.",
   "e-callouts":"Uma frase curta por linha, até 25 caracteres: <code>Frete Grátis</code>, <code>Pagamento Seguro</code>.",
   "e-snippets":"Tipos do produto, um por linha, até 25 caracteres. De 3 a 10 valores, senão não vai. Evite texto promocional aqui.",
   "e-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla."
 };
 // campos do editor que valem o mesmo que no formulário
 ["account","campaign","adgroup","url","path1","path2","create","budget","bid","cpc","cpa","roas","status"].forEach(k => TIPS["e-" + k] = TIPS["s-" + k]);
+// no editor os três ficam sempre à vista: cada um diz com qual estratégia vale
+TIPS["e-cpa"] += " Só vale com a estratégia <b>CPA desejado</b>.";
+TIPS["e-roas"] += " Só vale com a estratégia <b>ROAS desejado</b>.";
 function tipFor(el){
   const id = el.id || "";
   if(TIPS[id]) return TIPS[id];
@@ -2544,7 +2562,7 @@ function tipFor(el){
     [/^o-h-/, `Título com o nome do produto, até ${LIMITS.h} caracteres. Pode editar: o que está na tela é o que vai para a planilha.`],
     [/^o-k-/, `Título sem o nome do produto (gancho de oferta), até ${LIMITS.h} caracteres. Pode editar à vontade.`],
     [/^o-d-/, `Descrição, até ${LIMITS.d} caracteres. Pode editar.`],
-    [/^o-s-\d+-0$/, `Título do sitelink, até ${LIMITS.slt} caracteres.`],
+    [/^o-s-\d+-0$/, `Título do sitelink, até ${LIMITS.slt} caracteres. Ele leva à URL final com o número dele no fim: o 1º vai para <code>#1</code>, o 2º para <code>#2</code>…`],
     [/^o-s-\d+-[12]$/, `Linha de descrição do sitelink, até ${LIMITS.sll} caracteres.`],
     [/^o-c-/, `Callout: frase curta de benefício, até ${LIMITS.call} caracteres.`],
     [/^o-n-/, `Valor do snippet estruturado, até ${LIMITS.snip} caracteres.`],
