@@ -62,9 +62,9 @@ Os CSVs do upload manual:
 | `snapads-N-localizacao.csv` | o país de cada campanha nova (modelo oficial "Create New Location(s)": `Campaign`, `Location`). Sem ele, a campanha mira o mundo todo |
 | `snapads-N-grupos.csv` | idem, o grupo de anúncios |
 | `snapads-N-anuncios.csv` | anúncio responsivo com 15 títulos, 4 descrições, caminhos e URL final |
-| `snapads-N-sitelinks.csv` | sitelinks no nível do grupo; cada um com a URL final do anúncio mais `#1`, `#2`… no fim (na criação direta também) |
-| `snapads-N-callouts.csv` | callouts no nível do grupo |
-| `snapads-N-snippets.csv` | snippet estruturado com cabeçalho `Types` (precisa de 3 a 10 valores) |
+| `snapads-N-sitelinks.csv` | sitelinks no nível da **campanha** (`Level` = `Campaign`), um por título em cada campanha; cada um com a URL final do anúncio mais `#1`, `#2`… no fim (na criação direta também) |
+| `snapads-N-callouts.csv` | callouts no nível da campanha |
+| `snapads-N-snippets.csv` | snippet estruturado na campanha, com cabeçalho `Types` (precisa de 3 a 10 valores) |
 
 As colunas seguem os modelos oficiais do Google (https://support.google.com/google-ads/answer/10702525). O anúncio aceita no máximo 15 títulos, então vão 7 com o nome do produto e 8 ganchos, sempre com pelo menos 3 sem inserção de local. Na tela, esses títulos ficam marcados com uma barra laranja. Palavras-chave só vão no envio direto. Promoção e preço não vão em nenhum dos dois e continuam sendo copiados à mão.
 
@@ -103,7 +103,7 @@ SnapADS (navegador) ──POST /api/jobs──▶ fila no VPS ◀──claim / r
 - `google-ads/snapads-google-ads.js`: script para a MCC. A cada execução pega os pendentes (até 50 contas), cria em paralelo e devolve o resultado. O app copia o script já com o endereço e a chave (botão **Copiar script do Google Ads**).
 - Dois modos, escolhidos na janela de envio: **criação direta** (API) e **subir a planilha** (os CSVs montados pelo app são aplicados com `AdsApp.bulkUploads`, um arquivo por tipo, na ordem; dá para só gerar a prévia). Anúncios de contas diferentes viram um envio por conta. No modo planilha, cada envio leva até 150 anúncios e uma campanha nunca fica dividida entre dois envios. O script não espera um tempo fixo entre os arquivos: depois das campanhas e dos grupos, consulta a conta até eles aparecerem (até 6 minutos). Se não aparecerem, para ali e devolve erro dizendo o que já foi aplicado. No fim, conta os anúncios criados em cada grupo e mostra no app "N de M anúncios confirmados". Se o limite de 30 minutos do Google estiver acabando, os envios que ainda não começaram voltam como erro, sem nada criado, e dá para clicar em Tentar de novo.
 - **Como a campanha sobe**: pausada (padrão) ou ativa, por anúncio, valendo nos dois modos.
-- Na criação direta, cada anúncio vai numa única chamada `AdsApp.mutateAll` sem falha parcial: orçamento, campanha **pausada** (só Pesquisa Google, país e idioma), grupo, palavras-chave, RSA, sitelinks, callouts e snippets entram juntos ou nada entra.
+- Na criação direta, cada anúncio vai numa única chamada `AdsApp.mutateAll` sem falha parcial: orçamento, campanha **pausada** (só Pesquisa Google, país e idioma), grupo, palavras-chave, RSA, sitelinks, callouts e snippets entram juntos ou nada entra. Os recursos (sitelinks, callouts, snippets) ficam na campanha; o que ela já tem não é criado de novo, nos dois modos.
 - Campanha e grupo são procurados pelo nome. Existindo, o anúncio entra neles; não existindo, só são criados se "Criar a campanha e o grupo" estiver marcado.
 - O app fala com o servidor pela sessão de login; o script usa a chave SnapADS da conta (veja "Contas e login").
 

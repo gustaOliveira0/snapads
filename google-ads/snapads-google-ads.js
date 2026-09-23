@@ -26,7 +26,7 @@ var SNAPADS = {
   key: '__SNAPADS_KEY__'
 };
 // o servidor só entrega envios a partir desta versão (SCRIPT_MIN em server/fila.mjs)
-var VERSAO = 3;
+var VERSAO = 4;
 
 // o upload em massa do Google processa cada arquivo em segundo plano e o Script não tem como
 // perguntar o status dele. Então, depois das campanhas e dos grupos, o script consulta a conta
@@ -120,8 +120,29 @@ function upload(item){
   var anuncios = porSlug.anuncios ? countBy(pairs(porSlug.anuncios, true)) : {};
   var antes = item.apply && porSlug.anuncios ? adsNow(campanhas) : {};
 
+  var ASSET_COL = {sitelinks:['SITELINK', 'Sitelink text'], callouts:['CALLOUT', 'Callout text'], snippets:['STRUCTURED_SNIPPET', 'Structured snippet header']};
+  var temRecurso = null;
   for(var i = 0; i < item.files.length; i++){
     var f = item.files[i];
+    if(ASSET_COL[f.slug] && item.apply){
+      // recursos vão na campanha: o que ela já tem (de um envio anterior) não sobe de novo
+      if(!temRecurso) temRecurso = campaignAssets(campanhas);
+      var tipo = ASSET_COL[f.slug][0], cc = f.head.indexOf('Campaign'), tc = f.head.indexOf(ASSET_COL[f.slug][1]);
+      var total = f.rows.length;
+      f = {slug:f.slug, label:f.label, head:f.head, rows:f.rows.filter(function(r){ return !temRecurso[assetKey(tipo, r[cc], r[tc])]; })};
+      if(f.slug === 'sitelinks'){
+        // o #N continua depois dos sitelinks que a campanha já tem
+        var uc = f.head.indexOf('Final URL'), seqs = {};
+        f.rows = f.rows.map(function(r){
+          var c = r[cc];
+          if(seqs[c] == null) seqs[c] = sitelinkCount(temRecurso, c);
+          r = r.slice(); r[uc] = r[uc].replace(/#.*$/, '') + '#' + (++seqs[c]);
+          return r;
+        });
+      }
+      if(f.rows.length < total) Logger.log('  ' + f.label + ': ' + (total - f.rows.length) + ' já estavam na campanha');
+      if(!f.rows.length){ feitos.push(f.label + ': já estavam na campanha'); continue; }
+    }
     var up = AdsApp.bulkUploads().newCsvUpload(f.head, {moneyInMicros:false});
     up.forCampaignManagement();
     for(var k = 0; k < f.rows.length; k++){
@@ -273,16 +294,28 @@ function create(item){
   if(item.path1 && item.path2) rsa.path2 = item.path2;
   ops.push({adGroupAdOperation:{create:{adGroup:adGroup, status:'ENABLED', ad:{finalUrls:[item.url], responsiveSearchAd:rsa}}}});
 
-  // cada sitelink leva a URL do anúncio com #1, #2… no fim
-  var base = item.url.replace(/#.*$/, '');
-  item.sitelinks.forEach(function(g, k){
+  // sitelinks, callouts e snippets ficam na campanha, valendo para todos os grupos dela.
+  // Outro anúncio da mesma campanha pode já ter levado os mesmos: esses não se repetem
+  var tem = made.campaign ? {} : campaignAssets([item.campaign]), novos = {sitelinks:0, callouts:0, snippets:0};
+  var falta = function(type, t){ var k = assetKey(type, item.campaign, t); if(tem[k]) return false; tem[k] = true; return true; };
+  // cada sitelink leva a URL do anúncio com #1, #2… no fim, continuando a contagem da campanha
+  var base = item.url.replace(/#.*$/, ''), seq = sitelinkCount(tem, item.campaign);
+  item.sitelinks.forEach(function(g){
+    if(!falta('SITELINK', g[0])) return;
     var sl = {linkText:g[0]};
     if(g[1] && g[2]){ sl.description1 = g[1]; sl.description2 = g[2]; }   // as duas linhas vão juntas ou nenhuma
-    link(ops, rn('assets'), adGroup, 'SITELINK', {finalUrls:[base + '#' + (k + 1)], sitelinkAsset:sl});
+    link(ops, rn('assets'), campaign, 'SITELINK', {finalUrls:[base + '#' + (++seq)], sitelinkAsset:sl});
+    novos.sitelinks++;
   });
-  item.callouts.forEach(function(t){ link(ops, rn('assets'), adGroup, 'CALLOUT', {calloutAsset:{calloutText:t}}); });
-  if(item.snippets.length >= 3)
-    link(ops, rn('assets'), adGroup, 'STRUCTURED_SNIPPET', {structuredSnippetAsset:{header:'Types', values:item.snippets.slice(0, 10)}});
+  item.callouts.forEach(function(t){
+    if(!falta('CALLOUT', t)) return;
+    link(ops, rn('assets'), campaign, 'CALLOUT', {calloutAsset:{calloutText:t}});
+    novos.callouts++;
+  });
+  if(item.snippets.length >= 3 && falta('STRUCTURED_SNIPPET', 'Types')){
+    link(ops, rn('assets'), campaign, 'STRUCTURED_SNIPPET', {structuredSnippetAsset:{header:'Types', values:item.snippets.slice(0, 10)}});
+    novos.snippets = Math.min(item.snippets.length, 10);
+  }
 
   var results = AdsApp.mutateAll(ops, {partialFailure:false});
   var errors = [];
@@ -296,16 +329,36 @@ function create(item){
     adGroupId:idOf(made.adGroup ? pick(names, 'adGroups') : adGroup),
     createdCampaign:!!made.campaign, createdAdGroup:!!made.adGroup,
     status: item.create ? (item.create.status === 'ENABLED' ? 'ENABLED' : 'PAUSED') : null, mode:"direct",
-    keywords:(item.keywords || []).length, sitelinks:item.sitelinks.length, callouts:item.callouts.length,
-    snippets:item.snippets.length >= 3 ? item.snippets.length : 0
+    keywords:(item.keywords || []).length, sitelinks:novos.sitelinks, callouts:novos.callouts, snippets:novos.snippets, assetsLevel:'campaign'
   };
 }
 
-function link(ops, asset, adGroup, fieldType, body){
+function link(ops, asset, campaign, fieldType, body){
   body.resourceName = asset;
   ops.push({assetOperation:{create:body}});
-  ops.push({adGroupAssetOperation:{create:{adGroup:adGroup, asset:asset, fieldType:fieldType}}});
+  ops.push({campaignAssetOperation:{create:{campaign:campaign, asset:asset, fieldType:fieldType}}});
 }
+
+// sitelinks (pelo título), callouts (pelo texto) e snippets (pelo cabeçalho) já ligados às campanhas
+function campaignAssets(camps){
+  var tem = {};
+  chunks(camps).forEach(function(parte){
+    var it = AdsApp.search("SELECT campaign.name, campaign_asset.field_type, asset.sitelink_asset.link_text, asset.callout_asset.callout_text, " +
+      "asset.structured_snippet_asset.header FROM campaign_asset WHERE campaign.name IN (" + parte.map(q).join(",") +
+      ") AND campaign_asset.status != 'REMOVED' AND campaign_asset.field_type IN ('SITELINK', 'CALLOUT', 'STRUCTURED_SNIPPET')");
+    while(it.hasNext()){
+      var r = it.next(), a = r.asset || {}, type = r.campaignAsset.fieldType;
+      var t = type === 'SITELINK' ? (a.sitelinkAsset || {}).linkText : type === 'CALLOUT' ? (a.calloutAsset || {}).calloutText : (a.structuredSnippetAsset || {}).header;
+      if(t) tem[assetKey(type, r.campaign.name, t)] = true;
+    }
+  });
+  return tem;
+}
+function sitelinkCount(tem, campaign){
+  var pre = 'SITELINK|' + campaign + '|';
+  return Object.keys(tem).filter(function(k){ return k.indexOf(pre) === 0; }).length;
+}
+function assetKey(type, campaign, t){ return type + '|' + campaign + '|' + String(t).toLowerCase(); }
 
 /* ---------- Consultas ---------- */
 var cache = {};

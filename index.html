@@ -455,7 +455,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <li>Clique em <b>Adicionar à planilha</b>, escolha <b>Nova planilha</b> com o nome "Teste" e clique em <b>Adicionar</b>. Depois, na aba <b>Planilhas</b>, abra a "Teste" e clique em <b>Enviar 1 para o Google Ads</b>. O anúncio aparece em <b>Envios ao Google Ads</b> como <b>na fila</b>.</li>
       <li>Para não esperar a hora cheia, abra o script na MCC e clique em <b>Executar</b>.</li>
       <li>Aqui, clique em <b>Atualizar</b>. O status vira <b>criado</b>, ou <b>erro</b> com o motivo embaixo.</li>
-      <li>Na conta de teste, confira a campanha "Teste SnapADS": pausada, com grupo, palavras-chave, anúncio, sitelinks e callouts.</li>
+      <li>Na conta de teste, confira a campanha "Teste SnapADS": pausada, com grupo, palavras-chave e anúncio, e com sitelinks e callouts na própria campanha (em Recursos, nível de campanha).</li>
     </ol>
 
     <h3><span>3</span>Uso no dia a dia</h3>
@@ -510,7 +510,8 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <tr><td>ROAS desejado</td><td>Maximizar valor com uma meta de retorno, em %. <code>400</code> quer dizer 4 de venda para cada 1 gasto em anúncio; <code>100</code> é empatar. Meta alta demais faz a campanha gastar pouco.</td></tr>
       <tr><td>CPC manual</td><td>Você define o máximo por clique no grupo (<b>CPC máximo</b>, ex.: <code>0.80</code>). Dá mais controle e mais trabalho.</td></tr>
       <tr><td>Idioma da campanha</td><td>O idioma de quem vai ver o anúncio. O padrão, <b>Todos os idiomas</b>, não restringe ninguém. É diferente do <b>Idioma</b> lá em cima, que só escolhe a língua dos textos gerados.</td></tr>
-      <tr><td>Sitelinks</td><td>Cada sitelink leva à URL final do anúncio com um número no fim: o 1º vai para <code>site.com/produto#1</code>, o 2º para <code>#2</code>, e assim até o último (<code>#6</code> com 6 sitelinks). Se a URL já tiver um <code>#</code>, ele é trocado. Assim cada sitelink tem um link próprio, sem mudar a página que abre.</td></tr>
+      <tr><td>Recursos (sitelinks, callouts, snippets)</td><td>Entram no <b>nível da campanha</b>, valendo para todos os grupos dela. Se vários anúncios vão para a mesma campanha, cada recurso entra uma vez só: o que a campanha já tem não se repete.</td></tr>
+      <tr><td>Sitelinks</td><td>Cada sitelink leva à URL final do anúncio com um número no fim: o 1º da campanha vai para <code>site.com/produto#1</code>, o 2º para <code>#2</code>, e assim até o último (<code>#6</code> com 6 sitelinks). A contagem é por campanha: se outro anúncio da mesma campanha trouxer sitelinks novos, eles continuam do número seguinte. Se a URL já tiver um <code>#</code>, ele é trocado. Assim cada sitelink tem um link próprio, sem mudar a página que abre.</td></tr>
     </table>
     <p class="note">CPA desejado, Maximizar valor e ROAS desejado só funcionam com <b>conversões configuradas</b> na conta (e, para valor e ROAS, com o valor da venda). Sem isso, o Google recusa a estratégia. Na primeira vez que usar uma delas no modo <b>Subir a planilha</b>, desmarque <b>Aplicar automaticamente</b> e confira a prévia no Google Ads.</p>
 
@@ -1894,6 +1895,12 @@ $("edit-dlg").addEventListener("input", e => {
   if(e.target.closest("[data-dlg-close]") || (id === "name-dlg" && e.target === $(id))) $(id).close();
 }));
 
+// na campanha, os sitelinks seguem a ordem de entrada: #1, #2… por campanha (o script continua a
+// contagem depois dos que a campanha já tem)
+function numberSitelinks(rows){
+  const n = new Map();
+  return rows.map(r => { const k = r[3].toLowerCase(), i = n.get(k) || 0; n.set(k, i + 1); return r.slice(0, 5).concat([sitelinkUrl(r[5], i)], r.slice(6)); });
+}
 // no upload em massa, CPA e ROAS desejados são as estratégias de maximizar com a meta na coluna própria
 const CSV_BID = {"Target CPA":"Maximize Conversions", "Target ROAS":"Maximize conversion value"};
 function sheetFiles(p){
@@ -1922,16 +1929,18 @@ function sheetFiles(p){
     {slug:"anuncios", label:"Anúncios",
       head:["Action","Ad status","Campaign","Ad group","Ad type"].concat(H,["Description","Description 2","Description 3","Description 4","Path 1","Path 2","Final URL"]),
       rows: items.map(i => ["Add","Enabled",i.campaign,i.adgroup,"Responsive search ad"].concat(pad(i.headlines,15), pad(i.descs,4), [i.path1,i.path2,i.url]))},
+    // sitelinks, callouts e snippets vão no nível da campanha: valem para todos os grupos dela,
+    // e anúncios da mesma campanha não repetem o mesmo recurso
     {slug:"sitelinks", label:"Sitelinks",
-      head:["Row Type","Action","Level","Campaign","Ad group","Sitelink text","Final URL","Description","Description 2"],
-      rows: uniq(items.flatMap(i => i.sitelinks.map((g, k) => ["Sitelink","Add","Ad group",i.campaign,i.adgroup,g[0],sitelinkUrl(i.url, k),g[1],g[2]])), r => [r[3],r[4],r[5]])},
+      head:["Row Type","Action","Level","Campaign","Sitelink text","Final URL","Description","Description 2"],
+      rows: numberSitelinks(uniq(items.flatMap(i => i.sitelinks.map(g => ["Sitelink","Add","Campaign",i.campaign,g[0],i.url,g[1],g[2]])), r => [r[3],r[4]]))},
     {slug:"callouts", label:"Callouts",
-      head:["Row type","Action","Campaign","Ad group","Callout text"],
-      rows: uniq(items.flatMap(i => i.callouts.map(c => ["Callout extension","add",i.campaign,i.adgroup,c])), r => [r[2],r[3],r[4]])},
+      head:["Row type","Action","Campaign","Callout text"],
+      rows: uniq(items.flatMap(i => i.callouts.map(c => ["Callout extension","add",i.campaign,c])), r => [r[2],r[3]])},
     // cabeçalho do snippet é um valor fixo do Google, em inglês; exige de 3 a 10 valores
     {slug:"snippets", label:"Snippets",
-      head:["Action","Campaign","Ad group","Structured snippet header","Structured snippet values"],
-      rows: uniq(items.filter(i => i.snippets.length >= 3).map(i => ["add",i.campaign,i.adgroup,"Types",i.snippets.slice(0,10).join(";")]), r => [r[1],r[2]])}
+      head:["Action","Campaign","Structured snippet header","Structured snippet values"],
+      rows: uniq(items.filter(i => i.snippets.length >= 3).map(i => ["add",i.campaign,"Types",i.snippets.slice(0,10).join(";")]), r => [r[1]])}
   ].filter(f => f.rows.length);
   const tag = (p ? p.name : "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
   files.forEach((f,k) => f.name = `snapads-${tag ? tag + "-" : ""}${k+1}-${f.slug}.csv`);
