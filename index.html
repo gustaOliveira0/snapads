@@ -1995,6 +1995,17 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const route = () => { const m = location.hash.match(/^#planilhas(?:\/([\w-]+))?/); return m ? {view:"sheets", id:m[1] || null} : {view:"gen"}; };
 const itemCountry = i => i.country || (i.create && (i.create.country || (COUNTRIES.find(c => c.geo === i.create.geo) || {}).id)) || "";
 
+// o script da MCC avisa a versão a cada execução; antigo não pega envios até ser copiado de novo
+const scriptOld = () => !!(account && account.script && account.script.versao != null && account.script.versao < account.script.min);
+function scriptBanner(){
+  if(!scriptOld()) return "";
+  return `<p class="note" style="border-color:var(--over)"><b>O script da sua MCC está desatualizado</b> (última execução ${fmtDate(account.script.at)}). Ele não pega os envios até ser atualizado: clique em <button class="link-btn" type="button" data-copy-script>Copiar script do Google Ads</button>, abra o script na MCC (Ferramentas › Ações em massa › Scripts), apague o código antigo, cole o novo e salve. Os envios continuam na fila e saem na próxima execução.</p>`;
+}
+function scriptStatus(){
+  const sc = account && account.script;
+  if(!sc || sc.versao == null) return `<p class="meta">Script na MCC: ainda não executou desde a última atualização do SnapADS.</p>`;
+  return `<p class="meta">Script na MCC: ${scriptOld() ? `<b style="color:var(--over)">desatualizado</b>` : "atualizado"} · última execução ${fmtDate(sc.at)}</p>`;
+}
 function syncBadge(){
   return {ok:`<span class="sync ok">✓ salvo no servidor</span>`, saving:`<span class="sync saving">salvando…</span>`,
     error:`<span class="sync error" title="${esc(sync.error)}">não salvo no servidor</span>`, local:`<span class="sync saving">conectando…</span>`}[sync.state];
@@ -2010,6 +2021,7 @@ function accountPanel(){
       <button class="btn" type="button" data-copy-script>Copiar script do Google Ads</button>
       <p>A chave já fica salva na sua conta: você não precisa digitar em lugar nenhum. O botão <b>Copiar script</b> já leva a chave dentro.
         ${account.mail ? `Esqueceu? <button class="link-btn" type="button" data-key-mail>Mandar a chave para ${esc(account.email)}</button>` : ""}</p>
+      ${scriptStatus()}
     </div></section>`;
 }
 // o script conta na conta os anúncios que apareceram depois do upload
@@ -2041,6 +2053,7 @@ function remoteSection(filterSheet){
     </div>`;
   }).join("");
   return `<section class="sec" id="sec-remote">
+    ${scriptBanner()}
     <div class="sec-head"><h2>Envios ao Google Ads <small>${jobs.length}</small></h2>
       <div class="actions">${remote.at ? `<span class="meta">atualizado às ${remote.at.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"})}</span>` : ""}<button class="btn" type="button" data-remote-load>Atualizar</button></div>
     </div>
@@ -2228,7 +2241,10 @@ async function api(path, method = "GET", body){
   return data;
 }
 async function loadRemote(quiet){
-  try{ remote.jobs = (await api("/jobs")).jobs; remote.error = ""; remote.at = new Date(); }
+  try{
+    remote.jobs = (await api("/jobs")).jobs; remote.error = ""; remote.at = new Date();
+    account = (await api("/me")).user;   // traz também a versão e a última execução do script
+  }
   catch(e){ remote.error = e.message; if(!quiet) toast(e.message); }
   renderSheet();
 }

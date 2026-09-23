@@ -25,6 +25,8 @@ var SNAPADS = {
   url: '__SNAPADS_URL__',
   key: '__SNAPADS_KEY__'
 };
+// o servidor só entrega envios a partir desta versão (SCRIPT_MIN em server/fila.mjs)
+var VERSAO = 3;
 
 // o upload em massa do Google processa cada arquivo em segundo plano e o Script não tem como
 // perguntar o status dele. Então, depois das campanhas e dos grupos, o script consulta a conta
@@ -44,7 +46,7 @@ var BIDS = {
 };
 
 function main(){
-  var jobs = api('/script/claim', {}).jobs;
+  var jobs = api('/script/claim', {versao:VERSAO}).jobs;
   if(!jobs.length){ Logger.log('Fila vazia.'); return; }
   Logger.log(jobs.length + ' anúncio(s) na fila.');
 
@@ -241,6 +243,7 @@ function create(item){
       networkSettings:{targetGoogleSearch:true, targetSearchNetwork:false, targetContentNetwork:false, targetPartnerSearchNetwork:false},
       containsEuPoliticalAdvertising:'DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING'
     };
+    if(!BIDS[c.bid]) throw new Error('Estratégia de lances "' + c.bid + '" não existe nesta versão do script. No SnapADS, copie o script de novo e substitua o da MCC.');
     BIDS[c.bid](camp, c);
     ops.push({campaignOperation:{create:camp}});
     ops.push({campaignCriterionOperation:{create:{campaign:campaign, location:{geoTargetConstant:geoTarget(c.country)}}}});

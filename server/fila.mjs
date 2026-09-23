@@ -38,13 +38,17 @@ const COOKIE = "snapads_sessao";
 const MAX_BODY = 1 << 20, MAX_SHEET_BODY = 3 << 20;
 const MAX_JOBS = 2000, MAX_SHEETS = 300, MAX_SHEET_ITEMS = 500, MAX_ACCOUNTS = 50;
 const HOUR = 3600e3, DAY = 24 * HOUR;
+// versão mínima do script da MCC; suba junto com VERSAO em google-ads/snapads-google-ads.js
+// sempre que o script precisar entender algo novo que o app manda
+const SCRIPT_MIN = 3;
 const SESSION_SHORT = 12 * HOUR, SESSION_LONG = 30 * DAY;
 
 /* ---------- Dados ---------- */
 let jobs = readJson(FILES.jobs, {jobs:[]}).jobs || [];
+let scripts = readJson(FILES.jobs, {}).scripts || {};   // por conta: versão e hora da última execução do script
 let book = Object.assign({sheets:[], deleted:[]}, readJson(FILES.sheets, {}));
 let sessions = readJson(FILES.sessions, {sessions:[]}).sessions || [];
-const saveJobs = () => writeJson(FILES.jobs, {jobs});
+const saveJobs = () => writeJson(FILES.jobs, {jobs, scripts});
 const saveSheets = () => writeJson(FILES.sheets, book);
 const saveSessions = () => writeJson(FILES.sessions, {sessions});
 const now = () => new Date().toISOString();
@@ -235,7 +239,8 @@ function keyOwner(req){
   for(const u of users) if(sameSecret(key, u.key || "")) found = u;   // percorre todas: o tempo não revela a posição
   return found;
 }
-const me = u => ({id:u.id, email:u.email, name:u.name || "", key:u.key, mail:mailConfigured()});
+const me = u => ({id:u.id, email:u.email, name:u.name || "", key:u.key, mail:mailConfigured(),
+  script: scripts[u.id] ? {...scripts[u.id], min:SCRIPT_MIN} : {versao:null, at:null, min:SCRIPT_MIN}});
 const pub = j => ({id:j.id, status:j.status, createdAt:j.createdAt, updatedAt:j.updatedAt, sentAt:j.sentAt || null,
   error:j.error || null, details:j.details || null, item:j.item});
 
@@ -292,6 +297,13 @@ async function route(req, res){
     const owner = keyOwner(req);
     if(!owner) return send(res, 401, {error:"Chave inválida."});
     if(m === "POST" && p === "/script/claim"){
+      // script antigo não entende tudo o que o app manda: não pega nada e o log da MCC diz o que fazer
+      const versao = parseInt((await readBody(req)).versao, 10) || 0;
+      scripts[owner.id] = {versao, at:now()};
+      if(versao < SCRIPT_MIN){
+        saveJobs();
+        return send(res, 426, {error:"O script instalado na MCC está desatualizado. No SnapADS, aba Planilhas › Sua conta, clique em Copiar script do Google Ads e substitua o código deste script. Os envios continuam na fila e saem na próxima execução."});
+      }
       // pega pendentes na ordem de chegada, sem passar de 50 contas por execução
       const accounts = new Set(), picked = [];
       for(const j of jobs.filter(j => j.owner === owner.id && j.status === "pending").sort((a,b) => a.createdAt.localeCompare(b.createdAt))){
