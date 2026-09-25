@@ -26,7 +26,7 @@ var SNAPADS = {
   key: '__SNAPADS_KEY__'
 };
 // o servidor só entrega envios a partir desta versão (SCRIPT_MIN em server/fila.mjs)
-var VERSAO = 6;
+var VERSAO = 7;
 
 // o upload em massa do Google processa cada arquivo em segundo plano e o Script não tem como
 // perguntar o status dele. Então, depois das campanhas e dos grupos, o script consulta a conta
@@ -318,7 +318,10 @@ function create(item){
     if(!BIDS[c.bid]) throw new Error('Estratégia de lances "' + c.bid + '" não existe nesta versão do script. No SnapADS, copie o script de novo e substitua o da MCC.');
     BIDS[c.bid](camp, c);
     ops.push({campaignOperation:{create:camp}});
-    ops.push({campaignCriterionOperation:{create:{campaign:campaign, location:{geoTargetConstant:geoTarget(c.country)}}}});
+    // um critério por país; "WW" (mundo) fica sem critério, e a campanha vale para todos os países
+    if(c.country !== 'WW') c.country.split(',').forEach(function(pais){
+      ops.push({campaignCriterionOperation:{create:{campaign:campaign, location:{geoTargetConstant:geoTarget(pais)}}}});
+    });
     // sem critério de idioma a campanha vale para todos os idiomas
     if(c.lang && c.lang !== 'all')
       ops.push({campaignCriterionOperation:{create:{campaign:campaign, language:{languageConstant:language(c.lang)}}}});

@@ -196,6 +196,18 @@ input[type=text],input[type=number],input[type=password],input[type=search],sele
 .check.field{flex-direction:row}
 .check input{width:18px;height:18px;accent-color:var(--accent)}
 .hint{font-size:12px;color:var(--muted);grid-column:1/-1;margin:0}
+.acc-row{display:flex;gap:6px}
+.msel{position:relative}
+.msel summary{list-style:none;cursor:pointer;font-size:14px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:8px 28px 8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.msel summary::-webkit-details-marker{display:none}
+.msel summary::after{content:"▾";position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px}
+.field.key .msel summary{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--surface)}
+.msel-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:280px;overflow:auto;padding:4px}
+.msel-list label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer}
+.msel-list label:hover{background:var(--sunk)}
+.msel-list label.world{border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-bottom:4px;font-weight:600}
+.msel-list input{width:16px;height:16px;accent-color:var(--accent);flex:none}
+.acc-row .btn{flex:none;width:38px;padding:0;font-size:18px;line-height:1}
 .packs{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
 .pack{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;font-size:13px}
 .pack span{color:var(--muted);font-family:var(--mono);font-size:12px;width:22px}
@@ -311,7 +323,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <fieldset>
         <legend><span class="dot"></span>Campanha</legend>
         <div class="field full key"><label for="f-product">Nome do produto</label><input type="text" id="f-product"></div>
-        <div class="field full key"><label for="f-country">País da campanha</label><select id="f-country"></select></div>
+        <div class="field full key"><label for="f-country-sum">País da campanha <small>(um ou vários)</small></label><div id="f-country-box"></div></div>
         <div class="field key"><label for="f-currency">Moeda</label><select id="f-currency"></select></div>
         <div class="field key"><label for="f-price">Preço</label><input type="text" id="f-price" inputmode="decimal" placeholder="24.99"></div>
         <div class="field key"><label for="f-guarantee">Garantia (dias)</label><input type="number" id="f-guarantee" min="0" placeholder="30"></div>
@@ -335,7 +347,10 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 
       <fieldset id="sheet-fields">
         <legend>Planilha Google Ads</legend>
-        <div class="field full"><label for="s-account">ID da conta Google Ads</label><input type="text" id="s-account" inputmode="numeric" placeholder="123-456-7890"></div>
+        <div class="field full"><label for="s-account">ID da conta Google Ads</label>
+          <div class="acc-row"><input type="text" id="s-account" inputmode="numeric" placeholder="123-456-7890"><button class="btn" type="button" id="s-acc-add" title="Adicionar outra conta" aria-label="Adicionar outra conta">+</button></div>
+          <div id="s-accounts" style="display:contents"></div>
+        </div>
         <div class="field full"><label for="s-campaign">Campanha</label><input type="text" id="s-campaign"></div>
         <div class="field full"><label for="s-adgroup">Grupo de anúncios</label><input type="text" id="s-adgroup"></div>
         <div class="field full"><label for="s-url">URL final</label><input type="text" id="s-url" inputmode="url" placeholder="https://"></div>
@@ -612,6 +627,46 @@ const COUNTRIES = [
   {id:"DK", name:"Dinamarca", lang:"da", locale:"da-DK", cur:"DKK", tag:"Danmark", geo:"Denmark"},
   {id:"FI", name:"Finlândia", lang:"fi", locale:"fi-FI", cur:"EUR", tag:"Suomi", geo:"Finland"}
 ];
+// "WW" = mundo todo. Vários países ou mundo: os textos não citam país e a campanha mira todos eles
+const WORLD = "WW";
+function countrySel(value, lang){
+  const ids = String(value || "").split(",").filter(Boolean);
+  const world = ids.includes(WORLD);
+  const list = world ? [] : ids.map(id => COUNTRIES.find(c => c.id === id)).filter(Boolean);
+  if(!world && !list.length) list.push(COUNTRIES[0]);
+  const base = list[0] || COUNTRIES.find(c => c.lang === lang) || COUNTRIES[0];
+  const multi = world || list.length > 1;
+  const longest = (world ? COUNTRIES : list).reduce((a, c) => c.tag.length > a.length ? c.tag : a, "");
+  return {id: world ? WORLD : list.map(c => c.id).join(","), ids: list.map(c => c.id), world, multi,
+    name: world ? "Mundo (todos os países)" : list.map(c => c.name).join(", "),
+    short: world ? "Mundo" : list.map(c => c.id).join("/"),
+    tag: multi ? "" : base.tag, locTag: multi ? longest : base.tag,
+    locale: base.locale, cur: base.cur, lang: base.lang,
+    geo: list.map(c => c.geo)};
+}
+// caixa de seleção com "Mundo" + países; o valor fica no campo escondido <id>: "US,UK" ou "WW"
+function countryPicker(id, value){
+  const sel = countrySel(value), on = c => sel.world ? c === WORLD : sel.ids.includes(c);
+  return `<details class="msel" data-msel="${id}"><summary id="${id}-sum" tabindex="0">${esc(sel.name)}</summary><div class="msel-list">
+    <label class="world"><input type="checkbox" id="${id}-cb-${WORLD}" value="${WORLD}" data-country-cb ${on(WORLD) ? "checked" : ""}>Mundo (todos os países)</label>
+    ${COUNTRIES.map(c => `<label><input type="checkbox" id="${id}-cb-${c.id}" value="${c.id}" data-country-cb ${on(c.id) ? "checked" : ""}>${esc(c.name)}</label>`).join("")}
+  </div></details><input type="hidden" id="${id}" value="${esc(sel.id)}">`;
+}
+// Mundo exclui os países e vice-versa; nunca fica vazio
+function pickCountry(cb){
+  const box = cb.closest("[data-msel]"), cbs = [...box.querySelectorAll("[data-country-cb]")];
+  if(cb.value === WORLD && cb.checked) cbs.forEach(x => x.checked = x === cb);
+  else if(cb.checked) cbs.forEach(x => { if(x.value === WORLD) x.checked = false; });
+  if(!cbs.some(x => x.checked)) cb.checked = true;
+  const sel = countrySel(cbs.filter(x => x.checked).map(x => x.value).join(","));
+  $(box.dataset.msel).value = sel.id;
+  box.querySelector("summary").textContent = sel.name;
+  return sel;
+}
+document.addEventListener("click", e => {
+  // clicar fora fecha a lista
+  document.querySelectorAll("details.msel[open]").forEach(d => { if(!d.contains(e.target)) d.open = false; });
+});
 const CURRENCIES = ["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK"];
 // estratégias de lance da campanha nova: valor guardado (nome no Google Ads) → rótulo na tela
 const BIDS = [["Maximize clicks","Maximizar cliques"],["Maximize Conversions","Maximizar conversões"],["Target CPA","CPA desejado"],
@@ -1294,8 +1349,9 @@ function fill(tpl, v, extra){
     if(s[0] === "~" && !v.g) return null;   // "sem risco" só com garantia informada
     s = s.slice(1);
   }
-  for(const k of ["d","m","g","pr"]) if(s.includes("{"+k+"}") && !v[k]) return null;
+  for(const k of ["d","m","g","pr","c"]) if(s.includes("{"+k+"}") && !v[k]) return null;   // c vazio: vários países ou mundo
   if(s.includes("{LS}") && !v.loc) return null;
+  if(s.includes("{LC}") && !v.loc && !v.c) return null;
   s = s.replace(/\{(\w+)\}/g,(_,k)=> {
     if(extra && k in extra) return extra[k];
     if(k === "LC") return v.loc ? LOC_COUNTRY : v.c;
@@ -1454,11 +1510,11 @@ function shortTemplates(dict){
 }
 function generate(f, seed){
   const dict = L[f.lang];
-  const country = COUNTRIES.find(c => c.id === f.country) || COUNTRIES[0];
+  const country = countrySel(f.country, f.lang);
   let [t, tl] = dict.types[f.type] || ["",""];
   const product = f.product.trim() || "Product";
   if(t && product.toLowerCase().includes(t.toLowerCase())){ t = ""; tl = ""; }
-  LOC_TAG = country.tag;
+  LOC_TAG = country.locTag;
   const units = dict.units[f.type] || dict.units.ecommerce;
   const v = {
     p: product, t, tl, c: country.tag,
@@ -1556,7 +1612,7 @@ let seed = 0;
 
 function esc(s){ return String(s ?? "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
 function opt(sel, pairs){ sel.innerHTML = pairs.map(([v,t]) => `<option value="${v}">${esc(t)}</option>`).join(""); }
-opt($("f-country"), COUNTRIES.map(c => [c.id, c.name]));
+$("f-country-box").innerHTML = countryPicker("f-country", "US");
 opt($("f-currency"), CURRENCIES.map(c => [c,c]));
 opt($("f-lang"), Object.entries(LANGS));
 opt($("s-bid"), BIDS);
@@ -1595,7 +1651,7 @@ function readRaw(){
     official:$("f-official").checked, loc:$("f-loc").checked, packs};
 }
 function writeRaw(r){
-  $("f-product").value = r.product; $("f-country").value = r.country; $("f-currency").value = r.currency;
+  $("f-product").value = r.product; $("f-country-box").innerHTML = countryPicker("f-country", r.country); $("f-currency").value = r.currency;
   $("f-price").value = r.price; $("f-guarantee").value = r.guarantee; $("f-shipping").value = r.shipping;
   $("f-discount").value = r.discount; $("f-money").value = r.money; $("f-type").value = r.type;
   $("f-lang").value = r.lang; $("f-sitelinks").value = r.sitelinks; $("f-pricext").value = r.pricext;
@@ -1671,7 +1727,7 @@ function render(){
 
   const typeName = (TYPES.find(t => t[0] === f.type) || ["",""])[1];
   const chips = [
-    ["Produto", r.v.p], ["País", r.country.name], ["Idioma", f.lang], ["Tipo", typeName], ["Moeda", f.currency],
+    ["Produto", r.v.p], [r.country.multi && !r.country.world ? "Países" : "País", r.country.name], ["Idioma", f.lang], ["Tipo", typeName], ["Moeda", f.currency],
     ["Preço", r.v.pr || "—"], ["Desconto", r.v.d ? r.v.d+"% Off" : "—"], ["Desconto em valor", r.v.m || "não tem"],
     ["Garantia", r.v.g ? r.v.g+" dias" : "—"], ["Frete grátis", f.shipping ? "Sim" : "Não"],
     ["Sitelinks", f.sitelinks], ["Ext. de preço", f.pricext || "nenhuma"]
@@ -1735,7 +1791,7 @@ function render(){
     </ul></div></section>`;
 
   $("results").innerHTML = html;
-  $("s-campaign").placeholder = r.v.p + " - " + r.country.id;
+  $("s-campaign").placeholder = r.v.p + " - " + r.country.short;
   $("s-adgroup").placeholder = r.v.p;
   // vazio, o item da promoção vem da seção "Extensões de promoção" do gerador
   $("s-promo-item").placeholder = (r.promos[0] || {}).item || (r.v.p.length <= 20 ? r.v.p : "");
@@ -1859,9 +1915,10 @@ $("form").addEventListener("input", e => {
     book.fields = readSheetFields(); saveSheet();
     return;
   }
-  if(e.target.id === "f-country"){
-    const c = COUNTRIES.find(x => x.id === e.target.value);
-    if(c){ $("f-lang").value = c.lang; $("f-currency").value = c.cur; }
+  if(e.target.matches("[data-country-cb]") && e.target.closest("#f-country-box")){
+    const before = $("f-country").value.split(",")[0], sel = pickCountry(e.target);
+    // idioma e moeda seguem o primeiro país; com mundo, ficam como estão
+    if(!sel.world && sel.ids[0] !== before){ $("f-lang").value = sel.lang; $("f-currency").value = sel.cur; }
   }
   if(e.target.id === "f-pricext") renderPacks(+e.target.value, readRaw().packs);
   seed = 0;
@@ -1919,14 +1976,33 @@ function touch(p){ p.updatedAt = new Date().toISOString(); markDirty(p.id); save
 function readSheetFields(){
   const o = {create:$("s-create").checked, promo:$("s-promo").checked};
   for(const k of SHEET_FIELDS) o[k] = $("s-"+k).value.trim();
+  o.accounts = [...document.querySelectorAll("#s-accounts input")].map(i => i.value.trim());
   return o;
 }
 function writeSheetFields(o){
   for(const k of SHEET_FIELDS) if(o[k]) $("s-"+k).value = o[k];
+  $("s-accounts").innerHTML = "";
+  (o.accounts || []).forEach(a => addAccountField(a));
   $("s-create").checked = !!o.create;
   $("s-promo").checked = !!o.promo;
   toggleCreate(); togglePromo("s-");
 }
+// contas extras: o mesmo anúncio vai para cada uma delas
+function addAccountField(value){
+  const n = document.querySelectorAll("#s-accounts .acc-row").length + 2;
+  const row = document.createElement("div");
+  row.className = "acc-row";
+  row.innerHTML = `<input type="text" id="s-account-${uid()}" inputmode="numeric" placeholder="123-456-7890" aria-label="ID da conta ${n}"><button class="btn" type="button" data-acc-del title="Remover esta conta" aria-label="Remover esta conta">−</button>`;
+  row.querySelector("input").value = value || "";
+  $("s-accounts").append(row);
+  return row.querySelector("input");
+}
+$("s-acc-add").addEventListener("click", () => { addAccountField().focus(); book.fields = readSheetFields(); saveSheet(); });
+$("s-accounts").addEventListener("click", e => {
+  if(!e.target.closest("[data-acc-del]")) return;
+  e.target.closest(".acc-row").remove();
+  book.fields = readSheetFields(); saveSheet();
+});
 // ao ligar a promoção, parte do desconto e da moeda que já estão no gerador
 function prefillPromo(){
   if($("s-promo-value").value) return;
@@ -2000,6 +2076,9 @@ function sheetAdd(){
   const stop = (msg, id) => { toast(msg); if(id) $(id).focus(); };
   if(!/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(s.url)) return stop("Preencha a URL final, começando com https://", "s-url");
   if(s.account && !accountId(s.account)) return stop("O ID da conta tem 10 dígitos, como 123-456-7890.", "s-account");
+  const extra = [...document.querySelectorAll("#s-accounts input")].find(i => i.value.trim() && !accountId(i.value));
+  if(extra){ toast("O ID da conta tem 10 dígitos, como 123-456-7890."); return extra.focus(); }
+  const accounts = [...new Set([s.account].concat(s.accounts).filter(Boolean).map(accountId))];
   if(s.create && !(parseNum(s.budget) > 0)) return stop("Preencha o orçamento diário da campanha.", "s-budget");
   if(s.create && s.bid === "Manual CPC" && !(parseNum(s.cpc) > 0)) return stop("Com CPC manual, informe o CPC máximo do grupo.", "s-cpc");
   if(s.create && s.bid === "Target CPA" && !(parseNum(s.cpa) > 0)) return stop("Informe o CPA desejado, o custo por conversão na moeda da conta: 25.00", "s-cpa");
@@ -2021,20 +2100,20 @@ function sheetAdd(){
   if(long) return stop(`Passou do limite: "${long[0]}"`);
 
   const item = {
-    account: accountId(s.account),
+    account: accounts[0] || "",
     product: m.v.p, country: m.country.id,
     campaign: s.campaign || $("s-campaign").placeholder,
     adgroup: s.adgroup || $("s-adgroup").placeholder,
     url: s.url,
     path1: s.path1.replace(/\s+/g,"-"), path2: s.path2.replace(/\s+/g,"-"),
-    create: s.create ? bidFields({budget:parseNum(s.budget), bid:s.bid, lang:s.lang || "all", geo:m.country.geo, country:m.country.id,
+    create: s.create ? bidFields({budget:parseNum(s.budget), bid:s.bid, lang:s.lang || "all", country:m.country.id,
       status: s.status === "ENABLED" ? "ENABLED" : "PAUSED"}, s) : null,
     headlines, descs, keywords, promo,
     sitelinks: m.sitelinks.map((_,i) => [0,1,2].map(j => val(`o-s-${i}-${j}`))).filter(g => g[0]),
     callouts: m.callouts.map((_,i) => val("o-c-"+i)).filter(Boolean),
     snippets: m.snippets.map((_,i) => val("o-n-"+i)).filter(Boolean)
   };
-  openPick(item);
+  openPick(item, {accounts});
 }
 const sameAd = (a, b) => (a.account || "") === (b.account || "") && a.campaign === b.campaign && a.adgroup === b.adgroup && a.headlines.join() === b.headlines.join() && a.descs.join() === b.descs.join();
 
@@ -2045,15 +2124,17 @@ const suggestName = () => { let n = book.sheets.length + 1; while(book.sheets.so
 const nameTaken = (name, except) => book.sheets.some(x => x !== except && x.name.toLowerCase() === name.toLowerCase());
 function openPick(item, opts = {}){
   const mode = opts.mode || "add", from = opts.from || null;
-  picking = {item, mode, from, index:opts.index};
+  // várias contas: sai uma cópia do anúncio para cada uma
+  const items = (opts.accounts || []).length > 1 ? opts.accounts.map(a => ({...item, account:a})) : [item];
+  picking = {item, items, mode, from, index:opts.index};
   const c = mode === "add" ? cur() : null;
   $("pick-title").textContent = {add:"Adicionar à planilha", move:"Mover para outra planilha", copy:"Copiar para uma planilha"}[mode];
   $("pick-ok").textContent = {add:"Adicionar", move:"Mover", copy:"Copiar"}[mode];
-  $("pick-sum").textContent = `${item.campaign} › ${item.adgroup}${item.account ? " · conta " + item.account : ""}`;
+  $("pick-sum").textContent = `${item.campaign} › ${item.adgroup}${items.length > 1 ? ` · ${items.length} contas: ${items.map(i => i.account).join(", ")}` : item.account ? " · conta " + item.account : ""}`;
   const options = book.sheets.filter(p => !(mode === "move" && p === from));
   $("pick-list").innerHTML = options.map((p, k) => `<label class="pick-opt">
       <input type="radio" name="pick" value="${p.id}" ${(c ? p.id === c.id : k === 0) ? "checked" : ""}>
-      <span><b>${esc(p.name)}${p === from ? " (esta planilha)" : ""}</b><small>${plural(p.items.length, "anúncio", "anúncios")}${p !== from && p.items.some(i => sameAd(i, item)) ? " · já tem este anúncio" : ""}</small></span>
+      <span><b>${esc(p.name)}${p === from ? " (esta planilha)" : ""}</b><small>${plural(p.items.length, "anúncio", "anúncios")}${p !== from && p.items.some(i => items.some(x => sameAd(i, x))) ? " · já tem este anúncio" : ""}</small></span>
     </label>`).join("") + `<label class="pick-opt">
       <input type="radio" name="pick" value="" ${options.length ? "" : "checked"}>
       <span><b>Nova planilha</b><input type="text" id="pick-name" maxlength="80" placeholder="${esc(suggestName())}" autocomplete="off"></span>
@@ -2063,13 +2144,14 @@ function openPick(item, opts = {}){
 }
 function confirmPick(){
   if(!picking) return;
-  const {item, mode, from, index} = picking;
+  const {item, items, mode, from, index} = picking;
   const sel = $("pick").querySelector("input[name=pick]:checked");
   let p;
   if(sel && sel.value){
     p = book.sheets.find(x => x.id === sel.value);
     // copiar para a própria planilha é o jeito de fazer uma variação para editar
-    if(p !== from && p.items.some(i => sameAd(i, item))) return toast(`Esse anúncio já está na planilha "${p.name}".`);
+    const dup = items.find(x => p !== from && p.items.some(i => sameAd(i, x)));
+    if(dup) return toast(`Esse anúncio já está na planilha "${p.name}"${items.length > 1 ? ` para a conta ${dup.account}` : ""}.`);
   }else{
     const name = $("pick-name").value.trim() || suggestName();
     if(nameTaken(name)) return toast("Já existe uma planilha com esse nome.");
@@ -2080,15 +2162,17 @@ function confirmPick(){
     from.items.splice(index, 1); touch(from);
     p.items.push(item);
   }else{
-    const copy = JSON.parse(JSON.stringify(item));
-    delete copy.sentAt; delete copy.jobId; delete copy.editedAt;
-    p.items.push({...copy, addedAt:t});
+    for(const it of items){
+      const copy = JSON.parse(JSON.stringify(it));
+      delete copy.sentAt; delete copy.jobId; delete copy.editedAt;
+      p.items.push({...copy, addedAt:t});
+    }
   }
   touch(p);
   if(mode === "add") book.active = p.id;
   picking = null; $("pick").close();
   renderSheet();
-  toast({add:`Adicionado à planilha "${p.name}"`, move:`Movido para "${p.name}"`, copy:`Copiado para "${p.name}"`}[mode]);
+  toast({add:items.length > 1 ? `${items.length} anúncios (um por conta) adicionados à planilha "${p.name}"` : `Adicionado à planilha "${p.name}"`, move:`Movido para "${p.name}"`, copy:`Copiado para "${p.name}"`}[mode]);
 }
 $("pick").addEventListener("submit", e => { e.preventDefault(); confirmPick(); });
 $("pick").addEventListener("click", e => { if(e.target.closest("[data-pick-close]") || e.target === $("pick")) $("pick").close(); });
@@ -2154,7 +2238,7 @@ function openEdit(p, index){
       ${efield("e-cpc", "CPC máximo (CPC manual)", c.cpc != null ? String(c.cpc) : "")}
       ${efield("e-cpa", "CPA desejado", c.cpa != null ? String(c.cpa) : "")}
       ${efield("e-roas", "ROAS desejado (%)", c.roas != null ? String(c.roas) : "")}
-      ${efield("e-country", "País", country, {select:COUNTRIES.map(x => [x.id, x.name])})}
+      <div class="efield"><label for="e-country-sum">Países</label>${countryPicker("e-country", country)}</div>
       ${efield("e-status", "Como a campanha sobe", c.status === "ENABLED" ? "ENABLED" : "PAUSED", {select:[["PAUSED","Pausada (você ativa depois)"],["ENABLED","Ativa, já veiculando"]]})}
       ${efield("e-lang", "Idioma da campanha", c.lang || "all", {select:campLangs()})}
     </div>
@@ -2175,7 +2259,7 @@ function openEdit(p, index){
       ${efield("e-promo-occasion", "Ocasião (opcional)", pr.occasion || "", {select:OCCASIONS})}
       ${efield("e-promo-type", "Tipo de promoção", pr.type || "PERCENT", {select:PROMO_TYPES})}
       ${efield("e-promo-value", "Desconto (%)", pr.value != null ? String(pr.value) : "")}
-      ${efield("e-promo-currency", "Moeda", pr.currency || COUNTRIES.find(x => x.id === country)?.cur || "USD", {select:CURRENCIES.map(c => [c,c])})}
+      ${efield("e-promo-currency", "Moeda", pr.currency || COUNTRIES.find(x => x.id === country.split(",")[0])?.cur || "USD", {select:CURRENCIES.map(c => [c,c])})}
       ${efield("e-promo-item", "Item (até 20 caracteres)", pr.item || "", {max:20})}
       ${efield("e-promo-details", "Detalhes da promoção", pr.details || "NONE", {select:PROMO_DETAILS})}
       ${efield("e-promo-over", "Pedidos acima de", pr.over != null ? String(pr.over) : "")}
@@ -2227,19 +2311,19 @@ function saveEdit(){
   let create = null;
   if($("e-create").checked){
     const budget = parseNum(v("e-budget")), bid = v("e-bid");
-    const country = COUNTRIES.find(x => x.id === v("e-country"));
+    const country = countrySel(v("e-country"));
     if(!(budget > 0)) errs.push("Informe o orçamento diário da campanha.");
     if(bid === "Manual CPC" && !(parseNum(v("e-cpc")) > 0)) errs.push("Com CPC manual, informe o CPC máximo.");
     if(bid === "Target CPA" && !(parseNum(v("e-cpa")) > 0)) errs.push("Informe o CPA desejado.");
     if(bid === "Target ROAS" && !(parseNum(v("e-roas")) >= 1)) errs.push("Informe o ROAS desejado em %, por exemplo 400.");
-    create = bidFields({budget, bid, lang:v("e-lang"), geo:country.geo, country:country.id,
+    create = bidFields({budget, bid, lang:v("e-lang"), country:country.id,
       status: v("e-status") === "ENABLED" ? "ENABLED" : "PAUSED"}, {cpc:v("e-cpc"), cpa:v("e-cpa"), roas:v("e-roas")});
   }
   let promo = null;
   if($("e-promo").checked){
     const d = k => /^\d{4}-\d{2}-\d{2}$/.test(v("e-promo-" + k)) || !v("e-promo-" + k);
     if(!d("start") || !d("end")) errs.push("Datas da promoção no formato AAAA-MM-DD, por exemplo 2026-11-30.");
-    const r = readPromo(k => v("e-promo-" + k), (old.promo && old.promo.lang) || (COUNTRIES.find(x => x.id === itemCountry(old)) || {}).lang || "en");
+    const r = readPromo(k => v("e-promo-" + k), (old.promo && old.promo.lang) || (COUNTRIES.find(x => x.id === itemCountry(old).split(",")[0]) || {}).lang || "en");
     if(r.err) errs.push(r.err); else promo = r.promo;
   }
   if(errs.length){
@@ -2258,6 +2342,7 @@ function saveEdit(){
 }
 $("edit-dlg").addEventListener("submit", e => { e.preventDefault(); saveEdit(); });
 $("edit-dlg").addEventListener("change", e => {
+  if(e.target.matches("[data-country-cb]")) pickCountry(e.target);
   if(e.target.id === "e-create") $("e-create-box").hidden = !e.target.checked;
   if(e.target.id.startsWith("e-promo")) togglePromo("e-");
 });
@@ -2298,11 +2383,11 @@ function sheetFiles(p){
       rows: uniq(created.map(i => [i.campaign,"Search",i.create.status === "ENABLED" ? "Enabled" : "Paused",String(Math.round(i.create.budget * 100) / 100),
         CSV_BID[i.create.bid] || i.create.bid,"",i.create.lang === "all" ? "" : i.create.lang,"Google Search","No"]
         .concat(created.some(x => x.create.cpa) ? [i.create.cpa ? String(i.create.cpa) : ""] : [], created.some(x => x.create.roas) ? [i.create.roas ? i.create.roas + "%" : ""] : [])), r => [r[0]])},
-    // o modelo de campanha não leva país; sem isso a campanha miraria o mundo todo.
-    // Vai no modelo oficial "Create New Location(s)", logo depois da campanha
+    // o modelo de campanha não leva país; sem isso a campanha miraria o mundo todo (que é o que "Mundo" quer).
+    // Vai no modelo oficial "Create New Location(s)", logo depois da campanha: uma linha por país
     {slug:"localizacao", label:"Localização",
       head:["Campaign","Location"],
-      rows: uniq(created.filter(i => i.create.geo).map(i => [i.campaign, i.create.geo]), r => [r[0]])},
+      rows: uniq(created.flatMap(i => campGeos(i.create).map(g => [i.campaign, g])), r => [r[0], r[1]])},
     {slug:"grupos", label:"Grupos de anúncios",
       head:["Action","Campaign","Ad group","Status"],
       rows: uniq(created.map(i => ["Add",i.campaign,i.adgroup,"Enabled"]), r => [r[1],r[2]])},
@@ -2382,6 +2467,8 @@ const ui = {q:"", sort:"recent", showKey:false};
 const fmtDate = iso => iso ? new Date(iso).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"}) : "—";
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const route = () => { const m = location.hash.match(/^#planilhas(?:\/([\w-]+))?/); return m ? {view:"sheets", id:m[1] || null} : {view:"gen"}; };
+// nomes de localização do Google; itens antigos guardavam um só em create.geo
+const campGeos = c => c.country ? countrySel(c.country).geo : c.geo ? [c.geo] : [];
 const itemCountry = i => i.country || (i.create && (i.create.country || (COUNTRIES.find(c => c.geo === i.create.geo) || {}).id)) || "";
 
 // o script da MCC avisa a versão a cada execução; antigo não pega envios até ser copiado de novo
@@ -2455,7 +2542,7 @@ function sheetStats(p){
   const sent = p.items.filter(i => i.sentAt).length;
   return {sent, unsent:p.items.length - sent,
     accounts:[...new Set(p.items.map(i => i.account).filter(Boolean))],
-    countries:[...new Set(p.items.map(itemCountry).filter(Boolean))],
+    countries:[...new Set(p.items.flatMap(i => itemCountry(i).split(",")).filter(Boolean).map(id => id === WORLD ? "Mundo" : id))],
     products:[...new Set(p.items.map(i => i.product).filter(Boolean))]};
 }
 function sheetCards(){
@@ -2520,7 +2607,7 @@ function adBody(i){
   const c = i.create;
   return `<div class="ad-body">
     <div><h4>Destino</h4><p>${esc(i.url)}${i.path1 ? ` · /${esc(i.path1)}${i.path2 ? "/" + esc(i.path2) : ""}` : ""}</p>
-      <p>${c ? `Cria a campanha ${c.status === "ENABLED" ? "<b style=\"color:var(--over)\">ativa</b>" : "pausada"}: orçamento ${esc(String(c.budget))}/dia · ${esc(bidName(c.bid))}${c.cpc ? ` · CPC ${esc(String(c.cpc))}` : ""}${c.cpa ? ` · CPA ${esc(String(c.cpa))}` : ""}${c.roas ? ` · ROAS ${esc(String(c.roas))}%` : ""} · ${esc(itemCountry(i))} · ${esc(langName(c.lang))}` : "Campanha e grupo já existentes"}</p>${i.promo ? `<p>Promoção: ${esc(promoText(i.promo))}</p>` : ""}</div>
+      <p>${c ? `Cria a campanha ${c.status === "ENABLED" ? "<b style=\"color:var(--over)\">ativa</b>" : "pausada"}: orçamento ${esc(String(c.budget))}/dia · ${esc(bidName(c.bid))}${c.cpc ? ` · CPC ${esc(String(c.cpc))}` : ""}${c.cpa ? ` · CPA ${esc(String(c.cpa))}` : ""}${c.roas ? ` · ROAS ${esc(String(c.roas))}%` : ""} · ${esc(countrySel(itemCountry(i)).short)} · ${esc(langName(c.lang))}` : "Campanha e grupo já existentes"}</p>${i.promo ? `<p>Promoção: ${esc(promoText(i.promo))}</p>` : ""}</div>
     ${pinnedList(i.headlines)}
     ${list("Descrições", i.descs, true)}
     ${list("Palavras-chave", kw)}
@@ -2920,7 +3007,7 @@ $("btn-sheet-add").addEventListener("click", sheetAdd);
    Aparecem ao clicar para digitar (e ao passar o mouse): o que colocar em cada campo. */
 const TIPS = {
   "f-product":"Nome do produto como deve aparecer no anúncio, por exemplo <code>ResQVac</code>. Ele entra em 10 títulos; nomes curtos cabem em mais modelos.",
-  "f-country":"País onde a campanha vai rodar. Preenche sozinho o idioma e a moeda, e é o país usado ao criar a campanha.",
+  "f-country":"Países onde a campanha vai rodar. Marque um ou vários, ou <b>Mundo</b> para todos os países. O primeiro marcado preenche o idioma e a moeda. Com mais de um país (ou Mundo), os textos não citam o nome do país; ligue a <b>inserção de local</b> para o Google pôr o país de quem vê.",
   "f-currency":"Moeda dos preços e descontos em valor. Muda sozinha com o país, mas dá para trocar.",
   "f-price":"Preço de venda, só o número: <code>24.99</code> ou <code>24,99</code>. Vazio, os textos com preço não aparecem.",
   "f-guarantee":"Dias de garantia de reembolso, por exemplo <code>30</code>. Vazio, não aparece texto de garantia nem de \"sem risco\".",
@@ -2933,7 +3020,7 @@ const TIPS = {
   "f-pricext":"Quantos itens de extensão de preço gerar. Para cada um, informe quantidade e preço do pacote.",
   "f-official":"Marque só se você é o dono da marca ou revendedor autorizado. Afiliado que se passa por site oficial pode ter a conta suspensa.",
   "f-loc":"Troca o nome do país por <code>{LOCATION(Country)}</code>, que o Google preenche com o país de quem vê o anúncio.",
-  "s-account":"ID da conta do Google Ads onde o anúncio vai ser criado, no formato <code>123-456-7890</code>. Fica no topo do Google Ads, ao lado do nome da conta, e precisa estar dentro da sua MCC.",
+  "s-account":"ID da conta do Google Ads onde o anúncio vai ser criado, no formato <code>123-456-7890</code>. Fica no topo do Google Ads, ao lado do nome da conta, e precisa estar dentro da sua MCC. Use o <b>+</b> para mais contas: o mesmo anúncio entra na planilha uma vez para cada conta.",
   "s-campaign":"Nome da campanha. Vazio, vira <code>Produto - PAÍS</code>. Se ela já existe na conta, escreva igualzinho, com as mesmas maiúsculas.",
   "s-adgroup":"Nome do grupo de anúncios dentro da campanha. Vazio, vira o nome do produto.",
   "s-url":"Página para onde o anúncio leva, começando com <code>https://</code>. Os sitelinks usam a mesma página.",
@@ -2964,7 +3051,6 @@ const TIPS = {
   "name-input":"Nome para reconhecer a planilha depois, por exemplo <code>Lançamento EUA</code> ou <code>Cliente X – Setembro</code>.",
   "pick-name":"Nome da planilha nova, por exemplo <code>Lançamento EUA</code>. Vazio, vira \"Planilha N\".",
   "e-product":"Nome do produto, só para identificar o anúncio aqui. Não muda os textos.",
-  "e-country":"País da campanha nova. Define a localização e a moeda no Google Ads.",
   "e-lang":"Idioma de <b>quem vai ver</b> a campanha nova. <b>Todos os idiomas</b> é o padrão e não restringe ninguém.",
   "e-sitelinks":"Um sitelink por linha: <code>Título | Linha 1 | Linha 2</code>. Título até 25 caracteres, linhas até 35. As duas linhas vão juntas ou nenhuma. O link de cada um é a URL final com <code>#1</code>, <code>#2</code>… na ordem das linhas.",
   "e-callouts":"Uma frase curta por linha, até 25 caracteres: <code>Frete Grátis</code>, <code>Pagamento Seguro</code>.",
@@ -2974,12 +3060,17 @@ const TIPS = {
 // campos do editor que valem o mesmo que no formulário
 ["account","campaign","adgroup","url","path1","path2","create","budget","bid","cpc","cpa","roas","status","promo"].concat(PROMO_KEYS.map(k => "promo-" + k)).forEach(k => TIPS["e-" + k] = TIPS["s-" + k]);
 // no editor os três ficam sempre à vista: cada um diz com qual estratégia vale
+TIPS["e-account"] = TIPS["e-account"].replace(/ Use o <b>\+<\/b>.*$/, "");
+TIPS["e-country"] = "Países da campanha nova. Marque um ou vários, ou <b>Mundo</b> para todos os países. Cada país vira uma localização no Google Ads.";
 TIPS["e-cpa"] += " Só vale com a estratégia <b>CPA desejado</b>.";
 TIPS["e-roas"] += " Só vale com a estratégia <b>ROAS desejado</b>.";
 function tipFor(el){
   const id = el.id || "";
   if(TIPS[id]) return TIPS[id];
   const pre = [
+    [/^s-account-/, "Outra conta que também recebe este anúncio, no formato <code>123-456-7890</code>. O <b>−</b> remove."],
+    [/^f-country-cb-/, TIPS["f-country"]],
+    [/^e-country-cb-/, TIPS["e-country"]],
     [/^f-pq-/, "Quantos itens vêm nesse pacote, por exemplo <code>3</code> para \"3 frascos\"."],
     [/^f-pp-/, "Preço total desse pacote, só o número: <code>59.90</code>."],
     [/^e-h-/, `Título do anúncio, até ${LIMITS.h} caracteres. O Google combina os títulos entre si, então cada um precisa fazer sentido sozinho e não pode repetir outro.`],

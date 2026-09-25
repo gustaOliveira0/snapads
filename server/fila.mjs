@@ -40,7 +40,7 @@ const MAX_JOBS = 2000, MAX_SHEETS = 300, MAX_SHEET_ITEMS = 500, MAX_ACCOUNTS = 5
 const HOUR = 3600e3, DAY = 24 * HOUR;
 // versão mínima do script da MCC; suba junto com VERSAO em google-ads/snapads-google-ads.js
 // sempre que o script precisar entender algo novo que o app manda
-const SCRIPT_MIN = 6;
+const SCRIPT_MIN = 7;
 const SESSION_SHORT = 12 * HOUR, SESSION_LONG = 30 * DAY;
 
 /* ---------- Dados ---------- */
@@ -143,7 +143,8 @@ function cleanItem(it){
     const c = it.create;
     if(!BIDS.includes(c.bid)) throw new Error("Lances: opção inválida.");
     if(c.lang !== "all" && !LANGS.includes(c.lang)) throw new Error("Idioma inválido.");   // "all" = todos os idiomas
-    if(!/^[A-Z]{2}$/.test(c.country || "")) throw new Error("País inválido.");
+    // "US", vários "US,UK" ou "WW" = mundo todo
+    if(!/^(WW|[A-Z]{2}(,[A-Z]{2}){0,49})$/.test(c.country || "")) throw new Error("País inválido.");
     out.create = {budget: num(c.budget, 0.01, 1e6, "Orçamento"), bid: c.bid, lang: c.lang, country: c.country,
       cpc: c.cpc === "" || c.cpc == null ? null : num(c.cpc, 0.01, 1e4, "CPC máximo"),
       cpa: c.bid === "Target CPA" ? num(c.cpa, 0.01, 1e6, "CPA desejado") : null,
