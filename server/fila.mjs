@@ -40,7 +40,7 @@ const MAX_JOBS = 2000, MAX_SHEETS = 300, MAX_SHEET_ITEMS = 500, MAX_ACCOUNTS = 5
 const HOUR = 3600e3, DAY = 24 * HOUR;
 // versão mínima do script da MCC; suba junto com VERSAO em google-ads/snapads-google-ads.js
 // sempre que o script precisar entender algo novo que o app manda
-const SCRIPT_MIN = 7;
+const SCRIPT_MIN = 8;
 const SESSION_SHORT = 12 * HOUR, SESSION_LONG = 30 * DAY;
 
 /* ---------- Dados ---------- */
@@ -87,7 +87,9 @@ setInterval(() => { const t = Date.now(); for(const [k, v] of hits){ if(!v.some(
 
 /* ---------- Validação ---------- */
 const BIDS = ["Maximize clicks", "Maximize Conversions", "Target CPA", "Maximize conversion value", "Target ROAS", "Manual CPC"];
-const LANGS = ["en","pt","es","fr","de","it","nl","sv","da","fi"];
+const LANGS = ["en","pt","es","fr","de","it","nl","sv","da","fi","no","ja","zh_TW","iw"];
+// cabeçalho "Tipos" do snippet estruturado, no idioma do anúncio (lista oficial do Google)
+const SNIP_HEADERS = ["Types","Tipos","Typen","Tipi","Typer","Tyypit","タイプ","類型","סוגים"];
 const MATCH = ["BROAD","PHRASE","EXACT"];
 function str(v, max, name, {min = 0} = {}){
   if(typeof v !== "string") throw new Error(`${name}: precisa ser texto.`);
@@ -131,6 +133,7 @@ function cleanItem(it){
     }),
     callouts: list(it.callouts, 20, "Callout", (x,n) => str(x, 25, n, {min:1})),
     snippets: list(it.snippets, 10, "Snippet", (x,n) => str(x, 25, n, {min:1})),
+    snipHeader: SNIP_HEADERS.includes(it.snipHeader) ? it.snipHeader : "Types",
     keywords: list(it.keywords, 200, "Palavra-chave", (k,n) => {
       if(!k || typeof k !== "object") throw new Error(`${n}: formato inválido.`);
       if(!MATCH.includes(k.match)) throw new Error(`${n}: correspondência inválida.`);

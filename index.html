@@ -190,6 +190,7 @@ legend .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 textarea{resize:vertical;font-family:var(--mono);font-size:13px;line-height:1.5}
 .hint code{font-family:var(--mono);font-size:11px}
 .field.key label::after{content:"***";color:var(--accent);margin-left:4px;font-family:var(--mono);font-size:11px}
+input[type=text],textarea{unicode-bidi:plaintext}   /* hebraico da direita para a esquerda */
 input[type=text],input[type=number],input[type=password],input[type=search],select,textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:8px 10px;width:100%;min-width:0}
 .field.key input,.field.key select{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--surface)}
 .check{display:flex;align-items:center;gap:8px;font-size:14px;padding:8px 0}
@@ -208,9 +209,6 @@ input[type=text],input[type=number],input[type=password],input[type=search],sele
 .msel-list label.world{border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-bottom:4px;font-weight:600}
 .msel-list input{width:16px;height:16px;accent-color:var(--accent);flex:none}
 .acc-row .btn{flex:none;width:38px;padding:0;font-size:18px;line-height:1}
-.packs{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
-.pack{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;font-size:13px}
-.pack span{color:var(--muted);font-family:var(--mono);font-size:12px;width:22px}
 
 .results{display:flex;flex-direction:column;gap:18px;min-width:0}
 .summary{display:flex;flex-wrap:wrap;gap:6px}
@@ -337,8 +335,6 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
         <div class="field"><label for="f-type">Tipo de produto</label><select id="f-type"></select></div>
         <div class="field"><label for="f-lang">Idioma</label><select id="f-lang"></select></div>
         <div class="field"><label for="f-sitelinks">Sitelinks</label><select id="f-sitelinks"></select></div>
-        <div class="field"><label for="f-pricext">Extensões de preço</label><select id="f-pricext"></select></div>
-        <div class="packs" id="packs"></div>
         <label class="check field full" for="f-official"><input type="checkbox" id="f-official">Usar termos "site oficial"</label>
         <p class="hint">Marque só se você é o dono da marca ou revendedor autorizado. Fazer o usuário acreditar que você é o site oficial é violação grave, com suspensão sem aviso. <a href="https://support.google.com/adspolicy/answer/15938071" target="_blank" rel="noopener">Ver política</a></p>
         <label class="check field full" for="f-loc"><input type="checkbox" id="f-loc">Usar inserção de local {LOCATION}</label>
@@ -498,7 +494,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <li><b>Guarde numa planilha.</b> Clique em <b>Adicionar à planilha</b> e escolha em qual: uma que já existe, ou <b>Nova planilha</b> com o nome que quiser (por exemplo, "Lançamento EUA" ou "Cliente X"). Gere o próximo anúncio e adicione de novo, na mesma planilha ou em outra.</li>
       <li><b>Envie a planilha.</b> Na aba <b>Planilhas</b>, abra a planilha e clique em <b>Enviar N para o Google Ads</b>. Vão só os anúncios ainda não enviados, e você escolhe entre <b>criação direta</b> e <b>subir a planilha</b> (abaixo). Em até 1 hora está tudo criado, e a lista de envios se atualiza sozinha a cada minuto enquanto houver algo pendente.</li>
       <li><b>Ou envie tudo de uma vez.</b> No painel da aba <b>Planilhas</b>, o botão <b>Enviar tudo</b> manda os anúncios não enviados de todas as planilhas juntos. Se a mesma campanha estiver com orçamento, lance, idioma, país ou status diferentes em dois anúncios, o SnapADS avisa e não envia até você deixar igual. No modo planilha, o script só sobe os grupos depois de ver as campanhas na conta, e só sobe os anúncios depois de ver os grupos. No fim, mostra quantos anúncios confirmou.</li>
-      <li><b>Ative.</b> Na conta, confira localização, idioma, orçamento e palavras-chave e só então ative a campanha. A promoção vai se você marcar <b>Adicionar promoção à campanha</b>; extensões de preço não vão no envio: copie essa seção à mão.</li>
+      <li><b>Ative.</b> Na conta, confira localização, idioma, orçamento e palavras-chave e só então ative a campanha. A promoção vai se você marcar <b>Adicionar promoção à campanha</b>.</li>
     </ol>
 
     <h3><span>▦</span>A aba Planilhas</h3>
@@ -625,7 +621,11 @@ const COUNTRIES = [
   {id:"BE", name:"Bélgica", lang:"nl", locale:"nl-BE", cur:"EUR", tag:"België", geo:"Belgium"},
   {id:"SE", name:"Suécia", lang:"sv", locale:"sv-SE", cur:"SEK", tag:"Sverige", geo:"Sweden"},
   {id:"DK", name:"Dinamarca", lang:"da", locale:"da-DK", cur:"DKK", tag:"Danmark", geo:"Denmark"},
-  {id:"FI", name:"Finlândia", lang:"fi", locale:"fi-FI", cur:"EUR", tag:"Suomi", geo:"Finland"}
+  {id:"FI", name:"Finlândia", lang:"fi", locale:"fi-FI", cur:"EUR", tag:"Suomi", geo:"Finland"},
+  {id:"NO", name:"Noruega", lang:"no", locale:"nb-NO", cur:"NOK", tag:"Norge", geo:"Norway"},
+  {id:"JP", name:"Japão", lang:"ja", locale:"ja-JP", cur:"JPY", tag:"日本", geo:"Japan"},
+  {id:"HK", name:"Hong Kong", lang:"zh_TW", locale:"zh-HK", cur:"HKD", tag:"香港", geo:"Hong Kong"},
+  {id:"IL", name:"Israel", lang:"iw", locale:"he-IL", cur:"ILS", tag:"ישראל", geo:"Israel"}
 ];
 // "WW" = mundo todo. Vários países ou mundo: os textos não citam país e a campanha mira todos eles
 const WORLD = "WW";
@@ -667,7 +667,7 @@ document.addEventListener("click", e => {
   // clicar fora fecha a lista
   document.querySelectorAll("details.msel[open]").forEach(d => { if(!d.contains(e.target)) d.open = false; });
 });
-const CURRENCIES = ["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK"];
+const CURRENCIES = ["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS"];
 // estratégias de lance da campanha nova: valor guardado (nome no Google Ads) → rótulo na tela
 const BIDS = [["Maximize clicks","Maximizar cliques"],["Maximize Conversions","Maximizar conversões"],["Target CPA","CPA desejado"],
   ["Maximize conversion value","Maximizar valor da conversão"],["Target ROAS","ROAS desejado"],["Manual CPC","CPC manual"]];
@@ -722,7 +722,8 @@ function promoText(p){
 const fmtDay = d => d.split("-").reverse().join("/");
 // URL de cada sitelink: a do anúncio com #1, #2… no fim, para cada um levar a um link diferente
 const sitelinkUrl = (url, k) => url.replace(/#.*$/, "") + "#" + (k + 1);
-const LANGS = {en:"English (en)", pt:"Português (pt)", es:"Español (es)", fr:"Français (fr)", de:"Deutsch (de)", it:"Italiano (it)", nl:"Nederlands (nl)", sv:"Svenska (sv)", da:"Dansk (da)", fi:"Suomi (fi)"};
+const LANGS = {en:"English (en)", pt:"Português (pt)", es:"Español (es)", fr:"Français (fr)", de:"Deutsch (de)", it:"Italiano (it)", nl:"Nederlands (nl)", sv:"Svenska (sv)", da:"Dansk (da)", fi:"Suomi (fi)",
+  no:"Norsk (no)", ja:"日本語 (ja)", zh_TW:"中文 繁體 (zh_TW)", iw:"עברית (iw)"};   // códigos de idioma do Google Ads
 const TYPES = [
   ["ecommerce","Ecommerce"],["capsules","Encapsulado"],["gummies","Gomas"],["drops","Gotas"],["powder","Pó"],
   ["tablets","Comprimidos"],["tea","Chá"],["cream","Creme"],["spray","Spray"],["oil","Óleo"],["patches","Adesivos"]
@@ -791,9 +792,7 @@ en:{
     ex2:["{p} {c}","{p} cost","{p} store","{p} website"],
     ph2:["{p} {c}","{p} for sale","{p} online store","{p} best price","{p} free shipping","{p} coupon code","{p} how to use","{p} does it work","{p} results","{p} customer reviews","is {p} worth it","{p} buy online","{p} where to buy","{p} official store"],
     br2:["{p} online","{p} reviews","{p} price","{p} {c}","order {p}"]
-  },
-  packHead:["{p} {q} {u}","{q} {u}"],
-  priceDesc:[["Try {p} Today","Starter Pack"],["Most Popular Choice","Popular Choice"],["Best Value Pack","Best Value"],["Bulk Savings Pack","Bulk Pack"],["Stock Up And Save","Stock Up"]]
+  }
 },
 pt:{
   types:{ecommerce:["",""],capsules:["Cápsulas","cápsulas"],gummies:["Gomas","gomas"],drops:["Gotas","gotas"],powder:["em Pó","em pó"],tablets:["Comprimidos","comprimidos"],tea:["Chá","chá"],cream:["Creme","creme"],spray:["Spray","spray"],oil:["Óleo","óleo"],patches:["Adesivos","adesivos"]},
@@ -848,9 +847,7 @@ pt:{
     ex2:["{p} {c}","{p} valor","{p} loja oficial","{p} original"],
     ph2:["{p} {c}","{p} é bom","{p} vale a pena","{p} melhor preço","{p} frete grátis","{p} cupom de desconto","{p} como usar","{p} resultados","{p} depoimentos","{p} reclame aqui","{p} comprar online","{p} onde comprar","{p} loja online","{p} promoção"],
     br2:["{p} online","{p} avaliações","{p} preço","{p} {c}","pedir {p}"]
-  },
-  packHead:["{p} {q} {u}","{q} {u}"],
-  priceDesc:[["Experimente o {p}","Kit Inicial"],["Opção Mais Escolhida","Mais Escolhido"],["Kit Mais Econômico","Melhor Custo"],["Kit Economia","Economia"],["Kit Grande","Kit Grande"]]
+  }
 },
 es:{
   types:{ecommerce:["",""],capsules:["Cápsulas","cápsulas"],gummies:["Gomitas","gomitas"],drops:["Gotas","gotas"],powder:["en Polvo","en polvo"],tablets:["Comprimidos","comprimidos"],tea:["Té","té"],cream:["Crema","crema"],spray:["Spray","spray"],oil:["Aceite","aceite"],patches:["Parches","parches"]},
@@ -905,9 +902,7 @@ es:{
     ex2:["{p} {c}","{p} coste","{p} tienda oficial","{p} original"],
     ph2:["{p} {c}","{p} funciona","{p} vale la pena","{p} mejor precio","{p} envío gratis","{p} cupón de descuento","{p} cómo usar","{p} resultados","{p} reseñas","{p} es bueno","{p} comprar online","{p} donde comprar","{p} tienda online","{p} oferta"],
     br2:["{p} online","{p} opiniones","{p} precio","{p} {c}","pedir {p}"]
-  },
-  packHead:["{p} {q} {u}","{q} {u}"],
-  priceDesc:[["Prueba {p} Hoy","Pack Inicial"],["Opción Más Elegida","Más Elegido"],["Pack Más Económico","Mejor Precio"],["Pack Ahorro","Ahorro"],["Pack Grande","Pack Grande"]]
+  }
 },
 fr:{
   types:{ecommerce:["",""],capsules:["Gélules","gélules"],gummies:["Gummies","gummies"],drops:["Gouttes","gouttes"],powder:["en Poudre","en poudre"],tablets:["Comprimés","comprimés"],tea:["Thé","thé"],cream:["Crème","crème"],spray:["Spray","spray"],oil:["Huile","huile"],patches:["Patchs","patchs"]},
@@ -963,9 +958,7 @@ fr:{
     ex2:["{p} {c}","{p} tarif","{p} boutique officielle","{p} original"],
     ph2:["{p} {c}","{p} ça marche","{p} ça vaut le coup","{p} meilleur prix","{p} livraison gratuite","{p} code promo","{p} comment utiliser","{p} résultats","{p} test","{p} efficace","{p} acheter en ligne","{p} où acheter","{p} boutique en ligne","{p} promo"],
     br2:["{p} en ligne","{p} avis","{p} prix","{p} {c}","commander {p}"]
-  },
-  packHead:["{p} {q} {u}","{q} {u}"],
-  priceDesc:[["Essayez {p}","Pack découverte"],["Le plus choisi","Populaire"],["Le meilleur prix","Meilleur prix"],["Pack économie","Économie"],["Grand pack","Grand pack"]]
+  }
 },
 de:{
   types:{ecommerce:["",""],capsules:["Kapseln","Kapseln"],gummies:["Gummies","Gummies"],drops:["Tropfen","Tropfen"],powder:["Pulver","Pulver"],tablets:["Tabletten","Tabletten"],tea:["Tee","Tee"],cream:["Creme","Creme"],spray:["Spray","Spray"],oil:["Öl","Öl"],patches:["Pflaster","Pflaster"]},
@@ -1021,9 +1014,7 @@ de:{
     ex2:["{p} {c}","{p} kosten","{p} shop","{p} original"],
     ph2:["{p} {c}","{p} wirkt es","{p} lohnt sich","{p} bester preis","{p} kostenloser versand","{p} gutschein code","{p} anwendung","{p} ergebnisse","{p} bewertungen","{p} erfahrungsberichte","{p} online bestellen","{p} wo kaufen","{p} online shop","{p} angebot"],
     br2:["{p} online","{p} erfahrungen","{p} preis","{p} {c}","{p} bestellen"]
-  },
-  packHead:["{p} {q} {u}","{q} {u}"],
-  priceDesc:[["{p} testen","Starterpaket"],["Beliebteste Wahl","Beliebt"],["Bester Preis","Bester Preis"],["Sparpaket","Sparpaket"],["Großpackung","Großpackung"]]
+  }
 },
 it:{
   types:{ecommerce:["",""],capsules:["Capsule","capsule"],gummies:["Caramelle","caramelle"],drops:["Gocce","gocce"],powder:["in Polvere","in polvere"],tablets:["Compresse","compresse"],tea:["Tè","tè"],cream:["Crema","crema"],spray:["Spray","spray"],oil:["Olio","olio"],patches:["Cerotti","cerotti"]},
@@ -1078,9 +1069,7 @@ it:{
     ex2:["{p} {c}","{p} costo","{p} negozio ufficiale","{p} originale"],
     ph2:["{p} {c}","{p} funziona","{p} ne vale la pena","{p} miglior prezzo","{p} spedizione gratuita","{p} codice sconto","{p} come si usa","{p} risultati","{p} opinioni","{p} è affidabile","{p} comprare online","{p} dove comprare","{p} negozio online","{p} offerta"],
     br2:["{p} online","{p} recensioni","{p} prezzo","{p} {c}","ordinare {p}"]
-  },
-  packHead:["{p} {q} {u}","{q} {u}"],
-  priceDesc:[["Prova {p}","Confezione prova"],["La più scelta","Più scelta"],["Miglior prezzo","Miglior prezzo"],["Confezione risparmio","Risparmio"],["Confezione grande","Grande"]]
+  }
 },
 nl:{
   types:{ecommerce:["",""],capsules:["Capsules","capsules"],gummies:["Gummies","gummies"],drops:["Druppels","druppels"],powder:["Poeder","poeder"],tablets:["Tabletten","tabletten"],tea:["Thee","thee"],cream:["Crème","crème"],spray:["Spray","spray"],oil:["Olie","olie"],patches:["Pleisters","pleisters"]},
@@ -1133,9 +1122,7 @@ nl:{
     ex2:["{p} {c}","{p} kosten","{p} winkel","{p} origineel"],
     ph2:["{p} {c}","{p} werkt het","{p} de moeite waard","{p} beste prijs","{p} gratis verzending","{p} kortingscode","{p} hoe te gebruiken","{p} resultaten","{p} beoordelingen","{p} ervaringen","{p} online bestellen","{p} waar te koop","{p} online winkel","{p} aanbieding"],
     br2:["{p} online","{p} review","{p} prijs","{p} {c}","{p} bestellen"]
-  },
-  packHead:["{p} {q} {u}","{q} {u}"],
-  priceDesc:[["Probeer {p}","Startpakket"],["Meest gekozen","Populair"],["Beste prijs","Beste prijs"],["Voordeelpakket","Voordeel"],["Groot pakket","Groot pakket"]]
+  }
 },
 sv:{
   types:{ecommerce:["",""],capsules:["Kapslar","kapslar"],gummies:["Gummies","gummies"],drops:["Droppar","droppar"],powder:["Pulver","pulver"],tablets:["Tabletter","tabletter"],tea:["Te","te"],cream:["Kräm","kräm"],spray:["Spray","spray"],oil:["Olja","olja"],patches:["Plåster","plåster"]},
@@ -1187,9 +1174,7 @@ sv:{
     ex2:["{p} {c}","{p} kostnad","{p} butik","{p} original"],
     ph2:["{p} {c}","{p} fungerar det","{p} värt det","{p} bästa pris","{p} fri frakt","{p} rabattkod","{p} hur man använder","{p} resultat","{p} recensioner","{p} erfarenheter","{p} beställ online","{p} var kan man köpa","{p} onlinebutik","{p} erbjudande"],
     br2:["{p} online","{p} recension","{p} pris","{p} {c}","beställ {p}"]
-  },
-  packHead:["{p} {q} {u}","{q} {u}"],
-  priceDesc:[["Testa {p}","Startpaket"],["Mest populär","Populär"],["Bästa pris","Bästa pris"],["Sparpaket","Spar"],["Storpack","Storpack"]]
+  }
 },
 da:{
   types:{ecommerce:["",""],capsules:["Kapsler","kapsler"],gummies:["Gummies","gummies"],drops:["Dråber","dråber"],powder:["Pulver","pulver"],tablets:["Tabletter","tabletter"],tea:["Te","te"],cream:["Creme","creme"],spray:["Spray","spray"],oil:["Olie","olie"],patches:["Plastre","plastre"]},
@@ -1242,9 +1227,7 @@ da:{
     ex2:["{p} {c}","{p} omkostning","{p} butik","{p} original"],
     ph2:["{p} {c}","{p} virker det","{p} værd det","{p} bedste pris","{p} gratis fragt","{p} rabatkode","{p} sådan bruges","{p} resultater","{p} erfaringer","{p} anmeldelser","{p} bestil online","{p} hvor kan man købe","{p} onlinebutik","{p} tilbud"],
     br2:["{p} online","{p} anmeldelse","{p} pris","{p} {c}","bestil {p}"]
-  },
-  packHead:["{p} {q} {u}","{q} {u}"],
-  priceDesc:[["Prøv {p}","Startpakke"],["Mest populær","Populær"],["Bedste pris","Bedste pris"],["Sparepakke","Spar"],["Storpakke","Storpakke"]]
+  }
 },
 fi:{
   types:{ecommerce:["",""],capsules:["Kapselit","kapselit"],gummies:["Kumikarkit","kumikarkit"],drops:["Tipat","tipat"],powder:["Jauhe","jauhe"],tablets:["Tabletit","tabletit"],tea:["Tee","tee"],cream:["Voide","voide"],spray:["Suihke","suihke"],oil:["Öljy","öljy"],patches:["Laastarit","laastarit"]},
@@ -1296,9 +1279,223 @@ fi:{
     ex2:["{p} {c}","{p} kustannus","{p} kauppa","{p} alkuperäinen"],
     ph2:["{p} {c}","{p} toimiiko se","{p} kannattaako","{p} paras hinta","{p} ilmainen toimitus","{p} alennuskoodi","{p} käyttöohje","{p} tulokset","{p} kokemuksia","{p} arvostelut","{p} tilaa verkosta","{p} mistä ostaa","{p} verkkokauppa","{p} tarjous"],
     br2:["{p} verkossa","{p} arvostelu","{p} hinta","{p} {c}","tilaa {p}"]
-  },
-  packHead:["{p} {q} {u}","{q} {u}"],
-  priceDesc:[["Kokeilupaketti","Kokeilu"],["Suosituin valinta","Suosituin"],["Paras hinta","Paras hinta"],["Säästöpaketti","Säästö"],["Isopakkaus","Iso"]]
+  }
+},
+no:{
+  types:{ecommerce:["",""],capsules:["Kapsler","kapsler"],gummies:["Gummier","gummier"],drops:["Dråper","dråper"],powder:["Pulver","pulver"],tablets:["Tabletter","tabletter"],tea:["Te","te"],cream:["Krem","krem"],spray:["Spray","spray"],oil:["Olje","olje"],patches:["Plaster","plaster"]},
+  units:{ecommerce:["stk.","stk."],capsules:["Boks","Bokser"],gummies:["Boks","Bokser"],drops:["Flaske","Flasker"],powder:["Boks","Bokser"],tablets:["Boks","Bokser"],tea:["Pakke","Pakker"],cream:["Krukke","Krukker"],spray:["Flaske","Flasker"],oil:["Flaske","Flasker"],patches:["Eske","Esker"]},
+  hp:["!{p} offisiell side","{p} – spar {m} i dag","{p} – kjøp nå {pr}","!{p} {LC} offisiell","^{p} gratis frakt","Spar {m} på {p}","!{p} offisiell nettside","Få {p} i dag","{p} [Kampanjepris]","{p} med {g} dagers garanti","~Prøv {p} uten risiko","{p} nå {d}% rabatt","{p} til kun {pr}","Bestill {p} på nett","{p} [Begrenset tilbud]","Oppdag {p} i dag","Kjøp {p} på nett i dag","{p} nettbutikk","{p} dagens tilbud","Bestill {p} enkelt","Se {p} på nett","{p} {t} på nett","{p} handle trygt","!{p} offisiell butikk","{p} i dag kun {pr}","{p} rabatt kun i dag","{p} – kun i kort tid","!{p} offisiell shop","{p} kun {pr} per {ul}"],
+  hk:["Kun i dag – begrenset tilbud","Bestill nå og få garanti","^Gratis frakt til {LS}","Spar {m} – tilbud i dag","Kampanjen slutter snart","{g} dagers full garanti","Tidsbegrenset rabatt","Spar {d}% i dag","Kun {pr} akkurat nå","Betal trygt på nett","Eksklusivt nettilbud","Spesialtilbud i {LC}","Prisfall: nå {pr}","Rabatten din venter","Bestill i dag og spar","Ikke gå glipp av prisen","^Gratis levering inkludert","Pengene tilbake-garanti","Se dagens tilbud","Bestill med få klikk","Benytt kampanjen nå","Handle enkelt på nett","^Gratis frakt i dag","Spar {m} kun i dag","{d}% rabatt kun i dag","Kun {pr} per {ul} i dag","^{d}% rabatt + fri frakt","Tilbud: Spar {m} i dag","Beste pris: {pr}/{ul}","Siste timer med {d}% rabatt","Rabatten utløper i dag"],
+  short:{suf:["{c}","{d}%","{g}d","Ny","Pris","Tilbud","Kjøp","Nett","Sett","Nå","-{d}%","{pr}","{g} dager"], pre:["Se","Kjøp","Bestill"]},
+  desc:[
+    "{p} med {m} rabatt – skynd deg, tilbudet gjelder bare en kort periode.",
+    "^{p} til kun {pr} med gratis levering og {g} dagers garanti.",
+    "Spar {d}% på {p} i dag. Kampanjen slutter snart, så bestill nå.",
+    "!Kjøp {p} på den offisielle siden til {pr}. Spar opptil {d}% med {g} dagers garanti.",
+    "{p} med {g} dagers pengene tilbake-garanti. Betal trygt og bestill i dag.",
+    "~Prøv {p} uten risiko. Pengene tilbake-garanti og {d}% rabatt mens kampanjen varer.",
+    "{p} til kun {pr}. Tidsbegrenset kampanjepris og {g} dagers garanti.",
+    "Oppdag {p} i dag. Bestill på nett på få minutter og få ta del i tilbudet.",
+    "Bestill {p} på nett på få minutter. Enkel handel og tydelig informasjon.",
+    "Se hva {p} tilbyr i dag. Sjekk prisen før du bestiller.",
+    "Velg din {p}-pakke, og fullfør bestillingen trygt på nett.",
+    "Vurderer du {p}? Sammenlign pakkene, og bestill med få klikk.",
+    "!^Bestill {p} på den offisielle siden med {d}% rabatt og gratis frakt – kun i dag.",
+    "^Få {p} i dag for {pr} per {ul} + {m} besparelse og gratis frakt.",
+    "{p} med {d}% rabatt: kun {pr} per {ul}. Så lenge lageret rekker – bestill i dag."
+  ],
+  sl:[
+    {t:["{g} dagers full garanti"], l1:["Trygg handel hver gang"], l2:["Enkel og rask betaling"]},
+    {t:["^Gratis levering"], l1:["^Gratis levering på ordren din"], l2:["Ingen ekstra fraktkostnader"]},
+    {t:["Betal trygt på nett"], l1:["Trygg og enkel betaling"], l2:["Bestill med god samvittighet"]},
+    {t:["Kjøp nå til {pr}"], l1:["Tilbudet gjelder i kort tid"], l2:["Skynd deg og spar"]},
+    {t:["Spar {m} i dag"], l1:["Kampanjen slutter snart"], l2:["Skynd deg og spar stort"]},
+    {t:["{d}% rabatt i dag"], l1:["Tidsbegrenset kampanjepris"], l2:["Bestill {p} nå","Bestill nå"]},
+    {t:["!Offisiell side","{p} nettbutikk"], l1:["!Bestill via den offisielle siden","Bestill på nett på få minutter"], l2:["Enkelt og trygt"]},
+    {t:["~Prøv uten risiko"], l1:["Pengene tilbake-garanti"], l2:["Bestill med tillit"]},
+    {t:["Velg din pakke"], l1:["Den beste løsningen for deg"], l2:["Større pakker, større besparelse"]},
+    {t:["Bestill på nett"], l1:["Bestill på få minutter"], l2:["Enkelt og oversiktlig"]},
+    {t:["Se pakkene"], l1:["Sammenlign størrelser og priser"], l2:["Velg riktig løsning"]},
+    {t:["{d}% rabatt kun i dag"], l1:["Sikre deg rabatt på {p}","Sikre deg rabatten nå"], l2:["Så lenge lageret rekker"]},
+    {t:["Beste pris: {pr}"], l1:["Siste timer med {d}% rabatt","Siste timer med rabatt"], l2:["Rabatten utløper i dag"]},
+    {t:["^Gratis frakt i dag"], l1:["Bestill din {p} nå","Bestill nå"], l2:["^Og få gratis frakt"]},
+    {t:["{m} besparelse"], l1:["Spesialtilbud – ikke gå glipp"], l2:["Sikre deg nedsatte varer"]}
+  ],
+  call:["!Offisiell side","Kampanjen slutter snart","{g} dagers garanti","^Gratis levering","Spar {m} i dag","Spar {d}% i dag","Kun {pr} nå","Kjøp nå og spar","Betal trygt","Spesialtilbud {c}","Bestill på få minutter","Enkel handel på nett","Pakker å velge mellom","Tydelig leveringsinfo","{d}% rabatt kun i dag","{m} besparelse i dag","Beste pris: {pr}","{g}-dagers garanti"],
+  snipHeader:"Typer",
+  snip:["!Offisiell nettside","Nettbestilling","{d}% rabatt","^Gratis levering","Spar {m}","Kun {pr}","{g} dagers garanti","Begrenset tilbud","Tilbud {c}","{p} {tl}","Sikker betaling","Nettbutikk","Pakkevalg","Direkte bestilling"],
+  promo:["{p} {tl}","!{p} offisiell","{p}","{p} på nett","{p} tilbud"],
+  kw:{
+    ex:["{p}","{p} {tl}","kjøp {p}","{p} offisiell nettside","{p} pris","{p} anmeldelse"],
+    ph:["hvor kjøpe {p}","kjøp {p} på nett","{p} offisiell side","{p} rabatt","{p} anmeldelser","{p} {tl} pris"],
+    br:["{p}","{p} {tl}","kjøp {p}"],
+    ex2:["{p} {c}","{p} kostnad","{p} butikk","{p} original"],
+    ph2:["{p} {c}","{p} virker det","{p} verdt det","{p} beste pris","{p} gratis frakt","{p} rabattkode","{p} bruksanvisning","{p} resultater","{p} erfaringer","{p} anmeldelser","{p} bestill på nett","{p} hvor kan man kjøpe","{p} nettbutikk","{p} tilbud"],
+    br2:["{p} på nett","{p} anmeldelse","{p} pris","{p} {c}","bestill {p}"]
+  }
+},
+/* Japonês e chinês contam 2 por caractere no Google Ads: um título de 30 cabe cerca de 15 caracteres */
+ja:{
+  types:{ecommerce:["",""],capsules:["カプセル","カプセル"],gummies:["グミ","グミ"],drops:["ドロップ","ドロップ"],powder:["パウダー","パウダー"],tablets:["タブレット","タブレット"],tea:["ティー","ティー"],cream:["クリーム","クリーム"],spray:["スプレー","スプレー"],oil:["オイル","オイル"],patches:["パッチ","パッチ"]},
+  units:{ecommerce:["個","個"],capsules:["本","本"],gummies:["袋","袋"],drops:["本","本"],powder:["個","個"],tablets:["本","本"],tea:["箱","箱"],cream:["個","個"],spray:["本","本"],oil:["本","本"],patches:["箱","箱"]},
+  hp:["!{p} 公式サイト","{p} 最大{d}%オフ","{p} 今なら{pr}","{p} 特別価格{pr}","!{p} {LC}公式","{p} {g}日間保証","~{p} リスクなしで試す","^{p} 送料無料","{p} 期間限定セール","{p} 限定オファー","{p} {m}お得","{p} オンラインで注文","{p} 通販","{p} 特別価格","!{p} 公式ストア","今すぐ{p}をチェック","{p} {t} セール","{p} オンラインストア","{p} 本日のお得情報","{p} 安心してご購入","{p} 数分で注文完了","{p} {t} 通販","{p} のオファーを見る","{p} 本日{d}%オフ","^{p} 本日送料無料","{p} まもなく終了","本日限り {p} {pr}","{p} 今すぐ購入","{p} お得な価格","{p} 1{ul}{pr}"],
+  hk:["期間限定オファー","今すぐ割引をゲット","{g}日間返金保証","本日最大{d}%オフ","^{LS}へ送料無料","お得な価格は今だけ","売り切れ前にお早めに","今なら{pr}","まもなく終了","ご注文で{m}お得","^送料無料でお届け","タイムセール開催中","値下げ 今なら{pr}","オンライン限定特価","{LC}限定の特別オファー","安全なお支払い","割引をお見逃しなく","~{g}日間リスクなし","今日注文してお得に","この価格をお見逃しなく","まとめ買いでお得","今のオファーをチェック","数クリックで注文完了","本日のお得をチェック","安心のオンライン購入","^本日限り送料無料","本日限り{m}お得","{d}%オフ 期間限定","今日だけ1{ul}{pr}","^{d}%オフ＋送料無料","ラストチャンス {d}%オフ","本日限定{d}%オフ","割引は本日まで"],
+  short:{suf:["{c}","{d}%","{g}日","セール","お得","通販","新着","今すぐ","限定","特価","{pr}","-{d}%"], pre:["今すぐ","お得な"]},
+  desc:[
+    "{p} は{g}日間の返金保証付き。お得なオファーはお見逃しなく。",
+    "今なら{p} が{pr}。最大{d}%オフでお得にお求めいただけます。",
+    "!公式サイトで{p} を{pr}で。最大{d}%オフ、{g}日間保証付き。",
+    "^{p} を送料無料で注文。最大{d}%オフ、{g}日間リスクなしでお試し。",
+    "{p} は{g}日間保証付き。今すぐ注文して{pr}の特別価格をゲット。",
+    "~{p} をリスクなしで。返金保証付きで、セール中は{d}%オフ。",
+    "本日{p} で{m}お得。安全なお支払いと{g}日間の返金保証。",
+    "!公式サイトで{p} を{d}%オフで購入。本日のご注文で{m}お得。",
+    "{p} をチェック。オンラインで数分で注文でき、現在のオファーも利用可能。",
+    "{p} をオンラインで数分で注文。かんたん手続きで配送情報も明確。",
+    "{p} の本日のオファーをチェック。ご注文前に現在の価格をご確認ください。",
+    "{p} のパッケージを選んで、安全なお支払いでオンライン注文。",
+    "{p} をお探しですか？パッケージを比較して、数クリックで注文。",
+    "!^公式サイトで{p} が{d}%オフ＋送料無料。本日限りのオファーです。",
+    "^本日{p} が1{ul}あたり{pr}。送料無料で{m}お得。",
+    "{p} が{d}%オフ、1{ul}あたり{pr}。まもなく終了、お早めに。"
+  ],
+  sl:[
+    {t:["最大{d}%オフ","本日{d}%オフ"], l1:["オンライン限定の割引"], l2:["売り切れ前にお早めに"]},
+    {t:["セールまもなく終了"], l1:["本日の特別価格"], l2:["期間限定のお得な価格"]},
+    {t:["{g}日間保証"], l1:["全額返金をお約束"], l2:["安心してお買い物"]},
+    {t:["^送料無料"], l1:["^ご注文は送料無料"], l2:["ご自宅までお届け"]},
+    {t:["今なら{pr}"], l1:["タイムセールで値下げ"], l2:["オンライン特別割引"]},
+    {t:["!公式サイト","{p} 通販"], l1:["!公式サイトから直接注文","数分でオンライン注文"], l2:["かんたん・安全な注文"]},
+    {t:["本日{m}お得"], l1:["ご注文がお得に"], l2:["期間限定のチャンス"]},
+    {t:["安全なお支払い"], l1:["安心のオンライン決済"], l2:["安全にお支払い"]},
+    {t:["~リスクなしで試す"], l1:["返金保証付き"], l2:["安心してご注文"]},
+    {t:["パッケージを選ぶ"], l1:["あなたに合ったプラン"], l2:["まとめ買いでさらにお得"]},
+    {t:["オンライン注文"], l1:["数分で注文完了"], l2:["かんたん・わかりやすい"]},
+    {t:["パッケージを見る"], l1:["サイズと価格を比較"], l2:["ぴったりのものを選択"]},
+    {t:["{d}%オフをゲット"], l1:["{p} の割引をゲット","割引をゲット"], l2:["在庫がなくなり次第終了"]},
+    {t:["特別価格{pr}"], l1:["まもなく終了"], l2:["割引は残りわずか"]},
+    {t:["^本日送料無料"], l1:["{p} を今すぐ注文","今すぐ注文"], l2:["^送料は当店負担"]}
+  ],
+  call:["{d}%の大幅割引","{g}日間保証","今だけの特別価格","~リスクなしで購入","^送料無料","!公式サイト","本日タイムセール","まとめ買いでお得","在庫限りのセール","お手軽オンライン購入","割引は期間限定","スピーディーな注文","今なら{pr}","割引をゲット","本日{m}お得","安全なお支払い","期間限定オファー","オンライン限定特価","{c}限定オファー","数分で注文完了","かんたん注文","選べるパッケージ","わかりやすい配送情報","本日限り{d}%オフ","最大{m}お得","^送料無料でお届け","特別価格{pr}","本日限定の割引"],
+  snipHeader:"タイプ",
+  snip:["!公式サイト","オンライン注文","{d}%割引","^送料無料","{m}お得","わずか{pr}","{g}日間保証","期間限定","{c}特別オファー","{p} {t}","安全なお支払い","オンラインストア","パッケージ選択","直接注文"],
+  promo:["{p} {t}","!{p} 公式","{p}","{p} 通販","{p} セール"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} 購入","{p} 公式サイト","{p} 価格","{p} 口コミ"],
+    ph:["{p} どこで買える","{p} 通販","{p} 公式","{p} 割引","{p} {tl} 口コミ","{p} 注文"],
+    br:["{p}","{p} {tl}","{p} 購入"],
+    ex2:["{p} {c}","{p} 値段","{p} ストア","{p} 正規品"],
+    ph2:["{p} {c}","{p} 効果","{p} 評判","{p} 最安値","{p} 送料無料","{p} クーポン","{p} 使い方","{p} 結果","{p} レビュー","{p} 本物","{p} オンライン購入","{p} 販売店","{p} オンラインストア","{p} セール"],
+    br2:["{p} オンライン","{p} 評価","{p} 値段","{p} {c}","{p} 注文"]
+  }
+},
+zh_TW:{
+  types:{ecommerce:["",""],capsules:["膠囊","膠囊"],gummies:["軟糖","軟糖"],drops:["滴劑","滴劑"],powder:["粉末","粉末"],tablets:["錠劑","錠劑"],tea:["茶","茶"],cream:["乳霜","乳霜"],spray:["噴霧","噴霧"],oil:["精油","精油"],patches:["貼片","貼片"]},
+  units:{ecommerce:["件","件"],capsules:["瓶","瓶"],gummies:["瓶","瓶"],drops:["瓶","瓶"],powder:["罐","罐"],tablets:["瓶","瓶"],tea:["盒","盒"],cream:["罐","罐"],spray:["瓶","瓶"],oil:["瓶","瓶"],patches:["盒","盒"]},
+  hp:["!{p} 官方網站","{p} 享{d}%折扣","{p} 現在只需{pr}","{p} 特價{pr}","!{p} {LC}官方","{p} {g}天保證","~{p} 零風險試用","^{p} 免運費","{p} 限時特賣","{p} 獨家優惠","{p} 立省{m}","網上訂購 {p}","{p} 特別價格","!{p} 官方商店","立即探索 {p}","{p} {t} 特賣","{p} 網上商店","{p} 今日優惠","{p} 安心購買","{p} 幾分鐘完成訂購","{p} {t} 網購","查看 {p} 優惠","{p} 今日{d}%折扣","^{p} 今日免運費","{p} 優惠即將結束","今日限定 {p} {pr}","{p} 立即購買","{p} 超值價格","{p} 每{ul}{pr}"],
+  hk:["限時優惠 把握機會","立即領取折扣","{g}天退款保證","今日最高{d}%折扣","^免運費送至{LS}","把握最佳價格","售完即止","現在只需{pr}","優惠即將結束","訂單立省{m}","^包免運費","限時閃購","降價 現只需{pr}","網上獨家優惠","{LC}特別優惠","安全網上付款","您的折扣等著您","~{g}天零風險退貨","今日訂購更划算","別錯過這個價格","多買多省","查看目前優惠","幾下點擊即可訂購","查看今日最佳優惠","安心網上購物","^今日限定免運費","今日限定立省{m}","{d}%折扣 限時優惠","今日每{ul}只需{pr}","^{d}%折扣＋免運費","最後機會 {d}%折扣","今日限定{d}%折扣","折扣今日結束"],
+  short:{suf:["{c}","{d}%","{g}天","特價","優惠","網購","新品","今日","限定","{pr}","-{d}%"], pre:["立即","選購"]},
+  desc:[
+    "{p} 享{g}天退款保證。優惠有限，把握機會。",
+    "別再等了！{p} 只需{pr}，今日最高可享{d}%折扣。",
+    "!在官方網站購買{p}，只需{pr}。最高{d}%折扣，另享{g}天保證。",
+    "^訂購{p} 享免運費及最高{d}%折扣，{g}天零風險試用。",
+    "{p} 提供{g}天保證。立即訂購，鎖定{pr}優惠價。",
+    "~零風險試用{p}。享退款保證，特賣期間{d}%折扣。",
+    "今日購買{p} 立省{m}。安全結帳，享{g}天退款保證。",
+    "!在官方網站購買{p} 享{d}%折扣，今日訂購立省{m}。",
+    "立即了解{p}。幾分鐘即可網上訂購，把握目前優惠。",
+    "幾分鐘即可網上訂購{p}。結帳簡單，送貨資訊清晰。",
+    "查看{p} 今日優惠。訂購前先確認目前價格。",
+    "選擇您的{p} 套裝，以安全付款方式完成網上訂購。",
+    "正在尋找{p}？比較各套裝，幾下點擊即可訂購。",
+    "!^在官方網站購買{p} 享{d}%折扣及免運費，僅限今日。",
+    "^今日購買{p} 每{ul}只需{pr}，立省{m}並享免運費。",
+    "{p} {d}%折扣，每{ul}只需{pr}。優惠即將結束，請把握。"
+  ],
+  sl:[
+    {t:["最高{d}%折扣","今日{d}%折扣"], l1:["網上獨家折扣"], l2:["售完即止 把握機會"]},
+    {t:["特賣即將結束"], l1:["今日特別價格"], l2:["限時優惠"]},
+    {t:["{g}天保證"], l1:["全額退款承諾"], l2:["安心購物"]},
+    {t:["^免運費"], l1:["^訂單免運費"], l2:["送貨上門"]},
+    {t:["現只需{pr}"], l1:["限時閃購 價格下調"], l2:["網上特別折扣"]},
+    {t:["!官方網站","{p} 網上商店"], l1:["!官方網站直接訂購","幾分鐘完成網上訂購"], l2:["簡單安全的訂購"]},
+    {t:["今日立省{m}"], l1:["訂單大幅節省"], l2:["把握限時優惠"]},
+    {t:["安全結帳"], l1:["安全網上購物"], l2:["安心網上付款"]},
+    {t:["~零風險試用"], l1:["附退款保證"], l2:["安心訂購"]},
+    {t:["選擇您的套裝"], l1:["最適合您的選擇"], l2:["多買多省"]},
+    {t:["網上訂購"], l1:["幾分鐘完成訂購"], l2:["簡單清晰的結帳"]},
+    {t:["查看套裝"], l1:["比較規格與價格"], l2:["選擇合適的方案"]},
+    {t:["領取{d}%折扣"], l1:["領取{p} 折扣","立即領取折扣"], l2:["售完即止"]},
+    {t:["最佳價格{pr}"], l1:["優惠即將結束"], l2:["折扣最後倒數"]},
+    {t:["^今日免運費"], l1:["立即訂購{p}","立即訂購"], l2:["^運費由我們負擔"]}
+  ],
+  call:["{d}%超值折扣","{g}天保證","現只需{pr}","~零風險購買","^免運費","!官方網站","今日限時特賣","領取您的折扣","今日立省{m}","安全結帳","限時優惠","網上獨家優惠","{c}特別優惠","幾分鐘完成訂購","簡單網上結帳","多種套裝可選","清晰送貨資訊","今日限定{d}%折扣","最高立省{m}","^包免運費","最佳價格{pr}","今日限定折扣","今日特價","多買更優惠","快速網上訂購","折扣限時供應"],
+  snipHeader:"類型",
+  snip:["!官方網站","網上訂購","{d}%折扣","^免運費","立省{m}","只需{pr}","{g}天保證","限時優惠","{c}特別優惠","{p} {t}","安全結帳","網上商店","套裝選擇","直接訂購","特價套裝","多件優惠","優惠組合","快速訂購"],
+  promo:["{p} {t}","!{p} 官方","{p}","{p} 網購","{p} 優惠"],
+  kw:{
+    ex:["{p}","{p} {tl}","購買 {p}","{p} 官方網站","{p} 價格","{p} 評價"],
+    ph:["{p} 哪裡買","網上購買 {p}","{p} 官網","{p} 折扣","{p} {tl} 評價","訂購 {p}"],
+    br:["{p}","{p} {tl}","購買 {p}"],
+    ex2:["{p} {c}","{p} 費用","{p} 商店","{p} 正品"],
+    ph2:["{p} {c}","{p} 有效嗎","{p} 值得買嗎","{p} 最佳價格","{p} 免運費","{p} 優惠碼","{p} 使用方法","{p} 效果","{p} 用家評價","{p} 真假","{p} 網上購買","{p} 在哪買","{p} 網上商店","{p} 優惠"],
+    br2:["{p} 網購","{p} 評論","{p} 價錢","{p} {c}","訂購 {p}"]
+  }
+},
+iw:{
+  types:{ecommerce:["",""],capsules:["קפסולות","קפסולות"],gummies:["סוכריות גומי","סוכריות גומי"],drops:["טיפות","טיפות"],powder:["אבקה","אבקה"],tablets:["טבליות","טבליות"],tea:["תה","תה"],cream:["קרם","קרם"],spray:["ספריי","ספריי"],oil:["שמן","שמן"],patches:["מדבקות","מדבקות"]},
+  units:{ecommerce:["יחידה","יחידות"],capsules:["בקבוק","בקבוקים"],gummies:["בקבוק","בקבוקים"],drops:["בקבוק","בקבוקים"],powder:["צנצנת","צנצנות"],tablets:["בקבוק","בקבוקים"],tea:["חבילה","חבילות"],cream:["צנצנת","צנצנות"],spray:["בקבוק","בקבוקים"],oil:["בקבוק","בקבוקים"],patches:["קופסה","קופסאות"]},
+  hp:["!{p} אתר רשמי","{p} עד {d}% הנחה","{p} היום ב-{pr}","{p} רק {pr}","!{p} רשמי {LC}","{p} [חסכו עד {d}%]","!{p} חנות רשמית","{p} – {g} ימי החזר כספי","~נסו את {p} ללא סיכון","^{p} + משלוח חינם","{p} מבצע בזק","{p} הצעה בלעדית","{p}: חסכו {m} היום","הזמינו {p} אונליין","{p} מחיר מיוחד","{p} [הצעה מוגבלת]","גלו את {p} עכשיו","{p} {t} במבצע","קנו {p} אונליין היום","{p} חנות אונליין","{p} דיל היום","קנו {p} בביטחון","{p} – הזמנה בדקות","{p} {t} אונליין","צפו בהצעת {p}","{p} – {d}% הנחה היום","^{p} – משלוח חינם היום","{p} המבצע מסתיים בקרוב","רק היום: {p} ב-{pr}","{p}: רק {pr} ל{u}"],
+  hk:["מהרו – הצעה לזמן מוגבל","קבלו את ההנחה עכשיו","{g} ימי החזר כספי מלא","חסכו עד {d}% היום","^משלוח חינם ל{LS}","פעלו עכשיו למחיר הטוב","הזמינו לפני שייגמר","קנו עכשיו ב-{pr}","מסתיים בקרוב – אל תפספסו","חסכו {m} בהזמנה","^משלוח חינם כלול","דיל בזק – מסתיים בקרוב","ירידת מחיר: עכשיו {pr}","מבצע בלעדי אונליין","הצעה מיוחדת ב{LC}","תשלום מאובטח אונליין","ההנחה שלכם מחכה","~{g} ימים ללא סיכון","הזמינו היום וחסכו","אל תפספסו את המחיר","צפו בהצעה הנוכחית","הזמנה בכמה קליקים","הדיל הטוב של היום","^משלוח חינם רק היום","חסכו {m} – רק היום","{d}% הנחה – לזמן מוגבל","רק {pr} ל{u} היום","^{d}% הנחה + משלוח חינם","הזדמנות אחרונה – {d}% הנחה","רק היום: {d}% הנחה","ההנחה מסתיימת היום"],
+  short:{suf:["{c}","{d}%","מבצע","דיל","חנות","חדש","היום","הצעה","אונליין","מחיר","{pr}","-{d}%"], pre:["קנו","הזמינו","גלו"]},
+  desc:[
+    "{p} עכשיו עם {g} ימי החזר כספי. מהרו, ההצעה לא תימשך זמן רב.",
+    "אל תחכו! קבלו את {p} ב-{pr} בלבד ותיהנו מחיסכון של עד {d}% היום.",
+    "!קנו את {p} באתר הרשמי ב-{pr} בלבד. חסכו עד {d}% עם {g} ימי החזר כספי.",
+    "^הזמינו {p} עם משלוח חינם ועד {d}% הנחה. נסו ללא סיכון במשך {g} ימים.",
+    "{p} מגיע עם {g} ימי החזר כספי. הזמינו עכשיו ונצלו את המחיר של {pr}.",
+    "~נסו את {p} ללא סיכון. החזר כספי מובטח ו-{d}% הנחה כל עוד המבצע נמשך.",
+    "חסכו {m} על {p} היום. תשלום מאובטח ו-{g} ימי החזר כספי.",
+    "!קנו {p} באתר הרשמי עם {d}% הנחה. חסכו {m} בהזמנה שלכם היום.",
+    "גלו את {p} היום. הזמינו אונליין תוך דקות ונצלו את ההצעה הנוכחית.",
+    "הזמינו {p} אונליין תוך כמה דקות. תהליך פשוט ופרטי משלוח ברורים.",
+    "ראו מה {p} מציע היום. בדקו את המחיר העדכני לפני ההזמנה.",
+    "בחרו את חבילת {p} שלכם והשלימו את ההזמנה אונליין בתשלום מאובטח.",
+    "מחפשים את {p}? השוו בין החבילות, בחרו והזמינו בכמה קליקים.",
+    "!^קנו {p} באתר הרשמי עם {d}% הנחה ומשלוח חינם – בתוקף היום בלבד.",
+    "^קבלו את {p} היום ב-{pr} ל{ul} בלבד. חסכו {m} עם משלוח חינם.",
+    "הזמינו {p} ב-{d}% הנחה – רק {pr} ל{ul}. ההצעה מסתיימת בקרוב, אל תחכו."
+  ],
+  sl:[
+    {t:["חסכו עד {d}%","{d}% הנחה היום"], l1:["הנחה בלעדית אונליין"], l2:["מהרו לפני שייגמר"]},
+    {t:["המבצע מסתיים בקרוב"], l1:["מחיר מיוחד להיום"], l2:["דיל לזמן מוגבל"]},
+    {t:["{g} ימי החזר כספי"], l1:["התחייבות להחזר מלא"], l2:["קנו ללא סיכון"]},
+    {t:["^משלוח חינם"], l1:["^משלוח חינם להזמנה שלכם"], l2:["עד הבית שלכם"]},
+    {t:["עכשיו רק {pr}"], l1:["מבצע בזק – ירידת מחיר"], l2:["הנחה מיוחדת אונליין"]},
+    {t:["!אתר רשמי","חנות {p} אונליין"], l1:["!הזמנה ישירה מהאתר הרשמי","הזמינו אונליין תוך דקות"], l2:["הזמנה פשוטה ומאובטחת"]},
+    {t:["חסכו {m} היום"], l1:["חיסכון גדול בהזמנה"], l2:["נצלו את הדיל המוגבל"]},
+    {t:["תשלום מאובטח"], l1:["רכישה בטוחה אונליין"], l2:["שלמו בבטחה אונליין"]},
+    {t:["~נסו ללא סיכון"], l1:["כולל החזר כספי מובטח"], l2:["הזמינו בביטחון"]},
+    {t:["בחרו חבילה"], l1:["האפשרות הטובה ביותר עבורכם"], l2:["חבילה גדולה, חיסכון גדול"]},
+    {t:["הזמנה אונליין"], l1:["הזמינו תוך דקות"], l2:["תשלום פשוט וברור"]},
+    {t:["צפו בחבילות"], l1:["השוו גדלים ומחירים"], l2:["בחרו את האפשרות הנכונה"]},
+    {t:["קבלו {d}% הנחה"], l1:["קבלו הנחה על {p}","קבלו את ההנחה"], l2:["עד גמר המלאי"]},
+    {t:["מחיר מיוחד: {pr}"], l1:["מהרו – ההצעה מסתיימת"], l2:["שעות אחרונות להנחה"]},
+    {t:["^משלוח חינם היום"], l1:["הזמינו את {p} עכשיו","הזמינו עכשיו"], l2:["^המשלוח עלינו"]}
+  ],
+  call:["הנחה ענקית של {d}%","{g} ימי החזר כספי","קנו עכשיו ב-{pr}","~רכישה ללא סיכון","^משלוח חינם","!אתר רשמי","מבצע בזק היום","קבלו את ההנחה","חסכו {m} היום","תשלום מאובטח","הצעה לזמן מוגבל","דיל בלעדי אונליין","הצעה מיוחדת {c}","הזמנה תוך דקות","קנייה פשוטה אונליין","חבילות לבחירה","מידע ברור על משלוח","{d}% הנחה רק היום","חסכו עד {m}","^משלוח חינם כלול","מחיר מיוחד: {pr}","הנחה להיום בלבד"],
+  snipHeader:"סוגים",
+  snip:["!אתר רשמי","הזמנה אונליין","{d}% הנחה","^משלוח חינם","חיסכון של {m}","רק {pr}","{g} ימי החזר כספי","הצעה מוגבלת","הצעה מיוחדת {c}","{p} {t}","תשלום מאובטח","חנות אונליין","אפשרויות חבילה","הזמנה ישירה"],
+  promo:["{p} {t}","!{p} רשמי","{p}","{p} אונליין","{p} מבצע"],
+  kw:{
+    ex:["{p}","{p} {tl}","לקנות {p}","{p} אתר רשמי","{p} מחיר","{p} ביקורות"],
+    ph:["איפה לקנות {p}","לקנות {p} אונליין","{p} אתר רשמי","{p} הנחה","{p} {tl} ביקורות","להזמין {p} אונליין"],
+    br:["{p}","{p} {tl}","לקנות {p}"],
+    ex2:["{p} {c}","{p} עלות","{p} חנות","{p} מקורי"],
+    ph2:["{p} {c}","{p} זה עובד","{p} שווה את זה","{p} המחיר הטוב ביותר","{p} משלוח חינם","{p} קוד קופון","{p} איך משתמשים","{p} תוצאות","{p} חוות דעת","{p} המלצות","{p} קנייה אונליין","{p} איפה קונים","{p} חנות אונליין","{p} מבצע"],
+    br2:["{p} אונליין","{p} ביקורת","{p} מחיר","{p} {c}","להזמין {p}"]
+  }
 }
 };
 
@@ -1312,17 +1509,23 @@ const STOP = new Set(("a an the and or for with to on of in at by your you our i
   "het een van uw " +
   "på och för till ett din " +
   "og til et " +
-  "ja").split(" "));
+  "ja " +
+  "på med av en er " +
+  "של את עם על").split(" "));
 
 /* ---------- Motor ---------- */
 const $ = id => document.getElementById(id);
-const LIMITS = {h:30, d:90, slt:25, sll:35, call:25, snip:25, promo:20, ph:25, pd:25};
+const LIMITS = {h:30, d:90, slt:25, sll:35, call:25, snip:25, promo:20};
 const LOC_COUNTRY = "{LOCATION(Country)}", LOC_STATE = "{LOCATION(State)}";
 let LOC_TAG = "US";
 
-// Tamanho que o Google conta: {LOCATION(...)} vira uma estimativa do valor real
+// Tamanho que o Google conta: {LOCATION(...)} vira uma estimativa do valor real.
+// Chinês, japonês e coreano são "largura dupla": cada caractere conta 2
+const WIDE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303F\uFF01-\uFF60\uFFE0-\uFFE6]/u;
 function effLen(s){
-  return [...s.replace(/\{LOCATION\(Country\)\}/g, LOC_TAG).replace(/\{LOCATION\((State|City)\)\}/g, "x".repeat(12))].length;
+  let n = 0;
+  for(const ch of s.replace(/\{LOCATION\(Country\)\}/g, LOC_TAG).replace(/\{LOCATION\((State|City)\)\}/g, "x".repeat(12))) n += WIDE.test(ch) ? 2 : 1;
+  return n;
 }
 const isEst = s => s.includes("{LOCATION(");
 
@@ -1338,7 +1541,7 @@ function parseNum(s){
 function money(n, locale, cur){
   const whole = Math.round(n*100) % 100 === 0;
   try{
-    return new Intl.NumberFormat(locale,{style:"currency",currency:cur,minimumFractionDigits:whole?0:2,maximumFractionDigits:whole?0:2}).format(n).replace(/[  ]/g," ");
+    return new Intl.NumberFormat(locale,{style:"currency",currency:cur,minimumFractionDigits:whole?0:2,maximumFractionDigits:whole?0:2}).format(n).replace(/[  ]/g," ").replace(/[\u200e\u200f\u061c]/g,"");   // hebraico: sem as marcas invisíveis de direção
   }catch(e){ return cur+" "+n; }
 }
 function fill(tpl, v, extra){
@@ -1405,7 +1608,7 @@ function shuffle(arr, seed){
      https://support.google.com/adspolicy/answer/6084196
    - inserção de local: 1 por título, até 2 por descrição, e ao menos 3 títulos sem ela
      https://support.google.com/google-ads/answer/9773001 */
-const CAPS_OK = new Set(["US","UK","NZ","SA","CA","AU","IE","BR","PT","ES","MX","CO","FR","DE","AT","CH","IT","NL","BE","SE","DK","FI","USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","SSL","ASAP","IVA"]);
+const CAPS_OK = new Set(["US","UK","NZ","SA","CA","AU","IE","BR","PT","ES","MX","CO","FR","DE","AT","CH","IT","NL","BE","SE","DK","FI","USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS","SSL","ASAP","IVA"]);
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}]/u;
 
 function policyIssues(s, kind, productTokens){
@@ -1420,7 +1623,7 @@ function policyIssues(s, kind, productTokens){
   if(/\b\d[\d\s().-]{7,}\d\b/.test(txt)) out.push("Telefone não é permitido no texto do anúncio.");
   if(/\p{L}\d|\d\p{L}/u.test(txt.replace(/\b\d+\s?(h|d|kg|ml|mg|g|pv|j|st|kr)\b/gi,"")) && /[$€£]\p{L}|\p{L}[$€£]/u.test(txt)) out.push("Símbolo no lugar de letra (ex.: $ave).");
   for(const w of txt.split(/[^\p{L}\p{N}]+/u)){
-    if(w.length >= 3 && w === w.toUpperCase() && /\p{L}/u.test(w) && !CAPS_OK.has(w) && !productTokens.has(w.toLowerCase()))
+    if(w.length >= 3 && w === w.toUpperCase() && w !== w.toLowerCase() && !CAPS_OK.has(w) && !productTokens.has(w.toLowerCase()))
       out.push("Palavra toda em caixa alta: " + w + ".");
   }
   const locs = (s.match(/\{LOCATION\(/g) || []).length;
@@ -1590,23 +1793,13 @@ function generate(f, seed){
   if(v.m) promos.push({kind:"Desconto em valor", value:v.m, item:items[0] || ""});
   if(v.d) promos.push({kind:"Desconto percentual", value:v.d+"% Off", item:(promos.length ? items[1] : null) || items[0] || ""});
 
-  const prices = [];
-  f.packs.slice(0, f.pricext).forEach((pk, i) => {
-    if(!(pk.q > 0) || !(pk.price > 0)) return;
-    const u = pk.q === 1 ? units[0] : units[1];
-    const head = shuffle(fits(dict.packHead, LIMITS.ph, v, {q:String(pk.q), u}, "asset"), sd(11))[0] || (pk.q+" "+u);
-    const pd = dict.priceDesc[(i + (seed % dict.priceDesc.length)) % dict.priceDesc.length];
-    const desc = fits(pd, LIMITS.pd, v, null, "asset")[0] || "";
-    prices.push({head, desc, price: money(pk.price, country.locale, f.currency)});
-  });
 
-  return {v, country, hp:A, hk:B, headlines, descs, kw, sitelinks, callouts, snippets, snipHeader:dict.snipHeader, promos, prices};
+  return {v, country, hp:A, hk:B, headlines, descs, kw, sitelinks, callouts, snippets, snipHeader:dict.snipHeader, promos};
 }
 
 /* ---------- Formulário ---------- */
 const DEFAULTS = {product:"ResQVac", country:"US", currency:"USD", price:"24.99", guarantee:"30", shipping:"1",
-  discount:"50", money:"", type:"ecommerce", lang:"en", sitelinks:"6", pricext:"0", official:false, loc:true,
-  packs:[{q:"1",price:""},{q:"2",price:""},{q:"3",price:""},{q:"4",price:""},{q:"5",price:""}]};
+  discount:"50", money:"", type:"ecommerce", lang:"en", sitelinks:"6", official:false, loc:true};
 const STORE = "snapads-form-v1";
 let seed = 0;
 
@@ -1622,47 +1815,28 @@ opt($("s-promo-currency"), CURRENCIES.map(c => [c,c]));
 togglePromo("s-");
 opt($("f-type"), TYPES);
 opt($("f-sitelinks"), [2,3,4,5,6,7,8].map(n => [n,n]));
-opt($("f-pricext"), [["0","0 (nenhuma)"],["3","3"],["4","4"],["5","5"]]);
 
 let lastRaw = DEFAULTS;
 
-function renderPacks(n, packs){
-  const box = $("packs");
-  if(!n){ box.innerHTML = ""; return; }
-  let html = `<p class="hint">Quantidade e preço de cada pacote</p>`;
-  for(let i = 0; i < n; i++){
-    const p = packs[i] || {q:String(i+1), price:""};
-    html += `<div class="pack"><span>#${i+1}</span>
-      <input type="number" min="1" id="f-pq-${i}" value="${esc(p.q)}" aria-label="Quantidade do pacote ${i+1}" placeholder="Qtd">
-      <input type="text" inputmode="decimal" id="f-pp-${i}" value="${esc(p.price)}" aria-label="Preço do pacote ${i+1}" placeholder="Preço"></div>`;
-  }
-  box.innerHTML = html;
-}
 
 function readRaw(){
-  const packs = [];
-  for(let i = 0; i < 5; i++){
-    const q = $("f-pq-"+i), p = $("f-pp-"+i);
-    packs.push(q ? {q:q.value, price:p.value} : ((lastRaw.packs || [])[i] || DEFAULTS.packs[i]));
-  }
   return {product:$("f-product").value, country:$("f-country").value, currency:$("f-currency").value, price:$("f-price").value,
     guarantee:$("f-guarantee").value, shipping:$("f-shipping").value, discount:$("f-discount").value, money:$("f-money").value,
-    type:$("f-type").value, lang:$("f-lang").value, sitelinks:$("f-sitelinks").value, pricext:$("f-pricext").value,
-    official:$("f-official").checked, loc:$("f-loc").checked, packs};
+    type:$("f-type").value, lang:$("f-lang").value, sitelinks:$("f-sitelinks").value,
+    official:$("f-official").checked, loc:$("f-loc").checked};
 }
 function writeRaw(r){
   $("f-product").value = r.product; $("f-country-box").innerHTML = countryPicker("f-country", r.country); $("f-currency").value = r.currency;
   $("f-price").value = r.price; $("f-guarantee").value = r.guarantee; $("f-shipping").value = r.shipping;
   $("f-discount").value = r.discount; $("f-money").value = r.money; $("f-type").value = r.type;
-  $("f-lang").value = r.lang; $("f-sitelinks").value = r.sitelinks; $("f-pricext").value = r.pricext;
+  $("f-lang").value = r.lang; $("f-sitelinks").value = r.sitelinks;
   $("f-official").checked = !!r.official; $("f-loc").checked = !!r.loc;
-  renderPacks(+r.pricext, r.packs);
 }
 function toForm(r){
   return {product:r.product, country:r.country, currency:r.currency, price:parseNum(r.price),
     guarantee:parseInt(r.guarantee,10) || 0, shipping:r.shipping === "1", discount:parseInt(r.discount,10) || 0,
-    money:parseNum(r.money), type:r.type, lang:L[r.lang] ? r.lang : "en", sitelinks:+r.sitelinks, pricext:+r.pricext,
-    official:r.official, loc:r.loc, packs:r.packs.map(p => ({q:parseInt(p.q,10) || 0, price:parseNum(p.price)}))};
+    money:parseNum(r.money), type:r.type, lang:L[r.lang] ? r.lang : "en", sitelinks:+r.sitelinks,
+    official:r.official, loc:r.loc};
 }
 
 try{ const s = JSON.parse(localStorage.getItem(STORE)); if(s && s.product !== undefined) lastRaw = Object.assign({}, DEFAULTS, s); }catch(e){}
@@ -1730,7 +1904,7 @@ function render(){
     ["Produto", r.v.p], [r.country.multi && !r.country.world ? "Países" : "País", r.country.name], ["Idioma", f.lang], ["Tipo", typeName], ["Moeda", f.currency],
     ["Preço", r.v.pr || "—"], ["Desconto", r.v.d ? r.v.d+"% Off" : "—"], ["Desconto em valor", r.v.m || "não tem"],
     ["Garantia", r.v.g ? r.v.g+" dias" : "—"], ["Frete grátis", f.shipping ? "Sim" : "Não"],
-    ["Sitelinks", f.sitelinks], ["Ext. de preço", f.pricext || "nenhuma"]
+    ["Sitelinks", f.sitelinks]
   ];
   let html = `<div class="summary">${chips.map(([k,v]) => `<span class="chip">${k}: <b>${esc(v)}</b></span>`).join("")}</div>`;
 
@@ -1773,10 +1947,6 @@ function render(){
       ${staticRow("Desconto", p.value)}${row(`o-p-${i}`,"Item",p.item,LIMITS.promo)}</div>`).join("")
     : `<p class="empty">Sem desconto informado, então não há promoção.</p>`);
 
-  html += section("x","Extensões de preço", r.prices.length, "cabeçalho 25 · descrição 25",
-    r.prices.length ? r.prices.map((p,i) => `<div class="group"><div class="group-title">Item ${i+1}</div>
-      ${row(`o-x-${i}-0`,"Cabeçalho",p.head,LIMITS.ph)}${row(`o-x-${i}-1`,"Descrição",p.desc,LIMITS.pd)}${staticRow("Preço",p.price)}</div>`).join("")
-    : `<p class="empty">${f.pricext ? "Preencha quantidade e preço dos pacotes no formulário." : "Nenhuma, conforme solicitado."}</p>`);
 
   html += `<section class="sec" id="sec-pol"><div class="sec-head"><h2>Regras aplicadas <small>Google Ads</small></h2></div>
     <div class="sec-body"><ul class="rules">
@@ -1829,7 +1999,6 @@ function sectionText(key, withCounts){
     case "c": return m.callouts.map((_,i) => c("o-c-"+i, LIMITS.call)).join("\n");
     case "n": return (withCounts ? `Header: ${m.snipHeader}\n\n` : "") + m.snippets.map((_,i) => c("o-n-"+i, LIMITS.snip)).join("\n");
     case "p": return m.promos.map((p,i) => `Promotion ${i+1} — ${p.kind}\nDiscount: ${p.value}\nItem: ` + c("o-p-"+i, LIMITS.promo)).join("\n\n") || "None";
-    case "x": return m.prices.map((p,i) => c(`o-x-${i}-0`,LIMITS.ph) + "\n" + c(`o-x-${i}-1`,LIMITS.pd) + "\n" + p.price).join("\n\n") || "None, as requested.";
   }
   return "";
 }
@@ -1840,15 +2009,14 @@ function allText(){
     `Product: ${v.p}`, `Country: ${m.country.name}`, `Language: ${LANGS[f.lang]}`,
     `Currency: ${f.currency}`, `Price: ${v.pr || "—"}`, `Discount: ${v.d ? v.d+"% Off" : "—"}`,
     `Savings: ${v.m || "—"}`, `Guarantee: ${v.g ? v.g+" Days" : "—"}`, `Free Shipping: ${f.shipping ? "Yes" : "No"}`,
-    `Sitelinks: ${f.sitelinks}`, `Price Extensions: ${f.pricext || "None"}`
+    `Sitelinks: ${f.sitelinks}`
   ].join("\n");
   const blocks = [
     [`KEYWORDS — ${m.kw.core.length} + ${m.kw.extra.length}`, "w"],
     [`HEADLINES WITH PRODUCT NAME — ${m.hp.length}`, "h"], [`HEADLINES WITHOUT PRODUCT NAME — ${m.hk.length}`, "k"],
     [`RSA — ${m.descs.length} DESCRIPTIONS`, "d"],
     [`SITELINKS — ${m.sitelinks.length}`, "s"], [`CALLOUTS — ${m.callouts.length}`, "c"],
-    [`STRUCTURED SNIPPETS — ${m.snippets.length}`, "n"], [`PROMOTION EXTENSIONS — ${m.promos.length}`, "p"],
-    ["PRICE EXTENSIONS", "x"]
+    [`STRUCTURED SNIPPETS — ${m.snippets.length}`, "n"], [`PROMOTION EXTENSIONS — ${m.promos.length}`, "p"]
   ];
   return head + "\n\n" + blocks.map(([t,k]) => t + "\n\n" + sectionText(k, true)).join("\n\n");
 }
@@ -1920,7 +2088,6 @@ $("form").addEventListener("input", e => {
     // idioma e moeda seguem o primeiro país; com mundo, ficam como estão
     if(!sel.world && sel.ids[0] !== before){ $("f-lang").value = sel.lang; $("f-currency").value = sel.cur; }
   }
-  if(e.target.id === "f-pricext") renderPacks(+e.target.value, readRaw().packs);
   seed = 0;
   render();
 });
@@ -2111,7 +2278,8 @@ function sheetAdd(){
     headlines, descs, keywords, promo,
     sitelinks: m.sitelinks.map((_,i) => [0,1,2].map(j => val(`o-s-${i}-${j}`))).filter(g => g[0]),
     callouts: m.callouts.map((_,i) => val("o-c-"+i)).filter(Boolean),
-    snippets: m.snippets.map((_,i) => val("o-n-"+i)).filter(Boolean)
+    snippets: m.snippets.map((_,i) => val("o-n-"+i)).filter(Boolean),
+    lang: $("f-lang").value
   };
   openPick(item, {accounts});
 }
@@ -2251,7 +2419,7 @@ function openEdit(p, index){
       ${efield("e-keywords", "Palavras-chave (uma por linha: [exata], \"frase\", ampla)", kw, {area:true, full:true, rows:4})}
       ${efield("e-sitelinks", "Sitelinks (um por linha: Título | Linha 1 | Linha 2)", (i.sitelinks || []).map(g => g.filter((x, k) => k === 0 || x).join(" | ")).join("\n"), {area:true, full:true, rows:5})}
       ${efield("e-callouts", "Callouts (um por linha, até 25)", (i.callouts || []).join("\n"), {area:true, rows:5})}
-      ${efield("e-snippets", "Snippets, cabeçalho Types (um por linha, 3 a 10)", (i.snippets || []).join("\n"), {area:true, rows:5})}
+      ${efield("e-snippets", `Snippets, cabeçalho ${esc(snipHeader(i))} (um por linha, 3 a 10)`, (i.snippets || []).join("\n"), {area:true, rows:5})}
     </div>
     <h3><span>5</span>Promoção da campanha</h3>
     <label class="check"><input type="checkbox" id="e-promo" ${i.promo ? "checked" : ""}>Adicionar promoção à campanha</label>
@@ -2405,7 +2573,7 @@ function sheetFiles(p){
     // cabeçalho do snippet é um valor fixo do Google, em inglês; exige de 3 a 10 valores
     {slug:"snippets", label:"Snippets",
       head:["Action","Campaign","Structured snippet header","Structured snippet values"],
-      rows: uniq(items.filter(i => i.snippets.length >= 3).map(i => ["add",i.campaign,"Types",i.snippets.slice(0,10).join(";")]), r => [r[1]])}
+      rows: uniq(items.filter(i => i.snippets.length >= 3).map(i => ["add",i.campaign,snipHeader(i),i.snippets.slice(0,10).join(";")]), r => [r[1]])}
   ].filter(f => f.rows.length);
   const tag = (p ? p.name : "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
   files.forEach((f,k) => f.name = `snapads-${tag ? tag + "-" : ""}${k+1}-${f.slug}.csv`);
@@ -2469,6 +2637,9 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const route = () => { const m = location.hash.match(/^#planilhas(?:\/([\w-]+))?/); return m ? {view:"sheets", id:m[1] || null} : {view:"gen"}; };
 // nomes de localização do Google; itens antigos guardavam um só em create.geo
 const campGeos = c => c.country ? countrySel(c.country).geo : c.geo ? [c.geo] : [];
+// cabeçalho "Tipos" no idioma dos textos; anúncios antigos, sem idioma guardado, usam o do país
+const itemLang = i => i.lang || (i.promo && i.promo.lang) || (COUNTRIES.find(c => c.id === itemCountry(i).split(",")[0]) || {}).lang || "en";
+const snipHeader = i => (L[itemLang(i)] || L.en).snipHeader;
 const itemCountry = i => i.country || (i.create && (i.create.country || (COUNTRIES.find(c => c.geo === i.create.geo) || {}).id)) || "";
 
 // o script da MCC avisa a versão a cada execução; antigo não pega envios até ser copiado de novo
@@ -2613,7 +2784,7 @@ function adBody(i){
     ${list("Palavras-chave", kw)}
     ${list("Sitelinks", (i.sitelinks || []).map(g => g.filter(Boolean).join(" · ")))}
     ${list("Callouts", i.callouts)}
-    ${(i.snippets || []).length >= 3 ? list("Snippets (Types)", i.snippets) : ""}
+    ${(i.snippets || []).length >= 3 ? list(`Snippets (${esc(snipHeader(i))})`, i.snippets) : ""}
   </div>`;
 }
 function screenDetail(p){
@@ -2784,7 +2955,7 @@ async function pullSheets(){
 function toPayload(i){
   const c = i.create;
   return {account:i.account, campaign:i.campaign, adgroup:i.adgroup, url:i.url, path1:i.path1, path2:i.path2, promo:i.promo || null,
-    headlines:i.headlines, descs:i.descs, sitelinks:i.sitelinks, callouts:i.callouts, snippets:i.snippets, keywords:i.keywords || [],
+    headlines:i.headlines, descs:i.descs, sitelinks:i.sitelinks, callouts:i.callouts, snippets:i.snippets, snipHeader:snipHeader(i), keywords:i.keywords || [],
     create: c ? {budget:c.budget, bid:c.bid, lang:c.lang || "all", cpc:c.cpc ?? null, cpa:c.cpa ?? null, roas:c.roas ?? null, status: c.status === "ENABLED" ? "ENABLED" : "PAUSED",
       country: c.country || (COUNTRIES.find(x => x.geo === c.geo) || {}).id} : null};
 }
@@ -3014,10 +3185,9 @@ const TIPS = {
   "f-shipping":"Se o frete é grátis. Com \"Não\", nenhum texto promete frete grátis.",
   "f-discount":"Desconto em porcentagem, só o número: <code>50</code> vira \"50% Off\". Vazio, sem textos de desconto percentual.",
   "f-money":"Desconto em valor fixo, por exemplo <code>20</code> para \"Economize $20\". Deixe vazio se não tiver.",
-  "f-type":"Formato do produto (cápsulas, gomas, creme…). Entra em alguns textos e nas unidades da extensão de preço. Use Ecommerce para produto comum.",
+  "f-type":"Formato do produto (cápsulas, gomas, creme…). Entra em alguns textos e nas unidades (frasco, pote). Use Ecommerce para produto comum.",
   "f-lang":"Idioma dos <b>textos gerados</b>. Muda sozinho com o país. Para escolher o idioma de quem vê a campanha, use <b>Idioma da campanha</b>, na parte da planilha.",
   "f-sitelinks":"Quantos sitelinks gerar (links extras embaixo do anúncio). Cada um leva à URL final com um número no fim: <code>#1</code>, <code>#2</code>… até o último.",
-  "f-pricext":"Quantos itens de extensão de preço gerar. Para cada um, informe quantidade e preço do pacote.",
   "f-official":"Marque só se você é o dono da marca ou revendedor autorizado. Afiliado que se passa por site oficial pode ter a conta suspensa.",
   "f-loc":"Troca o nome do país por <code>{LOCATION(Country)}</code>, que o Google preenche com o país de quem vê o anúncio.",
   "s-account":"ID da conta do Google Ads onde o anúncio vai ser criado, no formato <code>123-456-7890</code>. Fica no topo do Google Ads, ao lado do nome da conta, e precisa estar dentro da sua MCC. Use o <b>+</b> para mais contas: o mesmo anúncio entra na planilha uma vez para cada conta.",
@@ -3071,8 +3241,6 @@ function tipFor(el){
     [/^s-account-/, "Outra conta que também recebe este anúncio, no formato <code>123-456-7890</code>. O <b>−</b> remove."],
     [/^f-country-cb-/, TIPS["f-country"]],
     [/^e-country-cb-/, TIPS["e-country"]],
-    [/^f-pq-/, "Quantos itens vêm nesse pacote, por exemplo <code>3</code> para \"3 frascos\"."],
-    [/^f-pp-/, "Preço total desse pacote, só o número: <code>59.90</code>."],
     [/^e-h-/, `Título do anúncio, até ${LIMITS.h} caracteres. O Google combina os títulos entre si, então cada um precisa fazer sentido sozinho e não pode repetir outro.`],
     [/^e-d-/, `Descrição, até ${LIMITS.d} caracteres. Frase completa, que funcione em qualquer ordem.`],
     [/^o-h-/, `Título com o nome do produto, até ${LIMITS.h} caracteres. Pode editar: o que está na tela é o que vai para a planilha.`],
@@ -3082,9 +3250,7 @@ function tipFor(el){
     [/^o-s-\d+-[12]$/, `Linha de descrição do sitelink, até ${LIMITS.sll} caracteres.`],
     [/^o-c-/, `Callout: frase curta de benefício, até ${LIMITS.call} caracteres.`],
     [/^o-n-/, `Valor do snippet estruturado, até ${LIMITS.snip} caracteres.`],
-    [/^o-p-/, `Item da promoção, até ${LIMITS.promo} caracteres.`],
-    [/^o-x-\d+-0$/, `Cabeçalho do item de preço, até ${LIMITS.ph} caracteres.`],
-    [/^o-x-\d+-1$/, `Descrição do item de preço, até ${LIMITS.pd} caracteres.`]
+    [/^o-p-/, `Item da promoção, até ${LIMITS.promo} caracteres.`]
   ].find(([re]) => re.test(id));
   return pre ? pre[1] : "";
 }

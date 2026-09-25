@@ -26,7 +26,7 @@ var SNAPADS = {
   key: '__SNAPADS_KEY__'
 };
 // o servidor só entrega envios a partir desta versão (SCRIPT_MIN em server/fila.mjs)
-var VERSAO = 7;
+var VERSAO = 8;
 
 // o upload em massa do Google processa cada arquivo em segundo plano e o Script não tem como
 // perguntar o status dele. Então, depois das campanhas e dos grupos, o script consulta a conta
@@ -170,6 +170,9 @@ function upload(item){
       var faltam = waitFor('campanhas', function(){ return missingCampaigns(nomes); });
       if(faltam.length) throw new Error(parou(feitos, 'As campanhas ' + faltam.slice(0, 5).join(', ') + (faltam.length > 5 ? '…' : '') +
         ' não apareceram na conta depois do upload'));
+      // falhar aqui não desfaz as campanhas: segue com o resto e avisa no resultado
+      var presenca = setPresence(nomes);
+      if(presenca) feitos.push('Opção de local "Presença" não foi aplicada (ajuste na campanha): ' + presenca);
     }else if(f.slug === 'grupos'){
       var falta = waitFor('grupos', function(){ return missingGroups(grupos); });
       if(falta.length) throw new Error(parou(feitos, 'Os grupos ' + falta.slice(0, 5).join(', ') + (falta.length > 5 ? '…' : '') +
@@ -313,7 +316,9 @@ function create(item){
       resourceName:campaign, name:item.campaign, status: c.status === 'ENABLED' ? 'ENABLED' : 'PAUSED',
       advertisingChannelType:'SEARCH', campaignBudget:budget,
       networkSettings:{targetGoogleSearch:true, targetSearchNetwork:false, targetContentNetwork:false, targetPartnerSearchNetwork:false},
-      containsEuPoliticalAdvertising:'DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING'
+      containsEuPoliticalAdvertising:'DOES_NOT_CONTAIN_EU_POLITICAL_ADVERTISING',
+      // Opções de local › Presença: só quem está (ou costuma estar) nos locais incluídos
+      geoTargetTypeSetting:{positiveGeoTargetType:'PRESENCE'}
     };
     if(!BIDS[c.bid]) throw new Error('Estratégia de lances "' + c.bid + '" não existe nesta versão do script. No SnapADS, copie o script de novo e substitua o da MCC.');
     BIDS[c.bid](camp, c);
@@ -366,8 +371,10 @@ function create(item){
     link(ops, rn('assets'), campaign, 'CALLOUT', {calloutAsset:{calloutText:t}});
     novos.callouts++;
   });
-  if(item.snippets.length >= 3 && falta('STRUCTURED_SNIPPET', 'Types')){
-    link(ops, rn('assets'), campaign, 'STRUCTURED_SNIPPET', {structuredSnippetAsset:{header:'Types', values:item.snippets.slice(0, 10)}});
+  // o cabeçalho vem no idioma do anúncio ("Tipos", "Typen", "タイプ"…), sempre a categoria Tipos
+  var header = item.snipHeader || 'Types';
+  if(item.snippets.length >= 3 && falta('STRUCTURED_SNIPPET', header)){
+    link(ops, rn('assets'), campaign, 'STRUCTURED_SNIPPET', {structuredSnippetAsset:{header:header, values:item.snippets.slice(0, 10)}});
     novos.snippets = Math.min(item.snippets.length, 10);
   }
   if(item.promo && falta('PROMOTION', item.promo.item)){
@@ -415,7 +422,8 @@ function campaignAssets(camps){
 }
 // recurso de promoção do Google Ads; percentOff: 1.000.000 = 100%
 function promotionAsset(p, url){
-  var pa = {promotionTarget:p.item, languageCode:p.lang};
+  // códigos do Google Ads → BCP 47 que a promoção espera
+  var pa = {promotionTarget:p.item, languageCode:({zh_TW:'zh-TW', iw:'he'})[p.lang] || p.lang};
   if(p.type === 'UPTO_PERCENT' || p.type === 'UPTO_MONEY') pa.discountModifier = 'UP_TO';
   if(p.type === 'MONEY' || p.type === 'UPTO_MONEY') pa.moneyAmountOff = {currencyCode:p.currency, amountMicros:micros(p.value)};
   else pa.percentOff = String(Math.round(p.value * 10000));
@@ -446,6 +454,26 @@ function uploadPromos(list, campanhas){
   var errors = [];
   AdsApp.mutateAll(ops, {partialFailure:false}).forEach(function(r){ if(!r.isSuccessful()) errors = errors.concat(r.getErrorMessages()); });
   return errors.length ? {promos:0, promoError:unique(errors).join(' | ')} : {promos:n};
+}
+// o modelo de campanha da planilha não tem as opções de local: depois do upload,
+// passa as campanhas novas para "Presença" pela API. Devolve o erro, ou null
+function setPresence(nomes){
+  var ops = [];
+  chunks(unique(nomes)).forEach(function(parte){
+    var it = AdsApp.search("SELECT campaign.resource_name, campaign.geo_target_type_setting.positive_geo_target_type FROM campaign WHERE campaign.name IN (" +
+      parte.map(q).join(",") + ") AND campaign.status != 'REMOVED'");
+    while(it.hasNext()){
+      var c = it.next().campaign, atual = (c.geoTargetTypeSetting || {}).positiveGeoTargetType;
+      if(atual === 'PRESENCE') continue;
+      ops.push({campaignOperation:{update:{resourceName:c.resourceName, geoTargetTypeSetting:{positiveGeoTargetType:'PRESENCE'}},
+        updateMask:'geoTargetTypeSetting.positiveGeoTargetType'}});
+    }
+  });
+  if(!ops.length) return null;
+  var errors = [];
+  AdsApp.mutateAll(ops, {partialFailure:false}).forEach(function(r){ if(!r.isSuccessful()) errors = errors.concat(r.getErrorMessages()); });
+  Logger.log('  opção de local Presença: ' + (errors.length ? unique(errors).join(' | ') : ops.length + ' campanha(s)'));
+  return errors.length ? unique(errors).join(' | ') : null;
 }
 function sitelinkCount(tem, campaign){
   var pre = 'SITELINK|' + campaign + '|';

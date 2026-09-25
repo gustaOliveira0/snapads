@@ -1,6 +1,6 @@
 # SnapADS
 
-Gerador de anúncios de pesquisa (RSA) para o Google Ads. Você preenche os dados do produto e ele devolve palavras-chave, títulos, descrições, sitelinks, callouts, snippets estruturados e extensões de promoção e de preço, cada linha já dentro do limite de caracteres e com botão de copiar.
+Gerador de anúncios de pesquisa (RSA) para o Google Ads. Você preenche os dados do produto e ele devolve palavras-chave, títulos, descrições, sitelinks, callouts, snippets estruturados e extensões de promoção, cada linha já dentro do limite de caracteres e com botão de copiar.
 
 É um arquivo HTML único, sem backend e sem dependências. Abrir `index.html` no navegador já funciona, inclusive offline.
 
@@ -16,11 +16,10 @@ Gerador de anúncios de pesquisa (RSA) para o Google Ads. Você preenche os dado
 | Callouts | 8 | 25 caracteres |
 | Snippets estruturados | 8 | 25 caracteres |
 | Extensões de promoção | até 2 | item 20 caracteres |
-| Extensões de preço | 0, 3, 4 ou 5 | cabeçalho e descrição 25 |
 
 ## Como funciona
 
-O formulário separa os campos que mudam a cada campanha (produto, país, moeda, preço, garantia, frete grátis) dos que são padrão (desconto, tipo de produto, idioma, quantidade de sitelinks, extensões de preço).
+O formulário separa os campos que mudam a cada campanha (produto, país, moeda, preço, garantia, frete grátis) dos que são padrão (desconto, tipo de produto, idioma, quantidade de sitelinks).
 
 A geração é por modelos de texto, um conjunto por idioma, guardados no objeto `L` dentro de `index.html`:
 
@@ -36,9 +35,9 @@ Na escolha dos títulos, uma palavra relevante aparece no máximo 2 vezes no con
 
 Cada idioma tem modelos que não dependem de desconto, preço ou garantia, então os 10 títulos com o nome do produto e as 4 descrições saem completos mesmo com o formulário quase vazio.
 
-**Nova variação** embaralha todas as seções de uma vez: títulos, descrições, sitelinks, callouts, snippets, promoção e extensões de preço. Cada seção usa uma semente derivada do contador de variação, então um clique troca todo o conjunto.
+**Nova variação** embaralha todas as seções de uma vez: títulos, descrições, sitelinks, callouts, snippets e promoção. Cada seção usa uma semente derivada do contador de variação, então um clique troca todo o conjunto.
 
-Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, sueco, dinamarquês e finlandês. Mercados: 22 países, com a moeda e o idioma preenchidos automaticamente.
+Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, sueco, dinamarquês, finlandês, norueguês, japonês, chinês tradicional e hebraico (as chaves são os códigos de idioma do Google Ads: `no`, `ja`, `zh_TW`, `iw`). Mercados: 26 países, com a moeda e o idioma preenchidos automaticamente; dá para marcar vários ou **Mundo**. Em japonês e chinês cada caractere conta 2 no limite, como no Google Ads (um título de 30 cabe uns 15 caracteres).
 
 ## Palavras-chave
 
@@ -78,14 +77,14 @@ Os CSVs do upload manual:
 | Arquivo | Conteúdo |
 | --- | --- |
 | `snapads-N-campanhas.csv` | só se "Criar a campanha e o grupo" estiver marcado: Pesquisa, pausada ou ativa, orçamento diário, estratégia de lances, idioma e a declaração `EU political ads`. Idioma "Todos os idiomas" (padrão) sai vazio. CPA desejado vira `Maximize Conversions` com a coluna `Target CPA`; ROAS desejado vira `Maximize conversion value` com `Target ROAS` em % (ex.: `400%`); essas colunas só entram quando alguma campanha usa. Mesmas colunas e ordem do modelo que o Google aceitou no upload (`google_ads_TESTE_V4_FINAL.csv`) |
-| `snapads-N-localizacao.csv` | o país de cada campanha nova (modelo oficial "Create New Location(s)": `Campaign`, `Location`). Sem ele, a campanha mira o mundo todo |
+| `snapads-N-localizacao.csv` | o país de cada campanha nova (modelo oficial "Create New Location(s)": `Campaign`, `Location`). Sem ele, a campanha mira o mundo todo. O modelo não tem as opções de local: no envio pelo script, as campanhas novas passam para **Presença** (quem está ou costuma estar nos locais) pela API logo depois do upload; subindo o CSV à mão, marque isso na campanha |
 | `snapads-N-grupos.csv` | idem, o grupo de anúncios |
 | `snapads-N-anuncios.csv` | anúncio responsivo com 15 títulos, 4 descrições, caminhos e URL final |
 | `snapads-N-sitelinks.csv` | sitelinks no nível da **campanha** (`Level` = `Campaign`), um por título em cada campanha; cada um com a URL final do anúncio mais `#1`, `#2`… no fim (na criação direta também) |
 | `snapads-N-callouts.csv` | callouts no nível da campanha |
-| `snapads-N-snippets.csv` | snippet estruturado na campanha, com cabeçalho `Types` (precisa de 3 a 10 valores) |
+| `snapads-N-snippets.csv` | snippet estruturado na campanha, com o cabeçalho da categoria Tipos no idioma dos textos (`Types`, `Tipos`, `Typen`, `タイプ`, `類型`, `סוגים`…; precisa de 3 a 10 valores) |
 
-As colunas seguem os modelos oficiais do Google (https://support.google.com/google-ads/answer/10702525). O anúncio aceita no máximo 15 títulos, então vão 7 com o nome do produto e 8 ganchos, sempre com pelo menos 3 sem inserção de local. Os 7 com o nome do produto (os primeiros da lista) vão **fixados na posição 1** (`pinnedField: HEADLINE_1`) e os ganchos ficam livres; o Google exige ao menos 2 livres para as posições 2 e 3, então um anúncio editado para ter menos de 9 títulos fixa menos. Na criação direta o anúncio nasce assim; no modo planilha o script fixa pela API depois que os anúncios aparecem na conta. Na tela, esses títulos ficam marcados com uma barra laranja. Palavras-chave só vão no envio direto. Extensões de preço não vão e continuam sendo copiadas à mão.
+As colunas seguem os modelos oficiais do Google (https://support.google.com/google-ads/answer/10702525). O anúncio aceita no máximo 15 títulos, então vão 7 com o nome do produto e 8 ganchos, sempre com pelo menos 3 sem inserção de local. Os 7 com o nome do produto (os primeiros da lista) vão **fixados na posição 1** (`pinnedField: HEADLINE_1`) e os ganchos ficam livres; o Google exige ao menos 2 livres para as posições 2 e 3, então um anúncio editado para ter menos de 9 títulos fixa menos. Na criação direta o anúncio nasce assim; no modo planilha o script fixa pela API depois que os anúncios aparecem na conta. Na tela, esses títulos ficam marcados com uma barra laranja. Palavras-chave só vão no envio direto.
 
 **Promoção da campanha** (opcional, "Adicionar promoção à campanha" no formulário e no editor): os mesmos campos do recurso de promoção do Google Ads — ocasião, tipo (desconto percentual, até X%, desconto monetário, até X em valor), desconto e moeda, item (20 caracteres), detalhes (pedidos acima de / código promocional) e datas. Vai na campanha como `PromotionAsset` com a URL final do anúncio (`percentOff`: 1.000.000 = 100%), sem repetir o mesmo item na mesma campanha. Na criação direta entra junto com o resto; no modo planilha o script cria pela API depois de aplicar os arquivos (não há modelo de planilha para promoção, então ela não vai nos CSVs).
 
@@ -124,7 +123,7 @@ SnapADS (navegador) ──POST /api/jobs──▶ fila no VPS ◀──claim / r
 - `google-ads/snapads-google-ads.js`: script para a MCC. A cada execução pega os pendentes (até 50 contas), cria em paralelo e devolve o resultado. O app copia o script já com o endereço e a chave (botão **Copiar script do Google Ads**).
 - Dois modos, escolhidos na janela de envio: **criação direta** (API) e **subir a planilha** (os CSVs montados pelo app são aplicados com `AdsApp.bulkUploads`, um arquivo por tipo, na ordem; dá para só gerar a prévia). Anúncios de contas diferentes viram um envio por conta. No modo planilha, cada envio leva até 150 anúncios e uma campanha nunca fica dividida entre dois envios. O script não espera um tempo fixo entre os arquivos: depois das campanhas e dos grupos, consulta a conta até eles aparecerem (até 6 minutos). Se não aparecerem, para ali e devolve erro dizendo o que já foi aplicado. No fim, conta os anúncios criados em cada grupo e mostra no app "N de M anúncios confirmados". Se o limite de 30 minutos do Google estiver acabando, os envios que ainda não começaram voltam como erro, sem nada criado, e dá para clicar em Tentar de novo.
 - **Como a campanha sobe**: pausada (padrão) ou ativa, por anúncio, valendo nos dois modos.
-- Na criação direta, cada anúncio vai numa única chamada `AdsApp.mutateAll` sem falha parcial: orçamento, campanha **pausada** (só Pesquisa Google, país e idioma), grupo, palavras-chave, RSA, sitelinks, callouts e snippets entram juntos ou nada entra. Os recursos (sitelinks, callouts, snippets) ficam na campanha; o que ela já tem não é criado de novo, nos dois modos.
+- Na criação direta, cada anúncio vai numa única chamada `AdsApp.mutateAll` sem falha parcial: orçamento, campanha **pausada** (só Pesquisa Google, país e idioma, opção de local **Presença**), grupo, palavras-chave, RSA, sitelinks, callouts e snippets entram juntos ou nada entra. Os recursos (sitelinks, callouts, snippets) ficam na campanha; o que ela já tem não é criado de novo, nos dois modos.
 - Campanha e grupo são procurados pelo nome. Existindo, o anúncio entra neles; não existindo, só são criados se "Criar a campanha e o grupo" estiver marcado.
 - O app fala com o servidor pela sessão de login; o script usa a chave SnapADS da conta (veja "Contas e login").
 
