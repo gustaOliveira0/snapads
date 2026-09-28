@@ -189,7 +189,6 @@ legend .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .field label small{color:var(--muted);font-weight:400}
 textarea{resize:vertical;font-family:var(--mono);font-size:13px;line-height:1.5}
 .hint code{font-family:var(--mono);font-size:11px}
-.field.key label::after{content:"***";color:var(--accent);margin-left:4px;font-family:var(--mono);font-size:11px}
 input[type=text],textarea{unicode-bidi:plaintext}   /* hebraico da direita para a esquerda */
 input[type=text],input[type=number],input[type=password],input[type=search],select,textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:8px 10px;width:100%;min-width:0}
 .field.key input,.field.key select{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--surface)}
@@ -208,6 +207,8 @@ input[type=text],input[type=number],input[type=password],input[type=search],sele
 .msel-list label:hover{background:var(--sunk)}
 .msel-list label.world{border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-bottom:4px;font-weight:600}
 .msel-list input{width:16px;height:16px;accent-color:var(--accent);flex:none}
+.msel-list input.msel-q{position:sticky;top:0;z-index:1;width:100%;height:auto;margin-bottom:4px;background:var(--surface)}
+.msel-none{padding:6px 8px;font-size:13px;color:var(--muted)}
 .acc-row .btn{flex:none;width:38px;padding:0;font-size:18px;line-height:1}
 
 .results{display:flex;flex-direction:column;gap:18px;min-width:0}
@@ -338,7 +339,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
         <label class="check field full" for="f-official"><input type="checkbox" id="f-official">Usar termos "site oficial"</label>
         <p class="hint">Marque só se você é o dono da marca ou revendedor autorizado. Fazer o usuário acreditar que você é o site oficial é violação grave, com suspensão sem aviso. <a href="https://support.google.com/adspolicy/answer/15938071" target="_blank" rel="noopener">Ver política</a></p>
         <label class="check field full" for="f-loc"><input type="checkbox" id="f-loc">Usar inserção de local {LOCATION}</label>
-        <p class="hint">O Google troca pelo país/estado de quem vê o anúncio. O contador marca essas linhas com ~ e estima o tamanho pelo nome do país (e 12 caracteres para estado).</p>
+        <p class="hint">O Google troca pelo país/estado de quem vê o anúncio. O contador marca essas linhas com ~ e conta o tamanho pelo nome mais longo possível do país (e 22 caracteres para estado).</p>
       </fieldset>
 
       <fieldset id="sheet-fields">
@@ -625,7 +626,21 @@ const COUNTRIES = [
   {id:"NO", name:"Noruega", lang:"no", locale:"nb-NO", cur:"NOK", tag:"Norge", geo:"Norway"},
   {id:"JP", name:"Japão", lang:"ja", locale:"ja-JP", cur:"JPY", tag:"日本", geo:"Japan"},
   {id:"HK", name:"Hong Kong", lang:"zh_TW", locale:"zh-HK", cur:"HKD", tag:"香港", geo:"Hong Kong"},
-  {id:"IL", name:"Israel", lang:"iw", locale:"he-IL", cur:"ILS", tag:"ישראל", geo:"Israel"}
+  {id:"IL", name:"Israel", lang:"iw", locale:"he-IL", cur:"ILS", tag:"ישראל", geo:"Israel"},
+  {id:"PL", name:"Polônia", lang:"pl", locale:"pl-PL", cur:"PLN", tag:"Polska", geo:"Poland"},
+  {id:"RS", name:"Sérvia", lang:"sr", locale:"sr-Latn-RS", cur:"RSD", tag:"Srbija", geo:"Serbia"},
+  {id:"BA", name:"Bósnia e Herzegovina", lang:"bs", locale:"bs-BA", cur:"BAM", tag:"BiH", geo:"Bosnia and Herzegovina"},
+  {id:"HU", name:"Hungria", lang:"hu", locale:"hu-HU", cur:"HUF", tag:"Magyarország", geo:"Hungary"},
+  {id:"SI", name:"Eslovênia", lang:"sl", locale:"sl-SI", cur:"EUR", tag:"Slovenija", geo:"Slovenia"},
+  {id:"SK", name:"Eslováquia", lang:"sk", locale:"sk-SK", cur:"EUR", tag:"Slovensko", geo:"Slovakia"},
+  {id:"GR", name:"Grécia", lang:"el", locale:"el-GR", cur:"EUR", tag:"Ελλάδα", geo:"Greece"},
+  {id:"HR", name:"Croácia", lang:"hr", locale:"hr-HR", cur:"EUR", tag:"Hrvatska", geo:"Croatia"},
+  {id:"CZ", name:"Tchéquia", lang:"cs", locale:"cs-CZ", cur:"CZK", tag:"Česko", geo:"Czechia"},
+  {id:"LT", name:"Lituânia", lang:"lt", locale:"lt-LT", cur:"EUR", tag:"Lietuva", geo:"Lithuania"},
+  {id:"RO", name:"Romênia", lang:"ro", locale:"ro-RO", cur:"RON", tag:"România", geo:"Romania"},
+  {id:"TR", name:"Turquia", lang:"tr", locale:"tr-TR", cur:"TRY", tag:"Türkiye", geo:"Turkey"},
+  {id:"PH", name:"Filipinas", lang:"tl", locale:"fil-PH", cur:"PHP", tag:"Pilipinas", geo:"Philippines"},
+  {id:"BG", name:"Bulgária", lang:"bg", locale:"bg-BG", cur:"EUR", tag:"България", geo:"Bulgaria"}   // euro desde 2026
 ];
 // "WW" = mundo todo. Vários países ou mundo: os textos não citam país e a campanha mira todos eles
 const WORLD = "WW";
@@ -644,12 +659,15 @@ function countrySel(value, lang){
     locale: base.locale, cur: base.cur, lang: base.lang,
     geo: list.map(c => c.geo)};
 }
-// caixa de seleção com "Mundo" + países; o valor fica no campo escondido <id>: "US,UK" ou "WW"
+// caixa de seleção com "Mundo" + países; o valor fica no campo escondido <id>: "US,UK" ou "WW".
+// No topo, uma busca: digitar o nome filtra a lista e Enter marca o primeiro país encontrado
 function countryPicker(id, value){
   const sel = countrySel(value), on = c => sel.world ? c === WORLD : sel.ids.includes(c);
   return `<details class="msel" data-msel="${id}"><summary id="${id}-sum" tabindex="0">${esc(sel.name)}</summary><div class="msel-list">
+    <input type="search" class="msel-q" placeholder="Digite o país…" aria-label="Buscar país" autocomplete="off">
     <label class="world"><input type="checkbox" id="${id}-cb-${WORLD}" value="${WORLD}" data-country-cb ${on(WORLD) ? "checked" : ""}>Mundo (todos os países)</label>
-    ${COUNTRIES.map(c => `<label><input type="checkbox" id="${id}-cb-${c.id}" value="${c.id}" data-country-cb ${on(c.id) ? "checked" : ""}>${esc(c.name)}</label>`).join("")}
+    ${COUNTRIES.map(c => `<label data-find="${esc(findKey([c.name, c.id, c.tag, c.geo, c.id === "UK" ? "GB" : ""].join(" ")))}"><input type="checkbox" id="${id}-cb-${c.id}" value="${c.id}" data-country-cb ${on(c.id) ? "checked" : ""}>${esc(c.name)}</label>`).join("")}
+    <div class="msel-none" hidden>Nenhum país com esse nome.</div>
   </div></details><input type="hidden" id="${id}" value="${esc(sel.id)}">`;
 }
 // Mundo exclui os países e vice-versa; nunca fica vazio
@@ -667,13 +685,53 @@ document.addEventListener("click", e => {
   // clicar fora fecha a lista
   document.querySelectorAll("details.msel[open]").forEach(d => { if(!d.contains(e.target)) d.open = false; });
 });
-const CURRENCIES = ["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS"];
+// busca sem acento nem maiúscula, pelo nome em português, sigla, nome local ou em inglês
+const findKey = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function filterCountries(q){
+  const box = q.closest("[data-msel]"), k = findKey(q.value.trim());
+  const labels = [...box.querySelectorAll("label[data-find], label.world")];
+  labels.forEach(l => l.hidden = !!k && !findKey(l.textContent + " " + (l.dataset.find || "")).includes(k));
+  box.querySelector(".msel-none").hidden = labels.some(l => !l.hidden);
+}
+document.addEventListener("input", e => { if(e.target.matches(".msel-q")) filterCountries(e.target); });
+document.addEventListener("keydown", e => {
+  const q = e.target.closest && e.target.closest(".msel-q");
+  if(q && e.key === "Enter"){
+    e.preventDefault();
+    const box = q.closest("[data-msel]");
+    const first = [...box.querySelectorAll("label:not([hidden]) [data-country-cb]")][0];
+    if(q.value.trim() && first){
+      first.checked = !first.checked;
+      // o formulário escuta "input" e o editor "change"
+      first.dispatchEvent(new Event("input", {bubbles:true})); first.dispatchEvent(new Event("change", {bubbles:true}));
+      q.value = ""; filterCountries(q);
+    }
+  }
+  if(q && e.key === "Escape"){ q.closest("details").open = false; q.closest("details").querySelector("summary").focus(); }
+  // começar a digitar com a caixa fechada abre a lista já na busca
+  const sum = e.target.closest && e.target.closest(".msel summary");
+  if(sum && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault();
+    const d = sum.parentElement; d.open = true;
+    const box = d.querySelector(".msel-q"); box.value = e.key; box.focus(); filterCountries(box);
+  }
+});
+// abrir a lista põe o cursor na busca
+document.addEventListener("toggle", e => {
+  const d = e.target;
+  if(!d.matches || !d.matches("details.msel")) return;
+  const q = d.querySelector(".msel-q");
+  if(d.open) setTimeout(() => { if(document.activeElement !== q) q.focus(); }, 0);
+  else if(q.value){ q.value = ""; filterCountries(q); }
+}, true);
+const CURRENCIES = ["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS","PLN","RSD","BAM","HUF","CZK","RON","TRY","PHP"];
 // estratégias de lance da campanha nova: valor guardado (nome no Google Ads) → rótulo na tela
 const BIDS = [["Maximize clicks","Maximizar cliques"],["Maximize Conversions","Maximizar conversões"],["Target CPA","CPA desejado"],
   ["Maximize conversion value","Maximizar valor da conversão"],["Target ROAS","ROAS desejado"],["Manual CPC","CPC manual"]];
 const bidName = b => (BIDS.find(x => x[0] === b) || [b, b])[1];
 // idioma de quem vê a campanha; "all" = sem restrição de idioma (padrão do Google)
-const campLangs = () => [["all","Todos os idiomas"]].concat(Object.entries(LANGS));
+// bósnio não existe como idioma de segmentação no Google Ads: o anúncio sai em bósnio, a campanha não filtra por ele
+const campLangs = () => [["all","Todos os idiomas"]].concat(Object.entries(LANGS).filter(([k]) => !NO_TARGET.includes(k)));
 const langName = l => !l || l === "all" ? "todos os idiomas" : LANGS[l] || l;
 // promoção da campanha, nos moldes do recurso de promoção do Google Ads
 const PROMO_TYPES = [["PERCENT","Desconto percentual"],["UPTO_PERCENT","Até X% (percentual máximo)"],
@@ -723,7 +781,10 @@ const fmtDay = d => d.split("-").reverse().join("/");
 // URL de cada sitelink: a do anúncio com #1, #2… no fim, para cada um levar a um link diferente
 const sitelinkUrl = (url, k) => url.replace(/#.*$/, "") + "#" + (k + 1);
 const LANGS = {en:"English (en)", pt:"Português (pt)", es:"Español (es)", fr:"Français (fr)", de:"Deutsch (de)", it:"Italiano (it)", nl:"Nederlands (nl)", sv:"Svenska (sv)", da:"Dansk (da)", fi:"Suomi (fi)",
-  no:"Norsk (no)", ja:"日本語 (ja)", zh_TW:"中文 繁體 (zh_TW)", iw:"עברית (iw)"};   // códigos de idioma do Google Ads
+  no:"Norsk (no)", ja:"日本語 (ja)", zh_TW:"中文 繁體 (zh_TW)", iw:"עברית (iw)", pl:"Polski (pl)", sr:"Srpski (sr)", bs:"Bosanski (bs)",
+  hu:"Magyar (hu)", sl:"Slovenščina (sl)", sk:"Slovenčina (sk)", el:"Ελληνικά (el)", hr:"Hrvatski (hr)", cs:"Čeština (cs)", lt:"Lietuvių (lt)",
+  ro:"Română (ro)", tr:"Türkçe (tr)", tl:"Filipino (tl)", bg:"Български (bg)"};   // códigos de idioma do Google Ads
+const NO_TARGET = ["bs"];
 const TYPES = [
   ["ecommerce","Ecommerce"],["capsules","Encapsulado"],["gummies","Gomas"],["drops","Gotas"],["powder","Pó"],
   ["tablets","Comprimidos"],["tea","Chá"],["cream","Creme"],["spray","Spray"],["oil","Óleo"],["patches","Adesivos"]
@@ -1496,6 +1557,787 @@ iw:{
     ph2:["{p} {c}","{p} זה עובד","{p} שווה את זה","{p} המחיר הטוב ביותר","{p} משלוח חינם","{p} קוד קופון","{p} איך משתמשים","{p} תוצאות","{p} חוות דעת","{p} המלצות","{p} קנייה אונליין","{p} איפה קונים","{p} חנות אונליין","{p} מבצע"],
     br2:["{p} אונליין","{p} ביקורת","{p} מחיר","{p} {c}","להזמין {p}"]
   }
+},
+pl:{
+  types:{ecommerce:["",""],capsules:["Kapsułki","kapsułki"],gummies:["Żelki","żelki"],drops:["Krople","krople"],powder:["Proszek","proszek"],tablets:["Tabletki","tabletki"],tea:["Herbata","herbata"],cream:["Krem","krem"],spray:["Spray","spray"],oil:["Olejek","olejek"],patches:["Plastry","plastry"]},
+  units:{ecommerce:["Sztuka","Sztuki"],capsules:["Butelka","Butelki"],gummies:["Butelka","Butelki"],drops:["Butelka","Butelki"],powder:["Słoik","Słoiki"],tablets:["Butelka","Butelki"],tea:["Paczka","Paczki"],cream:["Słoik","Słoiki"],spray:["Butelka","Butelki"],oil:["Butelka","Butelki"],patches:["Pudełko","Pudełka"]},
+  hp:["!{p} – oficjalna strona","{p} do {d}% taniej","{p} dziś za {pr}","{p} tylko {pr}","{p} – {LC}","{p} [rabat do {d}%]","{p} – dziś {d}% taniej","!{p} – oficjalny sklep","{p} z {g} dni gwarancji","~{p} bez ryzyka","^{p} + darmowa dostawa","{p} [oferta {pr}]","{p} – promocja dnia","{p} – oferta specjalna","{p}: oszczędź {m}","Zamów {p} online","{p} w wyjątkowej cenie","{p} [oferta limitowana]","!Oficjalny sklep {p}","Poznaj {p} już dziś","{p} {t} w promocji","Kup {p} online już dziś","{p} – sklep online","{p} – okazja dnia","Kup {p} bezpiecznie","{p} – szybkie zamówienie","{p} {t} online","Zobacz ofertę {p}","!{p} – strona oficjalna","Dziś: {p} za {pr}","{p} – cena na krótko","{p} – oferta mija","{p}: {pr}/{ul}","^{p} – dostawa gratis","{p} z rabatem {d}%"],
+  hk:["Oferta ograniczona czasowo","Odbierz swój rabat teraz","{g} dni gwarancji zwrotu","Oszczędź do {d}% dziś","Najlepsza cena – działaj teraz","Zdobądź, zanim zniknie","Kup teraz za {pr}","Wkrótce koniec – nie przegap","Oszczędź {m} na zamówieniu","^Darmowa dostawa w cenie","Błyskawiczna okazja","Spadek ceny: teraz {pr}","Wyjątkowa oferta online","Oferta – {LC}","Bezpieczne płatności online","Twój rabat czeka","~{g} dni zwrotu bez ryzyka","Zamów dziś, oszczędź więcej","Nie przegap tej ceny","Zrób zapas i oszczędzaj","Sprawdź aktualną ofertę","Zamówienie w kilka kliknięć","Zobacz najlepszą ofertę dnia","Kupuj online bez obaw","^Darmowa dostawa tylko dziś","Oszczędź {m} – tylko dziś","{d}% taniej – na krótko","Tylko {pr}/{ul} dziś","^{d}% taniej + dostawa gratis","{us} w niższej cenie","Ostatnia szansa – {d}% taniej","Tylko dziś: {d}% taniej","Ostatnie godziny promocji","Rabat wygasa dziś","Najniższa cena: {pr}"],
+  short:{suf:["{c}","{d}%","{g} dni","top","teraz","promo","okazja","sklep","zestaw","nowość","dziś","oferta","online","cena","-{d}%","{pr}"], pre:["Kup","Zamów","Zobacz","Sprawdź"]},
+  desc:[
+    "{p} z gwarancją zwrotu pieniędzy przez {g} dni. Pospiesz się, oferta wkrótce mija.",
+    "Nie czekaj! Zamów {p} za jedyne {pr} i oszczędź dziś do {d}%.",
+    "!Kup {p} na oficjalnej stronie za {pr}. Do {d}% taniej i {g} dni gwarancji.",
+    "^Zamów {p} z darmową dostawą i rabatem do {d}%. Testuj bez ryzyka przez {g} dni.",
+    "{p} z gwarancją {g} dni. Zamów teraz i skorzystaj z ceny {pr}.",
+    "~Wypróbuj {p} bez ryzyka. Gwarancja zwrotu i {d}% taniej, póki trwa promocja.",
+    "{p}: oszczędź dziś {m}. Bezpieczna płatność i {g} dni gwarancji zwrotu.",
+    "!Kup {p} na oficjalnej stronie z rabatem {d}%. Oszczędź {m} na zamówieniu.",
+    "Poznaj {p} już dziś. Złóż zamówienie online w kilka minut i odbierz ofertę.",
+    "Zamów {p} online w kilka minut. Prosty proces zamówienia i jasne warunki dostawy.",
+    "Sprawdź, co oferuje {p}. Zobacz aktualną cenę, zanim złożysz zamówienie.",
+    "Wybierz swój pakiet {p} i dokończ zamówienie online z bezpieczną płatnością.",
+    "Planujesz zakup? Porównaj pakiety {p} i zamów w kilka kliknięć.",
+    "!^Kup {p} na oficjalnej stronie z rabatem {d}% i darmową dostawą – tylko dziś.",
+    "^{p} dziś tylko {pr}/{ul}. Oszczędź {m} z darmową dostawą.",
+    "Zamów {p} {d}% taniej – tylko {pr}/{ul}. Oferta wkrótce mija, nie czekaj.",
+    "^Ostatnie godziny: {p} {d}% taniej, z darmową dostawą i {g} dni gwarancji."
+  ],
+  sl:[
+    {t:["Do {d}% taniej","{d}% taniej dziś"], l1:["Wyjątkowy rabat online"], l2:["Pospiesz się, zanim zniknie"]},
+    {t:["Promocja wkrótce mija"], l1:["Specjalna cena na dziś"], l2:["Oferta ograniczona czasowo"]},
+    {t:["{g} dni gwarancji"], l1:["Gwarancja zwrotu pieniędzy"], l2:["Kupuj bez ryzyka"]},
+    {t:["^Darmowa dostawa"], l1:["^Darmowa dostawa zamówienia"], l2:["Prosto pod Twoje drzwi"]},
+    {t:["Teraz tylko {pr}"], l1:["Błyskawiczna obniżka ceny"], l2:["Specjalny rabat online"]},
+    {t:["!Oficjalna strona","Sklep {p} online"], l1:["!Zamów prosto z oficjalnej strony","Zamów online w kilka minut"], l2:["Proste i bezpieczne zamówienie"]},
+    {t:["Oszczędź dziś {m}"], l1:["Duże oszczędności na zamówieniu"], l2:["Skorzystaj z limitowanej oferty"]},
+    {t:["Bezpieczna płatność"], l1:["Bezpieczne zakupy online"], l2:["Płać bezpiecznie online"]},
+    {t:["~Wypróbuj bez ryzyka"], l1:["Gwarancja zwrotu w cenie"], l2:["Zamawiaj z pewnością"]},
+    {t:["Wybierz swój pakiet"], l1:["Najlepsza opcja dla Ciebie"], l2:["Większy pakiet, większa oszczędność"]},
+    {t:["Zamów online"], l1:["Złóż zamówienie w kilka minut"], l2:["Prosty i jasny proces"]},
+    {t:["Zobacz pakiety"], l1:["Porównaj rozmiary i ceny"], l2:["Wybierz właściwą opcję"]},
+    {t:["{d}% taniej tylko dziś"], l1:["Odbierz rabat na {p}","Odbierz swój rabat"], l2:["Do wyczerpania zapasów"]},
+    {t:["Najlepsza cena: {pr}"], l1:["Pospiesz się – oferta mija"], l2:["Ostatnie godziny rabatu"]},
+    {t:["^Dostawa gratis dziś"], l1:["Zamów {p} teraz","Zamów już teraz"], l2:["^Dostawa na nasz koszt"]},
+    {t:["Oszczędź {m} od razu"], l1:["Specjalna okazja – nie przegap"], l2:["{us} w niższej cenie"]}
+  ],
+  call:["Rabat aż {d}%","{g} dni gwarancji","Kup teraz za {pr}","~Zakup bez ryzyka","^Darmowa dostawa","!Oficjalna strona","Promocja błyskawiczna","Odbierz swój rabat","Oszczędź dziś {m}","Bezpieczna płatność","Oferta limitowana","Wyjątkowa oferta online","Oferta specjalna: {c}","Zamówienie w kilka minut","Proste zakupy online","Pakiety do wyboru","Jasne warunki dostawy","{d}% taniej tylko dziś","Oszczędź nawet {m}","^Dostawa gratis w cenie","Najlepsza cena: {pr}","Rabat tylko dziś","Ostatnie godziny promocji"],
+  snipHeader:"Types",
+  snip:["!Oficjalna strona","Zamówienie online","Rabat {d}%","^Darmowa dostawa","Oszczędność {m}","Tylko {pr}","{g} dni gwarancji","Oferta limitowana","Oferta specjalna: {c}","{p} {t}","Bezpieczna płatność","Sklep online","Różne pakiety","Zamówienie bezpośrednie"],
+  promo:["{p} {t}","!{p} oficjalny","{p}","{p} online","Oferta {p}"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} kupić","{p} strona oficjalna","{p} cena","{p} opinie"],
+    ph:["gdzie kupić {p}","{p} kup online","{p} oficjalna strona","{p} rabat","{p} {tl} opinie","{p} zamów online"],
+    br:["{p}","{p} {tl}","{p} kupić"],
+    ex2:["{p} {c}","{p} koszt","{p} sklep","{p} oryginał"],
+    ph2:["{p} {c}","{p} sprzedaż","{p} sklep internetowy","{p} najlepsza cena","{p} darmowa dostawa","{p} kod rabatowy","{p} jak stosować","{p} czy działa","{p} efekty","{p} opinie klientów","{p} czy warto","{p} kup online","{p} gdzie kupić","{p} oficjalny sklep"],
+    br2:["{p} online","{p} opinie","{p} cena","{p} {c}","zamów {p}"]
+  }
+},
+sr:{
+  types:{ecommerce:["",""],capsules:["Kapsule","kapsule"],gummies:["Bombone","bombone"],drops:["Kapi","kapi"],powder:["u Prahu","u prahu"],tablets:["Tablete","tablete"],tea:["Čaj","čaj"],cream:["Krema","krema"],spray:["Sprej","sprej"],oil:["Ulje","ulje"],patches:["Flasteri","flasteri"]},
+  units:{ecommerce:["Komad","Komadi"],capsules:["Bočica","Bočice"],gummies:["Bočica","Bočice"],drops:["Bočica","Bočice"],powder:["Tegla","Tegle"],tablets:["Bočica","Bočice"],tea:["Pakovanje","Pakovanja"],cream:["Tegla","Tegle"],spray:["Bočica","Bočice"],oil:["Bočica","Bočice"],patches:["Kutija","Kutije"]},
+  hp:["!{p} – zvanični sajt","{p} uz popust do {d}%","Nabavite {p} za {pr}","{p} za samo {pr}","{p} – {LC}","{p} [popust do {d}%]","!{p} zvanična prodaja","{p} – garancija {g} dana","~Probajte {p} bez rizika","^{p} + dostava gratis","{p} [akcija {pr}]","{p} – fleš akcija","{p} – posebna ponuda","{p}: uštedite {m}","Naručite {p} onlajn","{p} po specijalnoj ceni","{p} [kratko traje]","Upoznajte {p}","Kupite {p} onlajn danas","{p} onlajn prodaja","{p} – ponuda dana","Kupite {p} sigurno","{p} – naručite za minut","{p} {t} onlajn","Aktuelna ponuda – {p}","!Kupite {p} zvanično","Danas: {p} za {pr}","{p} – {d}% popusta danas","{p}: {pr}/{ul}","{p} – akcija ističe","{p} {t} na akciji","Otkrijte {p} odmah","{p} – sigurna kupovina","{p} sa {d}% popusta"],
+  hk:["Požurite – ponuda je kratka","Iskoristite popust odmah","Garancija povraćaja {g} dana","Uštedite do {d}% danas","Iskoristite najbolju cenu","Poručite pre nego što nestane","Kupite sada za {pr}","Uskoro ističe – ne propustite","Uštedite {m} na kupovini","^Besplatna dostava uključena","Fleš akcija – uskoro ističe","Niža cena: sada {pr}","Ekskluzivna onlajn ponuda","Posebna ponuda – {LC}","Sigurno plaćanje onlajn","Vaš popust vas čeka","~Povraćaj novca bez rizika","Poručite danas, uštedite više","Ne propustite ovu cenu","Aktuelna ponuda je tu","Poručivanje u par klikova","Pogledajte današnju ponudu","Kupujte onlajn bez brige","^Besplatna dostava samo danas","Uštedite {m} – samo danas","{d}% popusta – kratko traje","Samo {pr}/{ul} danas","^{d}% popusta + dostava gratis","{us} po sniženoj ceni","Poslednja šansa – {d}% popusta","Najbolja cena: {pr}/{ul}","Samo danas: {d}% popusta","Popust ističe danas","Poslednji sati – uštedite {m}"],
+  short:{suf:["{c}","{d}%","Top","Sada","Akcija","Ponuda","Shop","Set","Novo","Danas","Onlajn","Cena","-{d}%","{pr}","{g} dana"], pre:["Kupite","Naručite","Poručite","Upoznajte"]},
+  desc:[
+    "{p} uz garanciju povraćaja novca od {g} dana. Požurite, ponuda kratko traje.",
+    "Ne čekajte! Nabavite {p} za samo {pr} i uštedite do {d}% danas.",
+    "!Kupite {p} na zvaničnom sajtu za {pr}. Do {d}% popusta i garancija {g} dana.",
+    "^Naručite {p} uz besplatnu dostavu i do {d}% popusta. Probajte bez rizika {g} dana.",
+    "{p} ima garanciju od {g} dana. Poručite sada i iskoristite cenu od {pr}.",
+    "~Probajte {p} bez rizika. Garancija povraćaja novca i {d}% popusta dok traje akcija.",
+    "Uštedite {m} na {p} danas. Sigurno plaćanje i garancija povraćaja od {g} dana.",
+    "!Kupite {p} na zvaničnom sajtu uz {d}% popusta. Uštedite {m} na porudžbini danas.",
+    "Upoznajte {p} danas. Poručite onlajn za par minuta i iskoristite aktuelnu ponudu.",
+    "Naručite {p} onlajn za nekoliko minuta. Jednostavna kupovina i jasna dostava.",
+    "Pogledajte šta {p} nudi danas. Proverite aktuelnu cenu pre porudžbine.",
+    "Izaberite paket {p} i završite porudžbinu onlajn uz sigurno plaćanje.",
+    "Razmišljate o kupovini proizvoda {p}? Uporedite pakete i poručite u par klikova.",
+    "!^Kupite {p} na zvaničnom sajtu uz {d}% popusta i besplatnu dostavu – samo danas.",
+    "^Nabavite {p} danas za samo {pr}/{ul}. Uštedite {m} uz besplatnu dostavu.",
+    "Naručite {p} uz {d}% popusta – samo {pr}/{ul}. Ponuda uskoro ističe."
+  ],
+  sl:[
+    {t:["Uštedite do {d}%","{d}% popusta danas"], l1:["Ekskluzivan onlajn popust"], l2:["Požurite dok ima zaliha"]},
+    {t:["Akcija uskoro ističe"], l1:["Specijalna cena za danas"], l2:["Ponuda na ograničeno vreme"]},
+    {t:["Garancija {g} dana"], l1:["Povraćaj novca zagarantovan"], l2:["Kupujte bez rizika"]},
+    {t:["^Besplatna dostava"], l1:["^Besplatna dostava za porudžbinu"], l2:["Dostava na vašu adresu"]},
+    {t:["Sada samo {pr}"], l1:["Fleš akcija – niža cena"], l2:["Poseban popust onlajn"]},
+    {t:["!Zvanični sajt","Prodavnica {p}"], l1:["!Poručite sa zvaničnog sajta","Poručite onlajn za par minuta"], l2:["Jednostavna i sigurna porudžbina"]},
+    {t:["Uštedite {m} danas"], l1:["Velika ušteda na porudžbini"], l2:["Iskoristite ograničenu ponudu"]},
+    {t:["Sigurno plaćanje"], l1:["Bezbedna kupovina onlajn"], l2:["Platite sigurno i brzo"]},
+    {t:["~Probajte bez rizika"], l1:["Garancija povraćaja novca"], l2:["Poručite sa poverenjem"]},
+    {t:["Izaberite paket"], l1:["Najbolja opcija za vas"], l2:["Veći paket, veća ušteda"]},
+    {t:["Poručite onlajn"], l1:["Porudžbina za par minuta"], l2:["Jednostavna i jasna kupovina"]},
+    {t:["Pogledajte pakete"], l1:["Uporedite veličine i cene"], l2:["Izaberite pravu opciju"]},
+    {t:["{d}% popusta odmah"], l1:["Popust na {p} je tu","Iskoristite svoj popust"], l2:["Dok traju zalihe"]},
+    {t:["Najbolja cena: {pr}"], l1:["Požurite – ponuda ističe"], l2:["Poslednji sati popusta"]},
+    {t:["^Dostava gratis danas"], l1:["Poručite {p} odmah","Poručite odmah"], l2:["^Dostavu plaćamo mi"]},
+    {t:["Uštedite {m} odmah"], l1:["Posebna ponuda – ne propustite"], l2:["{us} po sniženoj ceni"]}
+  ],
+  call:["Veliki popust od {d}%","Garancija {g} dana","Kupite sada za {pr}","~Kupovina bez rizika","^Besplatna dostava","!Zvanični sajt","Fleš akcija danas","Iskoristite popust","Uštedite {m} danas","Sigurno plaćanje","Ograničena ponuda","Ekskluzivno onlajn","{c} – posebna ponuda","Porudžbina za par minuta","Jednostavna kupovina","Paketi po izboru","Jasni uslovi dostave","{d}% popusta samo danas","Uštedite do {m}","^Dostava uključena","Najbolja cena: {pr}","Popust samo danas","Poslednji sati akcije"],
+  snipHeader:"Types",
+  snip:["!Zvanični sajt","Onlajn porudžbina","{d}% popusta","^Besplatna dostava","Ušteda {m}","Samo {pr}","Garancija {g} dana","Ograničena ponuda","{c} – posebna ponuda","{p} {t}","Sigurno plaćanje","Onlajn prodavnica","Izbor paketa","Direktna porudžbina"],
+  promo:["{p} {t}","!{p} zvanično","{p}","{p} onlajn","{p} akcija"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} cena","{p} zvanični sajt","{p} iskustva","{p} kupovina"],
+    ph:["gde kupiti {p}","{p} kupovina onlajn","{p} zvanični sajt","{p} popust","{p} {tl} iskustva","poručiti {p}"],
+    br:["{p}","{p} {tl}","{p} cena"],
+    ex2:["{p} {c}","{p} prodaja","{p} prodavnica","{p} original"],
+    ph2:["{p} {c}","{p} da li deluje","{p} da li vredi","{p} najbolja cena","{p} besplatna dostava","{p} kod za popust","{p} upotreba","{p} rezultati","{p} komentari","{p} recenzije","{p} kupovina onlajn","{p} gde kupiti","{p} onlajn prodavnica","{p} akcija"],
+    br2:["{p} onlajn","{p} iskustva","{p} cena","{p} {c}","poručiti {p}"]
+  }
+},
+bs:{
+  types:{ecommerce:["",""],capsules:["Kapsule","kapsule"],gummies:["Bombone","bombone"],drops:["Kapi","kapi"],powder:["u Prahu","u prahu"],tablets:["Tablete","tablete"],tea:["Čaj","čaj"],cream:["Krema","krema"],spray:["Sprej","sprej"],oil:["Ulje","ulje"],patches:["Flasteri","flasteri"]},
+  units:{ecommerce:["Komad","Komadi"],capsules:["Bočica","Bočice"],gummies:["Bočica","Bočice"],drops:["Bočica","Bočice"],powder:["Tegla","Tegle"],tablets:["Bočica","Bočice"],tea:["Pakovanje","Pakovanja"],cream:["Tegla","Tegle"],spray:["Bočica","Bočice"],oil:["Bočica","Bočice"],patches:["Kutija","Kutije"]},
+  hp:["!{p} – zvanična stranica","{p} uz popust do {d}%","Nabavite {p} za {pr}","{p} za samo {pr}","{p} – {LC}","{p} [popust do {d}%]","!{p} zvanična prodaja","{p} – garancija {g} dana","~{p} – bez rizika","^{p} + besplatna dostava","{p} [akcija {pr}]","{p} – super akcija","{p} – posebna ponuda","{p}: uštedite {m}","Naručite {p} online","{p} po posebnoj cijeni","{p} [kratko traje]","Upoznajte {p}","Kupite {p} online danas","{p} online prodaja","{p} – ponuda dana","Kupite {p} sigurno","{p} – narudžba za minut","{p} {t} online","Aktuelna ponuda – {p}","!Kupite {p} zvanično","Danas: {p} za {pr}","{p} – {d}% popusta danas","{p}: {pr}/{ul}","{p} – akcija ističe","{p} {t} na akciji","Otkrijte {p} odmah","{p} – sigurna kupovina","{p} sa {d}% popusta"],
+  hk:["Požurite – ponuda je kratka","Iskoristite popust odmah","Povrat novca {g} dana","Uštedite do {d}% danas","Iskoristite najbolju cijenu","Naručite prije nego nestane","Kupite sada za {pr}","Uskoro ističe – ne propustite","Uštedite {m} na kupovini","^Besplatna dostava uključena","Super akcija – uskoro ističe","Niža cijena: sada {pr}","Ekskluzivna online ponuda","Posebna ponuda – {LC}","Sigurno plaćanje online","Vaš popust vas čeka","~Povrat novca bez rizika","Naručite danas, uštedite više","Ne propustite ovu cijenu","Aktuelna ponuda je tu","Narudžba u par klikova","Pogledajte današnju ponudu","Kupujte online bez brige","^Besplatna dostava samo danas","Uštedite {m} – samo danas","{d}% popusta – kratko traje","Samo {pr}/{ul} danas","^{d}% popusta + dostava gratis","{us} po sniženoj cijeni","Posljednja šansa – {d}% popusta","Top cijena: {pr}/{ul}","Samo danas: {d}% popusta","Popust ističe danas","Zadnji sati – uštedite {m}"],
+  short:{suf:["{c}","{d}%","Top","Sada","Akcija","Ponuda","Shop","Set","Novo","Danas","Online","Cijena","-{d}%","{pr}","{g} dana"], pre:["Kupite","Naručite","Upoznajte","Otkrijte"]},
+  desc:[
+    "{p} uz garanciju povrata novca od {g} dana. Požurite, ponuda kratko traje.",
+    "Ne čekajte! Nabavite {p} za samo {pr} i uštedite do {d}% danas.",
+    "!Kupite {p} na zvaničnoj stranici za {pr}. Do {d}% popusta i garancija {g} dana.",
+    "^Naručite {p} uz besplatnu dostavu i do {d}% popusta. Isprobajte bez rizika {g} dana.",
+    "{p} ima garanciju od {g} dana. Naručite sada i iskoristite cijenu od {pr}.",
+    "~Isprobajte {p} bez rizika. Garancija povrata i {d}% popusta dok traje akcija.",
+    "Uštedite {m} na {p} danas. Sigurno plaćanje i garancija povrata od {g} dana.",
+    "!Kupite {p} na zvaničnoj stranici uz {d}% popusta. Uštedite {m} na narudžbi danas.",
+    "Upoznajte {p} danas. Naručite online za par minuta i iskoristite aktuelnu ponudu.",
+    "Naručite {p} online za nekoliko minuta. Jednostavna kupovina i jasna dostava.",
+    "Pogledajte šta {p} nudi danas. Provjerite aktuelnu cijenu prije narudžbe.",
+    "Odaberite paket {p} i završite narudžbu online uz sigurno plaćanje.",
+    "Razmišljate o kupovini proizvoda {p}? Uporedite pakete i naručite u par klikova.",
+    "!^Kupite {p} na zvaničnoj stranici uz {d}% popusta i besplatnu dostavu – samo danas.",
+    "^Nabavite {p} danas za samo {pr}/{ul}. Uštedite {m} uz besplatnu dostavu.",
+    "Naručite {p} uz {d}% popusta – samo {pr}/{ul}. Ponuda uskoro ističe."
+  ],
+  sl:[
+    {t:["Uštedite do {d}%","{d}% popusta danas"], l1:["Ekskluzivan online popust"], l2:["Požurite dok ima zaliha"]},
+    {t:["Akcija uskoro ističe"], l1:["Posebna cijena za danas"], l2:["Ponuda na ograničeno vrijeme"]},
+    {t:["Garancija {g} dana"], l1:["Povrat novca zagarantovan"], l2:["Kupujte bez rizika"]},
+    {t:["^Besplatna dostava"], l1:["^Besplatna dostava za narudžbu"], l2:["Dostava na vašu adresu"]},
+    {t:["Sada samo {pr}"], l1:["Super akcija – niža cijena"], l2:["Poseban popust online"]},
+    {t:["!Zvanična stranica","Prodavnica {p}"], l1:["!Naručite sa zvanične stranice","Naručite online za par minuta"], l2:["Jednostavna i sigurna narudžba"]},
+    {t:["Uštedite {m} danas"], l1:["Velika ušteda na narudžbi"], l2:["Iskoristite ograničenu ponudu"]},
+    {t:["Sigurno plaćanje"], l1:["Sigurna kupovina online"], l2:["Platite sigurno i brzo"]},
+    {t:["~Isprobajte bez rizika"], l1:["Garancija povrata novca"], l2:["Naručite s povjerenjem"]},
+    {t:["Odaberite paket"], l1:["Najbolja opcija za vas"], l2:["Veći paket, veća ušteda"]},
+    {t:["Naručite online"], l1:["Narudžba za par minuta"], l2:["Jednostavna i jasna kupovina"]},
+    {t:["Pogledajte pakete"], l1:["Uporedite veličine i cijene"], l2:["Odaberite pravu opciju"]},
+    {t:["{d}% popusta odmah"], l1:["Popust na {p} je tu","Iskoristite svoj popust"], l2:["Dok traju zalihe"]},
+    {t:["Najbolja cijena: {pr}"], l1:["Požurite – ponuda ističe"], l2:["Posljednji sati popusta"]},
+    {t:["^Dostava gratis danas"], l1:["Naručite {p} odmah","Naručite odmah"], l2:["^Dostavu plaćamo mi"]},
+    {t:["Uštedite {m} odmah"], l1:["Posebna ponuda – ne propustite"], l2:["{us} po sniženoj cijeni"]}
+  ],
+  call:["Veliki popust od {d}%","Garancija {g} dana","Kupite sada za {pr}","~Kupovina bez rizika","^Besplatna dostava","!Zvanična stranica","Super akcija danas","Iskoristite popust","Uštedite {m} danas","Sigurno plaćanje","Ograničena ponuda","Ekskluzivno online","{c} – posebna ponuda","Narudžba za par minuta","Jednostavna kupovina","Paketi po izboru","Jasni uslovi dostave","{d}% popusta samo danas","Uštedite do {m}","^Dostava uključena","Najbolja cijena: {pr}","Popust samo danas","Posljednji sati akcije"],
+  snipHeader:"Types",
+  snip:["!Zvanična stranica","Online narudžba","{d}% popusta","^Besplatna dostava","Ušteda {m}","Samo {pr}","Garancija {g} dana","Ograničena ponuda","{c} – posebna ponuda","{p} {t}","Sigurno plaćanje","Online prodavnica","Izbor paketa","Direktna narudžba"],
+  promo:["{p} {t}","!{p} zvanično","{p}","{p} online","{p} akcija"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} cijena","{p} zvanična stranica","{p} iskustva","{p} kupovina"],
+    ph:["gdje kupiti {p}","{p} kupovina online","{p} zvanična stranica","{p} popust","{p} {tl} iskustva","naručiti {p}"],
+    br:["{p}","{p} {tl}","{p} cijena"],
+    ex2:["{p} {c}","{p} prodaja","{p} prodavnica","{p} original"],
+    ph2:["{p} {c}","{p} da li djeluje","{p} da li se isplati","{p} najbolja cijena","{p} besplatna dostava","{p} kod za popust","{p} upotreba","{p} rezultati","{p} komentari","{p} recenzije","{p} kupovina online","{p} gdje kupiti","{p} online prodavnica","{p} akcija"],
+    br2:["{p} online","{p} iskustva","{p} cijena","{p} {c}","naručiti {p}"]
+  }
+},
+hu:{
+  types:{ecommerce:["",""],capsules:["Kapszula","kapszula"],gummies:["Gumicukor","gumicukor"],drops:["Csepp","csepp"],powder:["Por","por"],tablets:["Tabletta","tabletta"],tea:["Tea","tea"],cream:["Krém","krém"],spray:["Spray","spray"],oil:["Olaj","olaj"],patches:["Tapasz","tapasz"]},
+  units:{ecommerce:["Darab","Darabok"],capsules:["Üveg","Üvegek"],gummies:["Üveg","Üvegek"],drops:["Üveg","Üvegek"],powder:["Doboz","Dobozok"],tablets:["Üveg","Üvegek"],tea:["Csomag","Csomagok"],cream:["Tégely","Tégelyek"],spray:["Flakon","Flakonok"],oil:["Üveg","Üvegek"],patches:["Doboz","Dobozok"]},
+  hp:["!{p} – Hivatalos oldal","{p} most -{d}%","{p} most csak {pr}","Rendelje meg: {p}","{p} – {LC}","{p} [akár -{d}%]","!{p} hivatalos webshop","{p} – {g} nap garancia","~{p} kockázat nélkül","^{p}: ingyen szállítás","{p} [{pr} akció]","{p} villámakció","{p} exkluzív ajánlat","{p}: spóroljon {m}","{p} online rendelés","{p} különleges áron","{p} [limitált ajánlat]","!Hivatalos {p} bolt","Ismerje meg: {p}","{p} {t} akció","{p} online bolt","{p} – a nap ajánlata","{p} – gyors rendelés","{p} {t} online","{p} ma -{d}%","{p}: csak {pr}/{u}","{p} – hamarosan vége","Csak ma: {p} – {pr}","{p} most akciósan","{p} kedvező áron","Rendelje most: {p}","!{p} – hivatalos bolt","Vásárolja meg: {p}"],
+  hk:["Siessen – limitált ajánlat","Kérje kedvezményét most","{g} napos pénzvisszafizetés","Akár {d}% megtakarítás ma","Most a legjobb áron","Szerezze be, amíg van","Vásároljon most: {pr}","Hamarosan vége – ne hagyja ki","Spóroljon {m} a rendelésen","^Ingyenes szállítással","Villámakció – hamarosan vége","Árcsökkenés: most {pr}","Exkluzív online ajánlat","Ajánlat itt: {LC}","Biztonságos online fizetés","A kedvezménye már várja","~Kockázatmentes {g} nap","Rendeljen ma, spóroljon","Ne hagyja ki ezt az árat","Nézze meg a mai ajánlatot","Rendelés pár kattintással","Vásároljon bizalommal","^Ingyen szállítás csak ma","Spóroljon {m} – csak ma","-{d}% – limitált ajánlat","Ma csak {pr}/{u}","^-{d}% + ingyen szállítás","Utolsó esély: {d}% kedvezmény","Legjobb ár: {pr}/{u}","Csak ma: {d}% kedvezmény","A kedvezmény ma lejár","Akciós {usl} most","Az ajánlat hamarosan lejár"],
+  short:{suf:["{c}","{d}%","{g} nap","Top","Most","Akció","Bolt","Szett","Új","Ma","Ajánlat","Online","Ár","-{d}%","{pr}","Webshop"], pre:["Rendelés:","Akció:","Újdonság:"]},
+  desc:[
+    "{p} most {g} napos garanciával. Siessen, az ajánlat hamarosan lejár.",
+    "Ne várjon! {p} most csak {pr}, akár {d}% kedvezménnyel.",
+    "!{p} a hivatalos oldalon csak {pr}. Akár {d}% kedvezmény és {g} napos garancia.",
+    "^{p} ingyen szállítással, akár -{d}% áron. Próbálja ki {g} napig kockázat nélkül.",
+    "{p} {g} napos garanciával érkezik. Rendeljen most, amíg az ár csak {pr}.",
+    "~Próbálja ki kockázat nélkül: {p}. Pénzvisszafizetési garancia és {d}% kedvezmény.",
+    "{p}: spóroljon {m} még ma. Biztonságos fizetés és {g} napos pénzvisszafizetés.",
+    "!{p} a hivatalos oldalon {d}% kedvezménnyel. Spóroljon {m} a rendelésén még ma.",
+    "Ismerje meg: {p}. Rendeljen online pár perc alatt, és éljen az ajánlattal.",
+    "Rendelje meg online: {p}. Egyszerű fizetés, világos szállítási információk.",
+    "Nézze meg a mai {p} ajánlatot. Rendelés előtt ellenőrizze az aktuális árat.",
+    "Válasszon {p} csomagot, és rendeljen online. Biztonságos fizetés, gyors ügyintézés.",
+    "{p} érdekli? Hasonlítsa össze a csomagokat, és rendeljen pár kattintással.",
+    "!^{p} a hivatalos oldalon {d}% kedvezménnyel és ingyen szállítással – csak ma.",
+    "^{p} ma csak {pr}/{ul}. Spóroljon {m}, ráadásul ingyen szállítással.",
+    "{p} most -{d}%, csak {pr}/{ul}. Az ajánlat hamarosan lejár, ne várjon.",
+    "^Utolsó órák: {p} -{d}%, ingyen szállítással és {g} napos garanciával."
+  ],
+  sl:[
+    {t:["Akár {d}% kedvezmény","Ma -{d}%"], l1:["Exkluzív online kedvezmény"], l2:["Siessen, amíg a készlet tart"]},
+    {t:["Hamarosan vége"], l1:["Mai különleges ár"], l2:["Időben korlátozott ajánlat"]},
+    {t:["{g} napos garancia"], l1:["Teljes pénzvisszafizetés"], l2:["Vásároljon kockázat nélkül"]},
+    {t:["^Ingyenes szállítás"], l1:["^Ingyen szállítás a rendelésre"], l2:["Házhoz szállítva"]},
+    {t:["Most csak {pr}"], l1:["Villámakció – árcsökkenés"], l2:["Különleges online kedvezmény"]},
+    {t:["!Hivatalos weboldal","{p} webshop"], l1:["!Rendeljen a hivatalos oldalon","Rendeljen online percek alatt"], l2:["Egyszerű, biztonságos rendelés"]},
+    {t:["Spóroljon {m} ma"], l1:["Nagy megtakarítás a rendelésen"], l2:["Éljen a limitált ajánlattal"]},
+    {t:["Biztonságos fizetés"], l1:["Biztonságos online vásárlás"], l2:["Fizessen biztonságosan"]},
+    {t:["~Kockázatmentes próba"], l1:["Pénzvisszafizetési garanciával"], l2:["Rendeljen bizalommal"]},
+    {t:["Válasszon csomagot"], l1:["Válassza az Önnek valót"], l2:["Nagyobb csomag, több megtakarítás"]},
+    {t:["Online rendelés"], l1:["Rendeljen pár perc alatt"], l2:["Egyszerű, átlátható fizetés"]},
+    {t:["Csomagok megtekintése"], l1:["Méretek és árak összevetése"], l2:["Válassza a megfelelőt"]},
+    {t:["{d}% kedvezmény ma"], l1:["Kérje kedvezményét most"], l2:["Amíg a készlet tart"]},
+    {t:["Legjobb ár: {pr}"], l1:["Siessen – hamarosan vége"], l2:["Utolsó órák a kedvezményre"]},
+    {t:["^Ingyen szállítás ma"], l1:["Rendelje meg most: {p}","Rendelje meg most"], l2:["^A szállítást mi álljuk"]},
+    {t:["Azonnal {m} megtakarítás"], l1:["Különleges ajánlat – ne hagyja ki"], l2:["Akciós {usl} elérhetők"]}
+  ],
+  call:["Óriási {d}% kedvezmény","{g} napos garancia","Vásároljon most: {pr}","~Kockázatmentes vásárlás","^Ingyenes szállítás","!Hivatalos weboldal","Villámakció ma","Kérje kedvezményét","Spóroljon {m} ma","Biztonságos fizetés","Limitált ajánlat","Exkluzív online ajánlat","Ajánlat: {c}","Rendelés percek alatt","Egyszerű online fizetés","Választható csomagok","Átlátható szállítás","Csak ma -{d}%","Akár {m} megtakarítás","^Ingyen szállítással","Legjobb ár: {pr}/{ul}","Mai kedvezmény","Utolsó órák a spórolásra"],
+  snipHeader:"Types",
+  snip:["!Hivatalos weboldal","Online rendelés","{d}% kedvezmény","^Ingyenes szállítás","{m} megtakarítás","Csak {pr}","{g} napos garancia","Limitált ajánlat","Ajánlat: {c}","{p} {t}","Biztonságos fizetés","Webshop","Csomagajánlatok","Közvetlen rendelés"],
+  promo:["{p} {t}","!{p} hivatalos","{p}","{p} online","{p} akció"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} vásárlás","{p} hivatalos oldal","{p} ár","{p} vélemények"],
+    ph:["{p} hol kapható","{p} online vásárlás","{p} hivatalos weboldal","{p} kedvezmény","{p} {tl} vélemények","{p} online rendelés"],
+    br:["{p}","{p} {tl}","{p} rendelés"],
+    ex2:["{p} {c}","{p} árak","{p} webshop","{p} eredeti"],
+    ph2:["{p} {c}","{p} akció","{p} online bolt","{p} legjobb ár","{p} ingyen szállítás","{p} kuponkód","{p} használata","{p} működik","{p} tapasztalatok","{p} fórum","{p} megéri","{p} rendelés online","{p} hol lehet kapni","{p} hivatalos bolt"],
+    br2:["{p} online","{p} vélemény","{p} ára","{p} {c}","{p} megrendelés"]
+  }
+},
+sl:{
+  types:{ecommerce:["",""],capsules:["Kapsule","kapsule"],gummies:["Gumi bonboni","gumi bonboni"],drops:["Kapljice","kapljice"],powder:["v prahu","v prahu"],tablets:["Tablete","tablete"],tea:["Čaj","čaj"],cream:["Krema","krema"],spray:["Pršilo","pršilo"],oil:["Olje","olje"],patches:["Obliži","obliži"]},
+  units:{ecommerce:["Kos","Kosi"],capsules:["Steklenička","Stekleničke"],gummies:["Steklenička","Stekleničke"],drops:["Steklenička","Stekleničke"],powder:["Lonček","Lončki"],tablets:["Steklenička","Stekleničke"],tea:["Paket","Paketi"],cream:["Lonček","Lončki"],spray:["Steklenička","Stekleničke"],oil:["Steklenička","Stekleničke"],patches:["Škatla","Škatle"]},
+  hp:["!{p} – uradna stran","{p} do {d} % ceneje","{p} danes za {pr}","{p} samo {pr}","!{p} {LC} uradno","{p} [prihranite {d} %]","!{p} – uradna trgovina","{p} – garancija {g} dni","~Preizkusite {p} brez tveganja","^{p} + brezplačna dostava","{p} [ponudba {pr}]","{p} – bliskovita akcija","{p} – ekskluzivna ponudba","{p}: prihranite {m}","Naročite {p} na spletu","{p} – posebna cena","{p} [omejena ponudba]","!Uradna trgovina {p}","Odkrijte {p} zdaj","{p} {t} v akciji","Kupite {p} še danes","{p} – spletna trgovina","{p} – ponudba dneva","{p} – varen nakup","{p} – naročilo v minuti","{p} {t} na spletu","{p} – oglejte si ponudbo","!{p} – uradna spletna stran","{p} – {d} % popusta danes","^{p} – danes brez poštnine","{p} – ponudba kmalu poteče","Samo danes: {p} za {pr}","{p}: samo {pr}/{ul}","{p} po znižani ceni","Naročite {p} že danes"],
+  hk:["Pohitite – omejena ponudba","Izkoristite popust zdaj","{g} dni garancije za vračilo","Prihranite do {d} % danes","Najboljša cena – kupite zdaj","Naročite, preden zmanjka","Kupite zdaj za {pr}","Kmalu poteče – ne zamudite","Prihranite {m} pri naročilu","^Brezplačna dostava vključena","Bliskovita akcija danes","Nižja cena: zdaj {pr}","Ekskluzivna spletna ponudba","Posebna akcija – {LC}","Varno spletno plačilo","Vaš popust vas čaka","~{g} dni brez tveganja","Naročite danes in prihranite","Ne zamudite te cene","Več kupite, več prihranite","Izkoristite trenutno ponudbo","Naročilo v nekaj klikih","Najboljša ponudba dneva","Varen nakup na spletu","^Danes brez poštnine","Prihranite {m} – samo danes","{d} % popusta – omejeno","Samo {pr}/{u} danes","^{d} % popusta + brez poštnine","{us} s popustom","Zadnja priložnost: -{d} %","Najboljša cena: {pr}/{u}","Samo danes: {d} % popusta","Popust velja le še danes","Zadnje ure – prihranite {m}"],
+  short:{suf:["{c}","{d} %","Top","Zdaj","Akcija","Ponudba","Trgovina","Danes","Nov","Cena","Komplet","-{d} %","{pr}","{g} dni"], pre:["Kupite","Naročite","Odkrijte"]},
+  desc:[
+    "{p} z garancijo vračila denarja {g} dni. Pohitite, ponudba ne bo trajala dolgo.",
+    "Ne čakajte! {p} zdaj samo {pr} in do {d} % prihranka še danes.",
+    "!Kupite {p} na uradni strani za samo {pr}. Do {d} % popusta in {g} dni garancije.",
+    "^Naročite {p} brez poštnine in do {d} % ceneje. {g} dni brez tveganja.",
+    "{p} ima {g}-dnevno garancijo. Naročite zdaj in si zagotovite ceno {pr}.",
+    "~Preizkusite {p} brez tveganja. Vračilo denarja in {d} % popusta med akcijo.",
+    "Prihranite {m} pri {p} še danes. Varno plačilo in {g} dni garancije.",
+    "!Kupite {p} na uradni strani – {d} % popusta. Prihranite {m} pri naročilu.",
+    "Odkrijte {p} še danes. Naročite na spletu v nekaj minutah in izkoristite ponudbo.",
+    "Naročite {p} na spletu v nekaj minutah. Preprost nakup in jasna dostava.",
+    "Poglejte, kaj ponuja {p}. Preverite trenutno ceno, preden oddate naročilo.",
+    "Izberite svoj paket {p} in zaključite naročilo z varnim plačilom.",
+    "Iščete {p}? Primerjajte pakete, izberite svojega in naročite v nekaj klikih.",
+    "!^Kupite {p} na uradni strani – {d} % popusta in brezplačna dostava. Velja samo danes.",
+    "^{p} danes za samo {pr}/{ul}. Prihranite {m}, dostava je brezplačna.",
+    "{p} – {d} % popusta, samo {pr}/{ul}. Ponudba kmalu poteče, ne čakajte.",
+    "^Zadnje ure: {p} {d} % ceneje z brezplačno dostavo in {g} dni garancije."
+  ],
+  sl:[
+    {t:["Do {d} % popusta","{d} % popusta danes"], l1:["Ekskluzivni spletni popust"], l2:["Pohitite, dokler traja"]},
+    {t:["Akcija kmalu poteče"], l1:["Današnja posebna cena"], l2:["Ponudba za omejen čas"]},
+    {t:["{g} dni garancije"], l1:["Vračilo celotnega zneska"], l2:["Nakup brez tveganja"]},
+    {t:["^Brezplačna dostava"], l1:["^Dostava brez stroškov"], l2:["Dostava do vaših vrat"]},
+    {t:["Zdaj samo {pr}"], l1:["Bliskovita akcija – nižja cena"], l2:["Poseben spletni popust"]},
+    {t:["!Uradna stran","Spletna trgovina {p}"], l1:["!Naročite na uradni strani","Naročite v nekaj minutah"], l2:["Preprosto in varno naročilo"]},
+    {t:["Prihranite {m} danes"], l1:["Velik prihranek pri naročilu"], l2:["Izkoristite omejeno ponudbo"]},
+    {t:["Varno plačilo"], l1:["Varen nakup na spletu"], l2:["Zaščitena plačila"]},
+    {t:["~Brez tveganja"], l1:["Garancija vračila denarja"], l2:["Naročite brez skrbi"]},
+    {t:["Izberite paket"], l1:["Najboljša možnost za vas"], l2:["Večji paket, večji prihranek"]},
+    {t:["Naročite na spletu"], l1:["Naročilo v nekaj minutah"], l2:["Preprost in jasen nakup"]},
+    {t:["Oglejte si pakete"], l1:["Primerjajte velikosti in cene"], l2:["Izberite pravo možnost"]},
+    {t:["{d} % popusta – danes"], l1:["Popust za {p}","Zagotovite si popust"], l2:["Do razprodaje zalog"]},
+    {t:["Najboljša cena: {pr}"], l1:["Pohitite – ponudba poteka"], l2:["Zadnje ure popusta"]},
+    {t:["^Danes brez poštnine"], l1:["Naročite {p} zdaj","Naročite takoj"], l2:["^Dostavo plačamo mi"]},
+    {t:["Takoj prihranite {m}"], l1:["Posebna ponudba – ne zamudite"], l2:["{us} s popustom"]}
+  ],
+  call:["Velik popust {d} %","{g} dni garancije","Kupite zdaj za {pr}","~Nakup brez tveganja","^Brezplačna dostava","!Uradna stran","Bliskovita akcija danes","Izkoristite popust","Prihranite {m} danes","Varno plačilo","Omejena ponudba","Ekskluzivno na spletu","Posebna ponudba {c}","Naročilo v minuti","Preprost spletni nakup","Paketi po izbiri","Jasni podatki o dostavi","{d} % popusta danes","Prihranite do {m}","^Dostava vključena","Najboljša cena: {pr}","Popust samo danes","Zadnje ure akcije"],
+  snipHeader:"Types",
+  snip:["!Uradna stran","Spletno naročilo","{d} % popusta","^Brezplačna dostava","Prihranek {m}","Samo {pr}","{g} dni garancije","Omejena ponudba","Posebna ponudba {c}","{p} {t}","Varno plačilo","Spletna trgovina","Izbira paketov","Neposredno naročilo"],
+  promo:["{p} {t}","!{p} uradno","{p}","{p} na spletu","Akcija {p}"],
+  kw:{
+    ex:["{p}","{p} {tl}","kupi {p}","{p} uradna stran","{p} cena","{p} mnenja"],
+    ph:["kje kupiti {p}","kupi {p} na spletu","{p} uradna stran","{p} popust","{p} {tl} mnenja","naroči {p}"],
+    br:["{p}","{p} {tl}","kupi {p}"],
+    ex2:["{p} {c}","{p} trgovina","{p} original","{p} spletna stran"],
+    ph2:["{p} {c}","{p} prodaja","{p} spletna trgovina","{p} najboljša cena","{p} brezplačna dostava","{p} koda za popust","{p} uporaba","{p} ali deluje","{p} rezultati","{p} izkušnje","{p} ali se splača","{p} nakup na spletu","{p} kje kupiti","{p} uradna trgovina"],
+    br2:["{p} na spletu","{p} mnenja","{p} cena","{p} {c}","naroči {p}"]
+  }
+},
+sk:{
+  types:{ecommerce:["",""],capsules:["Kapsuly","kapsuly"],gummies:["Gumené cukríky","gumené cukríky"],drops:["Kvapky","kvapky"],powder:["Prášok","prášok"],tablets:["Tablety","tablety"],tea:["Čaj","čaj"],cream:["Krém","krém"],spray:["Sprej","sprej"],oil:["Olej","olej"],patches:["Náplasti","náplasti"]},
+  units:{ecommerce:["Kus","Kusy"],capsules:["Fľaštička","Fľaštičky"],gummies:["Fľaštička","Fľaštičky"],drops:["Fľaštička","Fľaštičky"],powder:["Dóza","Dózy"],tablets:["Fľaštička","Fľaštičky"],tea:["Balenie","Balenia"],cream:["Téglik","Tégliky"],spray:["Fľaštička","Fľaštičky"],oil:["Fľaštička","Fľaštičky"],patches:["Škatuľka","Škatuľky"]},
+  hp:["!{p} – oficiálna stránka","{p} až o {d} % lacnejšie","{p} dnes za {pr}","{p} len za {pr}","{p} – {LC}","{p} [zľava až {d} %]","{p} – dnes zľava {d} %","!{p} – oficiálny obchod","{p} so zárukou {g} dní","~{p} bez rizika","^{p} + doprava zdarma","{p} [ponuka {pr}]","{p} – blesková akcia","{p} – exkluzívna ponuka","{p}: ušetrite {m}","Objednajte {p} online","{p} za špeciálnu cenu","{p} [obmedzená ponuka]","!Oficiálny obchod {p}","Objavte {p} ešte dnes","{p} {t} v akcii","Kúpte {p} online dnes","{p} – e-shop","{p} – ponuka dňa","Kúpte {p} bez obáv","{p} – rýchla objednávka","{p} {t} online","Aktuálna ponuka {p}","!{p} – oficiálny web","Dnes: {p} za {pr}","{p} – cena len nakrátko","{p} – akcia končí","{p}: {pr}/{ul}","^{p} – doprava zdarma","{p} so zľavou {d} %"],
+  hk:["Časovo obmedzená ponuka","Získajte zľavu hneď teraz","Záruka vrátenia peňazí {g} dní","Ušetrite dnes až {d} %","Najlepšia cena – konajte hneď","Kým sa nevypredá – objednajte","Kúpte teraz za {pr}","Čoskoro končí – nepremeškajte","Ušetrite {m} na objednávke","^Doprava zdarma v cene","Blesková akcia – čoskoro končí","Cena klesla: teraz {pr}","Exkluzívna ponuka online","Ponuka – {LC}","Bezpečná platba online","Vaša zľava na vás čaká","~{g} dní na vrátenie bez rizika","Objednajte dnes a ušetrite","Túto cenu si nenechajte ujsť","Urobte si zásoby a ušetrite","Aktuálna ponuka čaká","Objednávka na pár kliknutí","Najlepšia ponuka dňa","Nakupujte online bez obáv","^Doprava zdarma len dnes","Ušetrite {m} – len dnes","Zľava {d} % – len nakrátko","Len {pr}/{ul} dnes","^Zľava {d} % + doprava zdarma","{us} so zľavou","Posledná šanca – zľava {d} %","Len dnes: zľava {d} %","Posledné hodiny akcie","Zľava dnes končí","Najnižšia cena: {pr}"],
+  short:{suf:["{c}","{d} %","{g} dní","top","teraz","akcia","zľava","e-shop","sada","novinka","dnes","ponuka","online","cena","-{d} %","{pr}"], pre:["Kúpte","Objednajte","Objavte"]},
+  desc:[
+    "{p} so zárukou vrátenia peňazí {g} dní. Ponáhľajte sa, ponuka čoskoro končí.",
+    "Nečakajte! Zaobstarajte si {p} len za {pr} a ušetrite dnes až {d} %.",
+    "!Kúpte {p} na oficiálnej stránke za {pr}. Zľava až {d} % a záruka {g} dní.",
+    "^Objednajte {p} s dopravou zdarma a zľavou až {d} %. Vyskúšajte {g} dní bez rizika.",
+    "{p} so zárukou {g} dní. Objednajte hneď a využite cenu {pr}.",
+    "~Vyskúšajte {p} bez rizika. Záruka vrátenia peňazí a zľava {d} %, kým akcia trvá.",
+    "{p}: ušetrite dnes {m}. Bezpečná platba a záruka vrátenia peňazí {g} dní.",
+    "!Kúpte {p} na oficiálnej stránke so zľavou {d} %. Ušetrite {m} na objednávke.",
+    "Objavte {p} ešte dnes. Objednajte online za pár minút a využite ponuku.",
+    "Objednajte {p} online za pár minút. Jednoduchý nákup a jasné doručenie.",
+    "Pozrite sa, čo ponúka {p}. Skontrolujte aktuálnu cenu pred objednávkou.",
+    "Vyberte si balenie {p} a dokončite objednávku online s bezpečnou platbou.",
+    "Zvažujete nákup? Porovnajte balenia {p} a objednajte na pár kliknutí.",
+    "!^Kúpte {p} na oficiálnej stránke so zľavou {d} % a dopravou zdarma – len dnes.",
+    "^{p} dnes len za {pr}/{ul}. Ušetrite {m} s dopravou zdarma.",
+    "Objednajte {p} so zľavou {d} % – len {pr}/{ul}. Akcia čoskoro končí.",
+    "^Posledné hodiny: {p} so zľavou {d} %, dopravou zdarma a zárukou {g} dní."
+  ],
+  sl:[
+    {t:["Zľava až {d} %","Dnes zľava {d} %"], l1:["Exkluzívna zľava online"], l2:["Ponáhľajte sa, kým trvá"]},
+    {t:["Akcia čoskoro končí"], l1:["Špeciálna cena na dnes"], l2:["Časovo obmedzená ponuka"]},
+    {t:["Záruka {g} dní"], l1:["Záruka vrátenia peňazí"], l2:["Nakupujte bez rizika"]},
+    {t:["^Doprava zdarma"], l1:["^Doprava zdarma k objednávke"], l2:["Doručenie až k dverám"]},
+    {t:["Teraz len {pr}"], l1:["Blesková akcia – nižšia cena"], l2:["Špeciálna zľava online"]},
+    {t:["!Oficiálna stránka","E-shop {p}"], l1:["!Objednávka z oficiálneho webu","Objednajte online za pár minút"], l2:["Jednoduchá a bezpečná objednávka"]},
+    {t:["Ušetrite dnes {m}"], l1:["Veľká úspora na objednávke"], l2:["Využite obmedzenú ponuku"]},
+    {t:["Bezpečná platba"], l1:["Bezpečný nákup online"], l2:["Plaťte bezpečne online"]},
+    {t:["~Vyskúšajte bez rizika"], l1:["Záruka vrátenia peňazí v cene"], l2:["Objednávajte s istotou"]},
+    {t:["Vyberte si balenie"], l1:["Najlepšia možnosť pre vás"], l2:["Väčšie balenie, väčšia úspora"]},
+    {t:["Objednať online"], l1:["Objednávka za pár minút"], l2:["Jednoduchý a jasný nákup"]},
+    {t:["Pozrieť balenia"], l1:["Porovnajte veľkosti a ceny"], l2:["Vyberte správnu možnosť"]},
+    {t:["Len dnes zľava {d} %"], l1:["Získajte zľavu na {p}","Získajte svoju zľavu"], l2:["Do vypredania zásob"]},
+    {t:["Najlepšia cena: {pr}"], l1:["Ponáhľajte sa – akcia končí"], l2:["Posledné hodiny zľavy"]},
+    {t:["^Doprava zdarma dnes"], l1:["Objednajte {p} hneď","Objednajte hneď teraz"], l2:["^Dopravu platíme my"]},
+    {t:["Ušetrite {m} ihneď"], l1:["Špeciálna ponuka – neváhajte"], l2:["{us} so zľavou"]}
+  ],
+  call:["Zľava až {d} %","Záruka {g} dní","Kúpte teraz za {pr}","~Nákup bez rizika","^Doprava zdarma","!Oficiálna stránka","Blesková akcia dnes","Získajte zľavu","Ušetrite dnes {m}","Bezpečná platba","Obmedzená ponuka","Exkluzívna ponuka online","Špeciálna ponuka: {c}","Objednávka za pár minút","Jednoduchý nákup online","Balenia na výber","Jasné info o doručení","Zľava {d} % len dnes","Ušetrite až {m}","^Doprava zdarma v cene","Najlepšia cena: {pr}","Zľava len dnes","Posledné hodiny akcie"],
+  snipHeader:"Types",
+  snip:["!Oficiálna stránka","Objednávka online","Zľava {d} %","^Doprava zdarma","Úspora {m}","Len {pr}","Záruka {g} dní","Obmedzená ponuka","Špeciálna ponuka: {c}","{p} {t}","Bezpečná platba","E-shop","Rôzne balenia","Priama objednávka"],
+  promo:["{p} {t}","!{p} oficiálny","{p}","{p} online","Akcia {p}"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} kúpiť","{p} oficiálna stránka","{p} cena","{p} recenzie"],
+    ph:["kde kúpiť {p}","{p} kúpiť online","{p} oficiálny web","{p} zľava","{p} {tl} recenzie","{p} objednať online"],
+    br:["{p}","{p} {tl}","{p} kúpiť"],
+    ex2:["{p} {c}","{p} koľko stojí","{p} e-shop","{p} originál"],
+    ph2:["{p} {c}","{p} predaj","{p} internetový obchod","{p} najlepšia cena","{p} doprava zdarma","{p} zľavový kód","{p} ako používať","{p} funguje","{p} výsledky","{p} skúsenosti","{p} oplatí sa","{p} nákup online","{p} kde kúpiť","{p} oficiálny obchod"],
+    br2:["{p} online","{p} recenzie","{p} cena","{p} {c}","objednať {p}"]
+  }
+},
+el:{
+  types:{ecommerce:["",""],capsules:["Κάψουλες","κάψουλες"],gummies:["Ζελεδάκια","ζελεδάκια"],drops:["Σταγόνες","σταγόνες"],powder:["σε Σκόνη","σε σκόνη"],tablets:["Δισκία","δισκία"],tea:["Τσάι","τσάι"],cream:["Κρέμα","κρέμα"],spray:["Σπρέι","σπρέι"],oil:["Έλαιο","έλαιο"],patches:["Επιθέματα","επιθέματα"]},
+  units:{ecommerce:["Τεμάχιο","Τεμάχια"],capsules:["Μπουκάλι","Μπουκάλια"],gummies:["Μπουκάλι","Μπουκάλια"],drops:["Μπουκάλι","Μπουκάλια"],powder:["Βάζο","Βάζα"],tablets:["Μπουκάλι","Μπουκάλια"],tea:["Πακέτο","Πακέτα"],cream:["Βάζο","Βάζα"],spray:["Μπουκάλι","Μπουκάλια"],oil:["Μπουκάλι","Μπουκάλια"],patches:["Κουτί","Κουτιά"]},
+  hp:["!{p} [Επίσημη σελίδα]","{p} έως -{d}%","{p} σήμερα με {pr}","{p} μόνο {pr}","!{p} {LC} επίσημο","{p} [Έκπτωση {d}%]","!Επίσημο e-shop {p}","{p} – εγγύηση {g} ημερών","~{p} χωρίς ρίσκο","^{p} + δωρεάν αποστολή","{p} [Προσφορά {pr}]","{p} σε προσφορά","{p}: κερδίστε {m}","Αγοράστε {p} online","{p} – ειδική τιμή","{p} [Η προσφορά λήγει]","Ανακαλύψτε το {p}","{p} {t} σε προσφορά","Αγοράστε το {p} σήμερα","{p} – online κατάστημα","{p} – προσφορά ημέρας","{p} – ασφαλής αγορά","{p} – εύκολη αγορά","{p} {t} online","Δείτε την προσφορά {p}","!{p} – επίσημο site","{p} – {d}% έκπτωση σήμερα","^{p} – δωρεάν αποστολή","{p} – η προσφορά λήγει","Μόνο σήμερα: {p} {pr}","{p}: {pr}/{ul}","{p} σε χαμηλή τιμή","Το {p} με -{d}%","Αποκτήστε το {p} τώρα"],
+  hk:["Βιαστείτε – λήγει σύντομα","Κερδίστε την έκπτωση τώρα","Εγγύηση επιστροφής {g} ημερών","Έως {d}% έκπτωση σήμερα","Μην χάσετε την καλύτερη τιμή","Αγοράστε πριν εξαντληθεί","Αγοράστε τώρα με {pr}","Λήγει σύντομα – μην το χάσετε","Κερδίστε {m} στην παραγγελία","^Δωρεάν αποστολή","Αστραπιαία προσφορά","Νέα τιμή: μόνο {pr}","Αποκλειστικά online","Προσφορά – {LC}","Ασφαλής πληρωμή online","Η έκπτωσή σας σας περιμένει","~{g} ημέρες χωρίς ρίσκο","Κερδίστε περισσότερα σήμερα","Μην χάσετε αυτή την τιμή","Δείτε την τρέχουσα προσφορά","Παραγγελία με λίγα κλικ","Η καλύτερη προσφορά σήμερα","Αγοράστε online με ασφάλεια","^Δωρεάν αποστολή μόνο σήμερα","Κερδίστε {m} – μόνο σήμερα","-{d}% για περιορισμένο χρόνο","Μόνο {pr}/{ul} σήμερα","^-{d}% και δωρεάν αποστολή","{us} σε έκπτωση","Τελευταία ευκαιρία: -{d}%","Καλύτερη τιμή: {pr}/{ul}","Μόνο σήμερα: -{d}%","Η έκπτωση λήγει σήμερα","Τελευταίες ώρες: -{m}"],
+  short:{suf:["{c}","-{d}%","Top","Τώρα","Προσφορά","Shop","Online","Σήμερα","Νέο","Τιμή","Σετ","{pr}","{g} ημέρες"], pre:["Αγοράστε","Δείτε","Αποκτήστε"]},
+  desc:[
+    "Το {p} με εγγύηση επιστροφής {g} ημερών. Βιαστείτε, η προσφορά λήγει.",
+    "Μην περιμένετε! Αποκτήστε το {p} μόνο με {pr} και κερδίστε έως {d}%.",
+    "!Αγοράστε το {p} από το επίσημο site με {pr}. Έως -{d}% και εγγύηση {g} ημερών.",
+    "^Το {p} με δωρεάν αποστολή και έως -{d}%. Δοκιμή {g} ημερών χωρίς ρίσκο.",
+    "Το {p} έχει εγγύηση {g} ημερών. Παραγγείλτε τώρα και εξασφαλίστε τιμή {pr}.",
+    "~Δοκιμάστε το {p} χωρίς ρίσκο. Επιστροφή χρημάτων και -{d}% για λίγες μέρες.",
+    "Κερδίστε {m} στο {p} σήμερα. Ασφαλής πληρωμή και εγγύηση {g} ημερών.",
+    "!Αγοράστε το {p} από το επίσημο site με -{d}%. Κερδίστε {m} στην παραγγελία σας.",
+    "Ανακαλύψτε το {p} σήμερα. Παραγγελία online σε λίγα λεπτά.",
+    "Παραγγείλτε το {p} online σε λίγα λεπτά. Απλή και ασφαλής αγορά.",
+    "Δείτε τι προσφέρει το {p} σήμερα. Ελέγξτε την τρέχουσα τιμή πριν παραγγείλετε.",
+    "Επιλέξτε το πακέτο {p} που σας ταιριάζει και ολοκληρώστε με ασφαλή πληρωμή.",
+    "Συγκρίνετε τα πακέτα του {p}. Επιλέξτε το δικό σας και παραγγείλτε με λίγα κλικ.",
+    "!^Το {p} από το επίσημο site με -{d}% και δωρεάν αποστολή. Ισχύει μόνο σήμερα.",
+    "^Το {p} σήμερα μόνο {pr}/{ul}. Κερδίστε {m} με δωρεάν αποστολή.",
+    "Το {p} με -{d}%, μόνο {pr}/{ul}. Η προσφορά λήγει σύντομα, μην περιμένετε.",
+    "^Τελευταίες ώρες: το {p} με -{d}%, δωρεάν αποστολή και εγγύηση {g} ημερών."
+  ],
+  sl:[
+    {t:["Έως -{d}%","-{d}% σήμερα"], l1:["Αποκλειστική online έκπτωση"], l2:["Βιαστείτε πριν εξαντληθεί"]},
+    {t:["Η προσφορά λήγει"], l1:["Ειδική τιμή για σήμερα"], l2:["Για περιορισμένο χρόνο"]},
+    {t:["Εγγύηση {g} ημερών"], l1:["Πλήρης επιστροφή χρημάτων"], l2:["Αγοράστε χωρίς ρίσκο"]},
+    {t:["^Δωρεάν αποστολή"], l1:["^Δωρεάν αποστολή στην παραγγελία"], l2:["Στην πόρτα σας"]},
+    {t:["Τώρα μόνο {pr}"], l1:["Αστραπιαία πτώση τιμής"], l2:["Ειδική online έκπτωση"]},
+    {t:["!Επίσημο site","{p} online shop"], l1:["!Παραγγελία από το επίσημο site","Παραγγελία σε λίγα λεπτά"], l2:["Απλή και ασφαλής παραγγελία"]},
+    {t:["Κερδίστε {m} σήμερα"], l1:["Μεγάλη οικονομία στην αγορά"], l2:["Εκμεταλλευτείτε την προσφορά"]},
+    {t:["Ασφαλής πληρωμή"], l1:["Προστατευμένες συναλλαγές"], l2:["Πληρώστε με ασφάλεια"]},
+    {t:["~Χωρίς ρίσκο"], l1:["Εγγύηση επιστροφής χρημάτων"], l2:["Παραγγείλτε με σιγουριά"]},
+    {t:["Επιλέξτε πακέτο"], l1:["Η καλύτερη επιλογή για εσάς"], l2:["Περισσότερα τεμάχια, καλύτερη τιμή"]},
+    {t:["Παραγγελία online"], l1:["Ολοκληρώστε σε λίγα λεπτά"], l2:["Απλή και σαφής αγορά"]},
+    {t:["Δείτε τα πακέτα"], l1:["Συγκρίνετε μεγέθη και τιμές"], l2:["Βρείτε τη σωστή επιλογή"]},
+    {t:["-{d}% μόνο σήμερα"], l1:["Έκπτωση για το {p}","Κερδίστε την έκπτωση"], l2:["Μέχρι εξαντλήσεως"]},
+    {t:["Καλύτερη τιμή: {pr}"], l1:["Βιαστείτε – η προσφορά λήγει"], l2:["Τελευταίες ώρες έκπτωσης"]},
+    {t:["^Δωρεάν αποστολή σήμερα"], l1:["Παραγγείλτε το {p} τώρα","Παραγγείλτε τώρα"], l2:["^Εμείς πληρώνουμε τα μεταφορικά"]},
+    {t:["Κερδίστε {m} αμέσως"], l1:["Ειδική προσφορά – μην τη χάσετε"], l2:["{us} σε έκπτωση"]}
+  ],
+  call:["Μεγάλη έκπτωση {d}%","Εγγύηση {g} ημερών","Αγοράστε με {pr}","~Αγορά χωρίς ρίσκο","^Δωρεάν αποστολή","!Επίσημο site","Αστραπιαία προσφορά","Κερδίστε την έκπτωση","Κερδίστε {m} σήμερα","Ασφαλής πληρωμή","Περιορισμένη προσφορά","Αποκλειστικά online","Ειδική προσφορά {c}","Παραγγελία σε λεπτά","Εύκολη online αγορά","Πακέτα για επιλογή","Σαφή στοιχεία αποστολής","-{d}% μόνο σήμερα","Κερδίστε έως {m}","^Δωρεάν μεταφορικά","Καλύτερη τιμή: {pr}","Έκπτωση μόνο σήμερα","Τελευταίες ώρες"],
+  snipHeader:"Types",
+  snip:["!Επίσημο site","Online παραγγελία","Έκπτωση {d}%","^Δωρεάν αποστολή","Οικονομία {m}","Μόνο {pr}","Εγγύηση {g} ημερών","Περιορισμένη προσφορά","Ειδική προσφορά {c}","{p} {t}","Ασφαλής πληρωμή","Online κατάστημα","Επιλογές πακέτων","Άμεση παραγγελία"],
+  promo:["{p} {t}","!{p} Επίσημο","{p}","{p} Online","Προσφορά {p}"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} αγορά","{p} επίσημο site","{p} τιμή","{p} κριτικές"],
+    ph:["{p} πού να το αγοράσω","αγορά {p} online","{p} επίσημη ιστοσελίδα","{p} έκπτωση","{p} {tl} κριτικές","παραγγελία {p}"],
+    br:["{p}","{p} {tl}","αγορά {p}"],
+    ex2:["{p} {c}","{p} κόστος","{p} κατάστημα","{p} γνήσιο"],
+    ph2:["{p} {c}","{p} πώληση","{p} online κατάστημα","{p} καλύτερη τιμή","{p} δωρεάν αποστολή","{p} κουπόνι","{p} τρόπος χρήσης","{p} αποτελέσματα","{p} σχόλια","{p} αξίζει","{p} αγορά online","{p} γνώμες","{p} πού πωλείται","{p} επίσημο κατάστημα"],
+    br2:["{p} online","{p} κριτικές","{p} τιμή","{p} {c}","παραγγελία {p}"]
+  }
+},
+hr:{
+  types:{ecommerce:["",""],capsules:["Kapsule","kapsule"],gummies:["Bomboni","bomboni"],drops:["Kapi","kapi"],powder:["u Prahu","u prahu"],tablets:["Tablete","tablete"],tea:["Čaj","čaj"],cream:["Krema","krema"],spray:["Sprej","sprej"],oil:["Ulje","ulje"],patches:["Flasteri","flasteri"]},
+  units:{ecommerce:["Komad","Komadi"],capsules:["Bočica","Bočice"],gummies:["Bočica","Bočice"],drops:["Bočica","Bočice"],powder:["Staklenka","Staklenke"],tablets:["Bočica","Bočice"],tea:["Pakiranje","Pakiranja"],cream:["Staklenka","Staklenke"],spray:["Bočica","Bočice"],oil:["Bočica","Bočice"],patches:["Kutija","Kutije"]},
+  hp:["!{p} – službena stranica","{p} uz popust do {d}%","Nabavite {p} za {pr}","{p} za samo {pr}","{p} – {LC}","{p} [popust do {d}%]","!{p} službena prodaja","{p} – jamstvo {g} dana","~{p} – bez rizika","^{p} + besplatna dostava","{p} [akcija {pr}]","{p} – super akcija","{p} – posebna ponuda","{p}: uštedite {m}","Naručite {p} online","{p} po posebnoj cijeni","{p} [kratko traje]","Upoznajte {p}","Kupite {p} online danas","{p} online trgovina","{p} – ponuda dana","Kupite {p} sigurno","{p} – narudžba u tren","{p} {t} online","Aktualna ponuda – {p}","!Kupite {p} službeno","Danas: {p} za {pr}","{p} – {d}% popusta danas","{p}: {pr}/{ul}","{p} – akcija završava","{p} {t} na akciji","Otkrijte {p} odmah","{p} – sigurna kupnja","{p} s {d}% popusta"],
+  hk:["Požurite – ponuda je kratka","Iskoristite popust odmah","Povrat novca {g} dana","Uštedite do {d}% danas","Iskoristite najbolju cijenu","Naručite prije nego nestane","Kupite sada za {pr}","Uskoro završava – ne čekajte","Uštedite {m} na kupnji","^Besplatna dostava uključena","Super akcija – uskoro završava","Niža cijena: sada {pr}","Ekskluzivna online ponuda","Posebna ponuda – {LC}","Sigurno plaćanje online","Vaš popust vas čeka","~Povrat novca bez rizika","Naručite danas, uštedite više","Ne propustite ovu cijenu","Aktualna ponuda je tu","Narudžba u nekoliko klikova","Pogledajte današnju ponudu","Kupujte online bez brige","^Besplatna dostava samo danas","Uštedite {m} – samo danas","{d}% popusta – kratko traje","Samo {pr}/{ul} danas","^{d}% popusta + dostava gratis","{us} po sniženoj cijeni","Zadnja prilika – {d}% popusta","Top cijena: {pr}/{ul}","Samo danas: {d}% popusta","Popust istječe danas","Zadnji sati – uštedite {m}"],
+  short:{suf:["{c}","{d}%","Top","Sada","Akcija","Ponuda","Shop","Set","Novo","Danas","Online","Cijena","-{d}%","{pr}","{g} dana"], pre:["Kupite","Naručite","Upoznajte","Otkrijte"]},
+  desc:[
+    "{p} uz jamstvo povrata novca od {g} dana. Požurite, ponuda kratko traje.",
+    "Ne čekajte! Nabavite {p} za samo {pr} i uštedite do {d}% danas.",
+    "!Kupite {p} na službenoj stranici za {pr}. Do {d}% popusta i jamstvo {g} dana.",
+    "^Naručite {p} uz besplatnu dostavu i do {d}% popusta. Isprobajte bez rizika {g} dana.",
+    "{p} dolazi s jamstvom od {g} dana. Naručite sada i iskoristite cijenu od {pr}.",
+    "~Isprobajte {p} bez rizika. Zajamčen povrat novca i {d}% popusta dok traje akcija.",
+    "Uštedite {m} na {p} danas. Sigurno plaćanje i jamstvo povrata od {g} dana.",
+    "!Kupite {p} na službenoj stranici uz {d}% popusta. Uštedite {m} na narudžbi danas.",
+    "Upoznajte {p} danas. Naručite online u par minuta i iskoristite aktualnu ponudu.",
+    "Naručite {p} online u nekoliko minuta. Jednostavna kupnja i jasna dostava.",
+    "Pogledajte što {p} nudi danas. Provjerite aktualnu cijenu prije narudžbe.",
+    "Odaberite paket {p} i dovršite narudžbu online uz sigurno plaćanje.",
+    "Razmišljate o kupnji proizvoda {p}? Usporedite pakete i naručite u par klikova.",
+    "!^Kupite {p} na službenoj stranici uz {d}% popusta i besplatnu dostavu – samo danas.",
+    "^Nabavite {p} danas za samo {pr}/{ul}. Uštedite {m} uz besplatnu dostavu.",
+    "Naručite {p} uz {d}% popusta – samo {pr}/{ul}. Ponuda uskoro završava."
+  ],
+  sl:[
+    {t:["Uštedite do {d}%","{d}% popusta danas"], l1:["Ekskluzivan online popust"], l2:["Požurite dok ima zaliha"]},
+    {t:["Akcija uskoro završava"], l1:["Posebna cijena za danas"], l2:["Ponuda na ograničeno vrijeme"]},
+    {t:["Jamstvo {g} dana"], l1:["Zajamčen povrat novca"], l2:["Kupujte bez rizika"]},
+    {t:["^Besplatna dostava"], l1:["^Besplatna dostava za narudžbu"], l2:["Dostava na vašu adresu"]},
+    {t:["Sada samo {pr}"], l1:["Super akcija – niža cijena"], l2:["Poseban popust online"]},
+    {t:["!Službena stranica","Trgovina {p}"], l1:["!Naručite sa službene stranice","Naručite online u tren"], l2:["Jednostavna i sigurna narudžba"]},
+    {t:["Uštedite {m} danas"], l1:["Velika ušteda na narudžbi"], l2:["Iskoristite ograničenu ponudu"]},
+    {t:["Sigurno plaćanje"], l1:["Sigurna kupnja online"], l2:["Platite sigurno i brzo"]},
+    {t:["~Isprobajte bez rizika"], l1:["Jamstvo povrata novca"], l2:["Naručite s povjerenjem"]},
+    {t:["Odaberite paket"], l1:["Najbolja opcija za vas"], l2:["Veći paket, veća ušteda"]},
+    {t:["Naručite online"], l1:["Narudžba u nekoliko minuta"], l2:["Jednostavna i jasna kupnja"]},
+    {t:["Pogledajte pakete"], l1:["Usporedite veličine i cijene"], l2:["Odaberite pravu opciju"]},
+    {t:["{d}% popusta odmah"], l1:["Popust na {p} je tu","Iskoristite svoj popust"], l2:["Dok traju zalihe"]},
+    {t:["Najbolja cijena: {pr}"], l1:["Požurite – ponuda istječe"], l2:["Posljednji sati popusta"]},
+    {t:["^Dostava gratis danas"], l1:["Naručite {p} odmah","Naručite odmah"], l2:["^Dostavu plaćamo mi"]},
+    {t:["Uštedite {m} odmah"], l1:["Posebna ponuda – ne propustite"], l2:["{us} po sniženoj cijeni"]}
+  ],
+  call:["Veliki popust od {d}%","Jamstvo {g} dana","Kupite sada za {pr}","~Kupnja bez rizika","^Besplatna dostava","!Službena stranica","Super akcija danas","Iskoristite popust","Uštedite {m} danas","Sigurno plaćanje","Ograničena ponuda","Ekskluzivno online","{c} – posebna ponuda","Narudžba u par minuta","Jednostavna kupnja","Paketi po izboru","Jasni uvjeti dostave","{d}% popusta samo danas","Uštedite do {m}","^Dostava uključena","Najbolja cijena: {pr}","Popust samo danas","Posljednji sati akcije"],
+  snipHeader:"Types",
+  snip:["!Službena stranica","Online narudžba","{d}% popusta","^Besplatna dostava","Ušteda {m}","Samo {pr}","Jamstvo {g} dana","Ograničena ponuda","{c} – posebna ponuda","{p} {t}","Sigurno plaćanje","Online trgovina","Izbor paketa","Izravna narudžba"],
+  promo:["{p} {t}","!{p} službeno","{p}","{p} online","{p} akcija"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} cijena","{p} službena stranica","{p} iskustva","{p} kupnja"],
+    ph:["gdje kupiti {p}","{p} kupnja online","{p} službena stranica","{p} popust","{p} {tl} iskustva","naručiti {p}"],
+    br:["{p}","{p} {tl}","{p} cijena"],
+    ex2:["{p} {c}","{p} prodaja","{p} trgovina","{p} original"],
+    ph2:["{p} {c}","{p} djeluje li","{p} isplati li se","{p} najbolja cijena","{p} besplatna dostava","{p} kod za popust","{p} upotreba","{p} rezultati","{p} komentari","{p} recenzije","{p} kupnja online","{p} gdje kupiti","{p} online trgovina","{p} akcija"],
+    br2:["{p} online","{p} iskustva","{p} cijena","{p} {c}","naručiti {p}"]
+  }
+},
+cs:{
+  types:{ecommerce:["",""],capsules:["Kapsle","kapsle"],gummies:["Gumové bonbony","gumové bonbony"],drops:["Kapky","kapky"],powder:["Prášek","prášek"],tablets:["Tablety","tablety"],tea:["Čaj","čaj"],cream:["Krém","krém"],spray:["Sprej","sprej"],oil:["Olej","olej"],patches:["Náplasti","náplasti"]},
+  units:{ecommerce:["Kus","Kusy"],capsules:["Lahvička","Lahvičky"],gummies:["Lahvička","Lahvičky"],drops:["Lahvička","Lahvičky"],powder:["Dóza","Dózy"],tablets:["Lahvička","Lahvičky"],tea:["Balení","Balení"],cream:["Kelímek","Kelímky"],spray:["Lahvička","Lahvičky"],oil:["Lahvička","Lahvičky"],patches:["Krabička","Krabičky"]},
+  hp:["!{p} – oficiální stránky","{p} až o {d} % levněji","{p} dnes za {pr}","{p} jen za {pr}","{p} – {LC}","{p} [sleva až {d} %]","{p} – dnes sleva {d} %","!{p} – oficiální obchod","{p} se zárukou {g} dní","~{p} bez rizika","^{p} + doprava zdarma","{p} [nabídka {pr}]","{p} – blesková akce","{p} – výhodná nabídka","{p}: ušetřete {m}","Objednejte {p} online","{p} za speciální cenu","{p} [omezená nabídka]","!Oficiální obchod {p}","Objevte {p} ještě dnes","{p} {t} v akci","Kupte {p} online dnes","{p} – e-shop","{p} – nabídka dne","Kupte {p} bez obav","{p} – rychlá objednávka","{p} {t} online","Aktuální nabídka {p}","!{p} – oficiální web","Dnes: {p} za {pr}","{p} – cena jen krátce","{p} – akce brzy končí","{p}: {pr}/{ul}","^{p} – doprava zdarma","{p} se slevou {d} %"],
+  hk:["Časově omezená nabídka","Získejte slevu hned teď","Záruka vrácení peněz {g} dní","Ušetřete dnes až {d} %","Nejlepší cena – jednejte hned","Než se vyprodá – objednejte","Kupte teď za {pr}","Brzy končí – nenechte si ujít","Ušetřete {m} na objednávce","^Doprava zdarma v ceně","Blesková akce – brzy končí","Cena klesla: nyní {pr}","Exkluzivní nabídka online","Nabídka – {LC}","Bezpečná platba online","Vaše sleva na vás čeká","~{g} dní na vrácení bez rizika","Objednejte dnes a ušetřete","Tuhle cenu si nenechte ujít","Udělejte si zásoby a ušetřete","Aktuální nabídka čeká","Objednávka na pár kliknutí","Nejlepší nabídka dne","Nakupujte online bez obav","^Doprava zdarma jen dnes","Ušetřete {m} – jen dnes","Sleva {d} % – jen krátce","Jen {pr}/{ul} dnes","^Sleva {d} % + doprava zdarma","{us} se slevou","Poslední šance – sleva {d} %","Jen dnes: sleva {d} %","Poslední hodiny akce","Sleva dnes končí","Nejnižší cena: {pr}"],
+  short:{suf:["{c}","{d} %","{g} dní","top","teď","akce","sleva","e-shop","sada","novinka","dnes","nabídka","online","cena","-{d} %","{pr}"], pre:["Kupte","Objednejte","Objevte"]},
+  desc:[
+    "{p} se zárukou vrácení peněz {g} dní. Pospěšte si, nabídka brzy končí.",
+    "Nečekejte! Pořiďte si {p} jen za {pr} a ušetřete dnes až {d} %.",
+    "!Kupte {p} na oficiálních stránkách za {pr}. Sleva až {d} % a záruka {g} dní.",
+    "^Objednejte {p} s dopravou zdarma a slevou až {d} %. Vyzkoušejte {g} dní bez rizika.",
+    "{p} se zárukou {g} dní. Objednejte hned a využijte cenu {pr}.",
+    "~Vyzkoušejte {p} bez rizika. Záruka vrácení peněz a sleva {d} %, dokud akce trvá.",
+    "{p}: ušetřete dnes {m}. Bezpečná platba a záruka vrácení peněz {g} dní.",
+    "!Kupte {p} na oficiálních stránkách se slevou {d} %. Ušetřete {m} na objednávce.",
+    "Objevte {p} ještě dnes. Objednejte online za pár minut a využijte nabídku.",
+    "Objednejte {p} online během pár minut. Snadný nákup a jasné doručení.",
+    "Podívejte se, co nabízí {p}. Zkontrolujte aktuální cenu, než objednáte.",
+    "Vyberte si balení {p} a dokončete objednávku online s bezpečnou platbou.",
+    "Zvažujete nákup? Porovnejte balení {p} a objednejte na pár kliknutí.",
+    "!^Kupte {p} na oficiálních stránkách se slevou {d} % a dopravou zdarma – jen dnes.",
+    "^{p} dnes jen za {pr}/{ul}. Ušetřete {m} s dopravou zdarma.",
+    "Objednejte {p} se slevou {d} % – jen {pr}/{ul}. Akce brzy končí.",
+    "^Poslední hodiny: {p} se slevou {d} %, dopravou zdarma a zárukou {g} dní."
+  ],
+  sl:[
+    {t:["Sleva až {d} %","Dnes sleva {d} %"], l1:["Exkluzivní sleva online"], l2:["Pospěšte si, než zmizí"]},
+    {t:["Akce brzy končí"], l1:["Speciální cena na dnes"], l2:["Časově omezená nabídka"]},
+    {t:["Záruka {g} dní"], l1:["Záruka vrácení peněz"], l2:["Nakupujte bez rizika"]},
+    {t:["^Doprava zdarma"], l1:["^Doprava zdarma k objednávce"], l2:["Doručení až ke dveřím"]},
+    {t:["Nyní jen {pr}"], l1:["Blesková akce – nižší cena"], l2:["Speciální sleva online"]},
+    {t:["!Oficiální stránky","E-shop {p}"], l1:["!Objednejte přímo z oficiálního webu","Objednejte online za pár minut"], l2:["Jednoduchá a bezpečná objednávka"]},
+    {t:["Ušetřete dnes {m}"], l1:["Velká úspora na objednávce"], l2:["Využijte omezenou nabídku"]},
+    {t:["Bezpečná platba"], l1:["Bezpečný nákup online"], l2:["Plaťte bezpečně online"]},
+    {t:["~Vyzkoušejte bez rizika"], l1:["Záruka vrácení peněz v ceně"], l2:["Objednávejte s jistotou"]},
+    {t:["Vyberte si balení"], l1:["Nejlepší možnost pro vás"], l2:["Větší balení, větší úspora"]},
+    {t:["Objednat online"], l1:["Objednávka za pár minut"], l2:["Jednoduchý a jasný nákup"]},
+    {t:["Prohlédnout balení"], l1:["Porovnejte velikosti a ceny"], l2:["Vyberte správnou možnost"]},
+    {t:["Jen dnes sleva {d} %"], l1:["Získejte slevu na {p}","Získejte svou slevu"], l2:["Do vyprodání zásob"]},
+    {t:["Nejlepší cena: {pr}"], l1:["Pospěšte si – akce končí"], l2:["Poslední hodiny slevy"]},
+    {t:["^Doprava zdarma dnes"], l1:["Objednejte {p} hned","Objednejte hned teď"], l2:["^Dopravu platíme my"]},
+    {t:["Ušetřete {m} ihned"], l1:["Speciální nabídka – neváhejte"], l2:["{us} se slevou"]}
+  ],
+  call:["Sleva až {d} %","Záruka {g} dní","Kupte teď za {pr}","~Nákup bez rizika","^Doprava zdarma","!Oficiální stránky","Blesková akce dnes","Získejte slevu","Ušetřete dnes {m}","Bezpečná platba","Omezená nabídka","Exkluzivní nabídka online","Speciální nabídka: {c}","Objednávka za pár minut","Snadný nákup online","Balení na výběr","Jasné info o doručení","Sleva {d} % jen dnes","Ušetřete až {m}","^Doprava zdarma v ceně","Nejlepší cena: {pr}","Sleva jen dnes","Poslední hodiny akce"],
+  snipHeader:"Types",
+  snip:["!Oficiální stránky","Objednávka online","Sleva {d} %","^Doprava zdarma","Úspora {m}","Jen {pr}","Záruka {g} dní","Omezená nabídka","Speciální nabídka: {c}","{p} {t}","Bezpečná platba","E-shop","Různá balení","Přímá objednávka"],
+  promo:["{p} {t}","!{p} oficiální","{p}","{p} online","Akce {p}"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} koupit","{p} oficiální stránky","{p} cena","{p} recenze"],
+    ph:["kde koupit {p}","{p} koupit online","{p} oficiální web","{p} sleva","{p} {tl} recenze","{p} objednat online"],
+    br:["{p}","{p} {tl}","{p} koupit"],
+    ex2:["{p} {c}","{p} kolik stojí","{p} e-shop","{p} originál"],
+    ph2:["{p} {c}","{p} prodej","{p} internetový obchod","{p} nejlepší cena","{p} doprava zdarma","{p} slevový kód","{p} jak používat","{p} funguje","{p} výsledky","{p} zkušenosti","{p} stojí za to","{p} nákup online","{p} kde koupit","{p} oficiální obchod"],
+    br2:["{p} online","{p} recenze","{p} cena","{p} {c}","objednat {p}"]
+  }
+},
+lt:{
+  types:{ecommerce:["",""],capsules:["Kapsulės","kapsulės"],gummies:["Guminukai","guminukai"],drops:["Lašai","lašai"],powder:["Milteliai","milteliai"],tablets:["Tabletės","tabletės"],tea:["Arbata","arbata"],cream:["Kremas","kremas"],spray:["Purškiklis","purškiklis"],oil:["Aliejus","aliejus"],patches:["Pleistrai","pleistrai"]},
+  units:{ecommerce:["Vienetas","Vienetai"],capsules:["Buteliukas","Buteliukai"],gummies:["Buteliukas","Buteliukai"],drops:["Buteliukas","Buteliukai"],powder:["Indelis","Indeliai"],tablets:["Buteliukas","Buteliukai"],tea:["Pakuotė","Pakuotės"],cream:["Indelis","Indeliai"],spray:["Buteliukas","Buteliukai"],oil:["Buteliukas","Buteliukai"],patches:["Dėžutė","Dėžutės"]},
+  hp:["!{p} – oficiali svetainė","{p} iki -{d} %","{p} šiandien už {pr}","{p} tik {pr}","!{p} {LC} oficialiai","{p} [nuolaida {d} %]","!{p} – oficiali parduotuvė","{p} – {g} dienų garantija","~Išbandykite {p} be rizikos","^Nemokamas siuntimas: {p}","{p} [pasiūlymas {pr}]","{p} – karšta akcija","{p} – akcija","{p}: sutaupykite {m}","Užsakykite {p} dabar","{p} – speciali kaina","{p} [tik šiandien]","!Oficiali {p} parduotuvė","Atraskite {p} dabar","{p} {t} akcija","Pirkite {p} šiandien","{p} – e. parduotuvė","{p} – dienos pasiūlymas","{p} – saugus pirkimas","{p} – užsakymas per minutę","{p} {t} internetu","{p} – pasiūlymas jums","!{p} – oficialus puslapis","{p} – {d} % nuolaida šiandien","^{p} – siuntimas nemokamas","{p} – akcija greitai baigsis","Tik šiandien: {p} už {pr}","{p}: tik {pr}/{ul}","{p} mažesne kaina","Užsisakykite {p} jau šiandien"],
+  hk:["Paskubėkite – ribotas laikas","Gaukite nuolaidą dabar","{g} dienų pinigų grąžinimas","Sutaupykite iki {d} % šiandien","Geriausia kaina dabar","Užsisakykite, kol dar yra","Pirkite dabar už {pr}","Nepraleiskite progos","Sutaupykite {m} užsakant","^Nemokamas pristatymas","Žaibiška akcija","Kaina sumažinta: {pr}","Išskirtinis pasiūlymas","Akcija – {LC}","Saugus mokėjimas internetu","Jūsų nuolaida laukia","~{g} dienų be rizikos","Užsakykite ir sutaupykite","Nepraleiskite šios kainos","Daugiau pirksite – sutaupysite","Pasinaudokite pasiūlymu","Užsakymas keliais paspaudimais","Geriausias dienos pasiūlymas","Pirkite internetu saugiai","^Nemokamas siuntimas šiandien","Sutaupykite {m} tik šiandien","-{d} % – ribotas pasiūlymas","Tik {pr}/{ul} šiandien","^-{d} % ir nemokamas siuntimas","{us} su nuolaida","Paskutinė proga: -{d} %","Geriausia kaina: {pr}/{ul}","Tik šiandien: -{d} %","Nuolaida baigiasi šiandien","Paskutinės valandos: -{m}"],
+  short:{suf:["{c}","-{d} %","Top","Dabar","Akcija","Pasiūlymas","Parduotuvė","Internetu","Šiandien","Nauja","Kaina","Rinkinys","{pr}","{g} d."], pre:["Pirkite","Užsakykite","Atraskite"]},
+  desc:[
+    "{p} su {g} dienų pinigų grąžinimo garantija. Paskubėkite, pasiūlymas ribotas.",
+    "Nelaukite! {p} dabar tik {pr} ir iki {d} % nuolaidos šiandien.",
+    "!Pirkite {p} oficialioje svetainėje už {pr}. Iki -{d} % ir {g} dienų garantija.",
+    "^Užsakykite {p} su nemokamu pristatymu ir iki {d} % nuolaidos. {g} dienų be rizikos.",
+    "{p} turi {g} dienų garantiją. Užsakykite dabar ir gaukite kainą {pr}.",
+    "~Išbandykite {p} be rizikos. Pinigų grąžinimo garantija ir -{d} % akcijos metu.",
+    "Sutaupykite {m} perkant {p} šiandien. Saugus mokėjimas ir {g} dienų garantija.",
+    "!Pirkite {p} oficialioje svetainėje su -{d} % nuolaida. Sutaupykite {m} užsakydami.",
+    "Atraskite {p} jau šiandien. Užsisakykite internetu per kelias minutes.",
+    "Užsakykite {p} internetu per kelias minutes. Paprastas ir saugus pirkimas.",
+    "Pažiūrėkite, ką siūlo {p}. Patikrinkite dabartinę kainą prieš užsakydami.",
+    "Pasirinkite {p} paketą ir užbaikite užsakymą su saugiu mokėjimu.",
+    "Ieškote {p}? Palyginkite paketus, išsirinkite ir užsakykite keliais paspaudimais.",
+    "!^{p} oficialioje svetainėje: -{d} % ir nemokamas siuntimas. Tik šiandien.",
+    "^{p} šiandien tik {pr}/{ul}. Sutaupykite {m}, siuntimas nemokamas.",
+    "{p} su -{d} % nuolaida – tik {pr}/{ul}. Nelaukite, akcija baigiasi.",
+    "^Paskutinės valandos: {p} -{d} %, nemokamas siuntimas ir {g} dienų garantija."
+  ],
+  sl:[
+    {t:["Iki -{d} %","-{d} % šiandien"], l1:["Išskirtinė nuolaida internetu"], l2:["Paskubėkite, kol yra"]},
+    {t:["Akcija greitai baigsis"], l1:["Šiandienos speciali kaina"], l2:["Riboto laiko pasiūlymas"]},
+    {t:["{g} dienų garantija"], l1:["Visų pinigų grąžinimas"], l2:["Pirkite be rizikos"]},
+    {t:["^Nemokamas siuntimas"], l1:["^Nemokamas užsakymo pristatymas"], l2:["Pristatome iki durų"]},
+    {t:["Dabar tik {pr}"], l1:["Žaibiška akcija – kaina krito"], l2:["Speciali nuolaida internetu"]},
+    {t:["!Oficiali svetainė","{p} e. parduotuvė"], l1:["!Užsakykite oficialioje svetainėje","Užsakykite per kelias minutes"], l2:["Paprastas ir saugus užsakymas"]},
+    {t:["Sutaupykite {m}"], l1:["Didelė nauda užsakant"], l2:["Pasinaudokite pasiūlymu"]},
+    {t:["Saugus mokėjimas"], l1:["Apsaugoti atsiskaitymai"], l2:["Mokėkite saugiai internetu"]},
+    {t:["~Be rizikos"], l1:["Pinigų grąžinimo garantija"], l2:["Užsakykite drąsiai"]},
+    {t:["Pasirinkite paketą"], l1:["Geriausias variantas jums"], l2:["Didesnis paketas – mažesnė kaina"]},
+    {t:["Užsakyti internetu"], l1:["Užsakymas per kelias minutes"], l2:["Paprastas ir aiškus pirkimas"]},
+    {t:["Peržiūrėkite paketus"], l1:["Palyginkite dydžius ir kainas"], l2:["Išsirinkite tinkamiausią"]},
+    {t:["-{d} % tik šiandien"], l1:["Nuolaida {p} užsakymui","Gaukite savo nuolaidą"], l2:["Kol turime atsargų"]},
+    {t:["Geriausia kaina: {pr}"], l1:["Paskubėkite – akcija baigiasi"], l2:["Paskutinės nuolaidos valandos"]},
+    {t:["^Nemokamas siuntimas dabar"], l1:["Užsakykite {p} dabar","Užsakykite dabar"], l2:["^Siuntimą apmokame mes"]},
+    {t:["Sutaupykite {m} iškart"], l1:["Specialus pasiūlymas jums"], l2:["{us} su nuolaida"]}
+  ],
+  call:["Didelė -{d} % nuolaida","{g} dienų garantija","Pirkite už {pr}","~Pirkimas be rizikos","^Nemokamas siuntimas","!Oficiali svetainė","Žaibiška akcija","Gaukite nuolaidą","Sutaupykite {m}","Saugus mokėjimas","Ribotas pasiūlymas","Išskirtinai internetu","Pasiūlymas: {c}","Užsakymas per minutę","Paprastas pirkimas","Paketai pasirinkimui","Aiški pristatymo info","-{d} % tik šiandien","Sutaupykite iki {m}","^Pristatymas nemokamas","Geriausia kaina: {pr}","Nuolaida tik šiandien","Paskutinės valandos"],
+  snipHeader:"Types",
+  snip:["!Oficiali svetainė","Užsakymas internetu","-{d} % nuolaida","^Nemokamas siuntimas","Sutaupote {m}","Tik {pr}","{g} dienų garantija","Ribotas pasiūlymas","Pasiūlymas: {c}","{p} {t}","Saugus mokėjimas","E. parduotuvė","Paketų pasirinkimas","Tiesioginis užsakymas"],
+  promo:["{p} {t}","!{p} oficialus","{p}","{p} internetu","{p} akcija"],
+  kw:{
+    ex:["{p}","{p} {tl}","pirkti {p}","{p} oficiali svetainė","{p} kaina","{p} atsiliepimai"],
+    ph:["kur pirkti {p}","pirkti {p} internetu","{p} oficiali svetainė","{p} nuolaida","{p} {tl} atsiliepimai","užsakyti {p}"],
+    br:["{p}","{p} {tl}","pirkti {p}"],
+    ex2:["{p} {c}","{p} parduotuvė","{p} originalas","{p} svetainė"],
+    ph2:["{p} {c}","{p} pardavimas","{p} e. parduotuvė","{p} geriausia kaina","{p} nemokamas pristatymas","{p} nuolaidos kodas","{p} naudojimas","{p} ar veikia","{p} rezultatai","{p} patirtis","{p} ar verta","{p} pirkti internetu","{p} kur įsigyti","{p} oficiali parduotuvė"],
+    br2:["{p} internetu","{p} atsiliepimai","{p} kaina","{p} {c}","užsakyti {p}"]
+  }
+},
+ro:{
+  types:{ecommerce:["",""],capsules:["Capsule","capsule"],gummies:["Jeleuri","jeleuri"],drops:["Picături","picături"],powder:["Pudră","pudră"],tablets:["Tablete","tablete"],tea:["Ceai","ceai"],cream:["Cremă","cremă"],spray:["Spray","spray"],oil:["Ulei","ulei"],patches:["Plasturi","plasturi"]},
+  units:{ecommerce:["Bucată","Bucăți"],capsules:["Flacon","Flacoane"],gummies:["Flacon","Flacoane"],drops:["Flacon","Flacoane"],powder:["Borcan","Borcane"],tablets:["Flacon","Flacoane"],tea:["Pachet","Pachete"],cream:["Borcan","Borcane"],spray:["Flacon","Flacoane"],oil:["Flacon","Flacoane"],patches:["Cutie","Cutii"]},
+  hp:["!{p} [Site Oficial]","{p} – reducere {d}%","{p} doar {pr}","Comandă {p} la {pr}","{p} – {LC}","{p} [până la -{d}%]","!{p} – magazin oficial","{p} garanție {g} de zile","~Încearcă {p} fără risc","^{p} + livrare gratuită","{p} [ofertă {pr}]","{p} ofertă fulger","{p} ofertă exclusivă","{p}: economisești {m}","Comandă {p} online","{p} la preț special","{p} [ofertă limitată]","!Magazinul oficial {p}","Descoperă {p} acum","{p} {t} la reducere","Cumpără {p} online azi","{p} magazin online","{p} – oferta zilei","{p} – cumpărare sigură","{p} – comandă în minute","{p} {t} online","Vezi oferta {p}","!{p} – site oficial","{p} azi cu {d}% reducere","{p}: doar {pr}/{u}","{p} – ofertă pe final","Azi: {p} la {pr}","{p} la preț redus","Comandă acum {p}"],
+  hk:["Grăbește-te – ofertă limitată","Revendică reducerea acum","{g} de zile garanție totală","Economisește până la {d}% azi","Cel mai bun preț acum","Ia-l înainte să se termine","Cumpără acum la {pr}","Se termină curând – nu rata","Economisește {m} la comandă","^Livrare gratuită inclusă","Ofertă fulger – se termină","Preț redus: acum {pr}","Ofertă exclusivă online","Ofertă specială {LC}","Plată securizată online","Reducerea ta te așteaptă","~{g} de zile fără riscuri","Comandă azi, economisește","Nu rata acest preț","Profită de oferta actuală","Comandă în câteva clicuri","Vezi oferta de azi","Cumpără online cu încredere","^Livrare gratuită doar azi","Economisește {m} – doar azi","-{d}% – ofertă limitată","Doar {pr}/{u} azi","^-{d}% + livrare gratuită","Ultima șansă – {d}% reducere","Cel mai bun preț: {pr}/{u}","Doar azi: {d}% reducere","Reducerea expiră azi","{us} la preț redus"],
+  short:{suf:["{c}","{d}%","{g} zile","Top","Acum","Promo","Ofertă","Magazin","Set","Nou","Azi","Online","Preț","-{d}%","{pr}","Reducere"], pre:["Cumpără","Comandă","Vezi","Descoperă"]},
+  desc:[
+    "{p} cu garanție de {g} de zile, banii înapoi. Grăbește-te, oferta expiră curând.",
+    "Nu mai aștepta! Ia {p} la doar {pr} și economisește până la {d}% azi.",
+    "!{p} pe site-ul oficial, doar {pr}. Până la -{d}% și garanție de {g} de zile.",
+    "^Comandă {p} cu livrare gratuită și până la -{d}%. Încearcă fără risc {g} de zile.",
+    "{p} vine cu garanție de {g} de zile. Comandă acum și profită de prețul de {pr}.",
+    "~Încearcă {p} fără risc. Garanția banii înapoi și {d}% reducere cât ține oferta.",
+    "Economisește {m} la {p} azi. Plată sigură și garanție de {g} de zile.",
+    "!{p} pe site-ul oficial cu {d}% reducere. Economisește {m} la comanda de azi.",
+    "Descoperă {p} azi. Comandă online în câteva minute și profită de oferta actuală.",
+    "Comandă {p} online în câteva minute. Plată simplă și informații clare de livrare.",
+    "Vezi ce oferă {p} azi. Verifică prețul actual înainte de a plasa comanda.",
+    "Alege pachetul {p} potrivit. Finalizează comanda online cu plată securizată.",
+    "Te interesează {p}? Compară pachetele și comandă în câteva clicuri.",
+    "!^Cumpără {p} de pe site-ul oficial cu {d}% reducere și livrare gratuită – doar azi.",
+    "^Ia {p} azi la doar {pr}/{ul}. Economisește {m} cu livrare gratuită inclusă.",
+    "Comandă {p} cu {d}% reducere – doar {pr}/{ul}. Oferta expiră curând.",
+    "^Ultimele ore: {p} cu -{d}%, livrare gratuită și garanție {g} de zile."
+  ],
+  sl:[
+    {t:["Până la {d}% reducere","-{d}% azi"], l1:["Reducere exclusivă online"], l2:["Grăbește-te până se termină"]},
+    {t:["Oferta se termină curând"], l1:["Prețul special de azi"], l2:["Ofertă pe timp limitat"]},
+    {t:["Garanție {g} de zile"], l1:["Returnare integrală a banilor"], l2:["Cumpără fără riscuri"]},
+    {t:["^Livrare gratuită"], l1:["^Livrare gratuită la comandă"], l2:["Direct la ușa ta"]},
+    {t:["Acum doar {pr}"], l1:["Ofertă fulger – preț redus"], l2:["Reducere specială online"]},
+    {t:["!Site oficial","Magazin online {p}"], l1:["!Comandă de pe site-ul oficial","Comandă online în câteva minute"], l2:["Comandă simplă și sigură"]},
+    {t:["Economisește {m} azi"], l1:["Economii mari la comanda ta"], l2:["Profită de oferta limitată"]},
+    {t:["Plată securizată"], l1:["Cumpărături sigure online"], l2:["Plătește în siguranță online"]},
+    {t:["~Încearcă fără risc"], l1:["Garanția banii înapoi inclusă"], l2:["Comandă cu încredere"]},
+    {t:["Alege pachetul"], l1:["Cea mai bună opțiune pentru tine"], l2:["Pachete mari, economii mari"]},
+    {t:["Comandă online"], l1:["Plasează comanda în câteva minute"], l2:["Plată simplă și clară"]},
+    {t:["Vezi pachetele"], l1:["Compară mărimi și prețuri"], l2:["Alege opțiunea potrivită"]},
+    {t:["{d}% reducere azi"], l1:["Revendică reducerea la {p}","Revendică reducerea"], l2:["Cât timp stocul permite"]},
+    {t:["Cel mai bun preț: {pr}"], l1:["Grăbește-te – oferta expiră"], l2:["Ultimele ore de reducere"]},
+    {t:["^Livrare gratuită azi"], l1:["Comandă {p} chiar acum","Comandă chiar acum"], l2:["^Livrarea e din partea noastră"]},
+    {t:["Economisește {m} imediat"], l1:["Ofertă specială – nu rata"], l2:["{us} la preț redus"]}
+  ],
+  call:["Reducere uriașă de {d}%","Garanție {g} de zile","Cumpără acum la {pr}","~Cumpărare fără risc","^Livrare gratuită","!Site oficial","Ofertă fulger azi","Revendică reducerea","Economisește {m} azi","Plată securizată","Ofertă limitată","Ofertă exclusivă online","Ofertă specială {c}","Comandă în câteva minute","Plată simplă online","Pachete la alegere","Info clare de livrare","-{d}% doar azi","Economisește până la {m}","^Livrare gratuită inclusă","Cel mai bun preț: {pr}","Reducere doar azi","Ultimele ore de reducere"],
+  snipHeader:"Types",
+  snip:["!Site oficial","Comandă online","{d}% reducere","^Livrare gratuită","Economii de {m}","Doar {pr}","Garanție {g} de zile","Ofertă limitată","Ofertă specială {c}","{p} {t}","Plată securizată","Magazin online","Opțiuni de pachet","Comandă directă"],
+  promo:["{p} {t}","!{p} oficial","{p}","{p} online","Ofertă {p}"],
+  kw:{
+    ex:["{p}","{p} {tl}","cumpără {p}","{p} site oficial","{p} preț","{p} păreri"],
+    ph:["de unde cumpăr {p}","cumpără {p} online","{p} site oficial","{p} reducere","{p} {tl} păreri","comandă {p} online"],
+    br:["{p}","{p} {tl}","cumpără {p}"],
+    ex2:["{p} {c}","{p} cost","{p} magazin","{p} original"],
+    ph2:["{p} {c}","{p} de vânzare","{p} magazin online","{p} cel mai bun preț","{p} livrare gratuită","{p} cod reducere","{p} mod de utilizare","{p} funcționează","{p} rezultate","{p} recenzii","{p} merită","{p} pret farmacie","{p} unde se găsește","{p} magazin oficial"],
+    br2:["{p} online","{p} recenzii","{p} preț","{p} {c}","comandă {p}"]
+  }
+},
+tr:{
+  types:{ecommerce:["",""],capsules:["Kapsül","kapsül"],gummies:["Gummy","gummy"],drops:["Damla","damla"],powder:["Toz","toz"],tablets:["Tablet","tablet"],tea:["Çay","çay"],cream:["Krem","krem"],spray:["Sprey","sprey"],oil:["Yağ","yağ"],patches:["Yama","yama"]},
+  units:{ecommerce:["Adet","Ürünler"],capsules:["Şişe","Şişeler"],gummies:["Şişe","Şişeler"],drops:["Şişe","Şişeler"],powder:["Kavanoz","Kavanozlar"],tablets:["Şişe","Şişeler"],tea:["Paket","Paketler"],cream:["Kavanoz","Kavanozlar"],spray:["Şişe","Şişeler"],oil:["Şişe","Şişeler"],patches:["Kutu","Kutular"]},
+  hp:["!{p} [Resmi Site]","{p} – %{d} İndirim","{p} Sadece {pr}","{p} Bugün {pr}","!{p} {LC} Resmi","{p} [%{d} İndirim]","!{p} Resmi Mağaza","{p} – {g} Gün Garanti","~{p} Risksiz Deneyin","^{p} + Ücretsiz Kargo","{p} [{pr} Fırsat]","{p} Flaş İndirim","{p} Özel Teklif","{p}: Bugün {m} Tasarruf","{p} Online Sipariş","{p} Özel Fiyat","{p} [Sınırlı Teklif]","!Resmi {p} Mağazası","Keşfet: {p}","{p} {t} İndirimde","{p} Online Satın Al","{p} Online Mağaza","{p} Günün Fırsatı","{p} Güvenle Satın Al","{p} – Hızlı Sipariş","{p} {t} Online","{p} Fırsatını Gör","!{p} Resmi Web Sitesi","Bugün {p} Sadece {pr}","{p} – Sınırlı Süre","!{p} Resmi Satış Sitesi","{p} – Bugün %{d} İndirim","{p}: {u} Başına {pr}","^{p} – Bugün Kargo Bedava","{p} Fırsatı Bitiyor","Sadece Bugün: {p} {pr}"],
+  hk:["Acele Edin – Sınırlı Teklif","İndiriminizi Hemen Alın","{g} Gün Para İade Garantisi","Bugün %{d} İndirim","En İyi Fiyat İçin Acele Edin","Tükenmeden Sizinki Olsun","Şimdi {pr} – Hemen Alın","Yakında Bitiyor – Kaçırmayın","Siparişte {m} Tasarruf","^Ücretsiz Kargo Dahil","Flaş Fırsat – Yakında Biter","Fiyat Düştü: Şimdi {pr}","İnternete Özel Fırsat","Özel Teklif: {LC}","Güvenli Online Ödeme","İndiriminiz Sizi Bekliyor","~{g} Gün Risksiz İade","Bugün Al, Daha Az Öde","Bu Fiyatı Kaçırmayın","Stok Yap, Tasarruf Et","Güncel Fırsatı İnceleyin","Birkaç Tıkla Sipariş Verin","Günün En İyi Fırsatı","Güvenle Online Alışveriş","^Sadece Bugün Kargo Bedava","{m} Tasarruf – Sadece Bugün","%{d} İndirim – Sınırlı Teklif","{u} Başına Sadece {pr}","^%{d} İndirim + Ücretsiz Kargo","İndirimli {us}","Son Şans – %{d} İndirim","En İyi Fiyat: {pr}/{u}","Sadece Bugün: %{d} İndirim","Son Saatler – {m} Tasarruf","İndirim Bugün Sona Eriyor","En Düşük Fiyat: {pr}"],
+  short:{suf:["{c}","%{d}","{g} Gün","Hemen","Fırsat","İndirim","Mağaza","Online","Fiyat","Yeni","Bugün","Teklif","Set","Kampanya","{pr}"], pre:["Hemen","Keşfet:","Yeni"]},
+  desc:[
+    "{p} şimdi {g} gün para iade garantisiyle. Acele edin, bu teklif uzun sürmeyecek.",
+    "Beklemeyin! {p} sadece {pr} ve bugün %{d} indirim fırsatı sizi bekliyor.",
+    "!{p} resmi sitede sadece {pr}. {g} gün garantiyle %{d} indirim fırsatını yakalayın.",
+    "^{p} ücretsiz kargo ve %{d} indirimle. {g} gün boyunca risksiz deneyin.",
+    "{p} {g} gün garantilidir. Hemen sipariş verin, {pr} fırsatını kaçırmayın.",
+    "~{p} ürününü risksiz deneyin. Kampanya sürerken para iade garantisi ve %{d} indirim.",
+    "Bugün {p} siparişinde {m} tasarruf edin. Güvenli ödeme ve {g} gün iade garantisi.",
+    "!{p} resmi sitede %{d} indirimle. Siparişinizde bugün {m} tasarruf edin.",
+    "{p} ile bugün tanışın. Dakikalar içinde online sipariş verin.",
+    "{p} siparişi birkaç dakikada tamam. Kolay ödeme ve net teslimat bilgisi.",
+    "{p} bugün neler sunuyor, görün. Sipariş öncesi güncel fiyatı kontrol edin.",
+    "{p} paketinizi seçin ve siparişinizi güvenli ödemeyle online tamamlayın.",
+    "{p} için doğru yerdesiniz. Paketleri karşılaştırın, birkaç tıkla sipariş verin.",
+    "!^{p} resmi sitede %{d} indirim ve ücretsiz kargoyla. Teklif sadece bugün geçerli.",
+    "^{p} bugün {ul} başına sadece {pr}. Ücretsiz kargoyla {m} tasarruf edin.",
+    "{p} şimdi %{d} indirimli, {ul} başına sadece {pr}. Teklif yakında bitiyor.",
+    "^Son saatler: {p} %{d} indirim, ücretsiz kargo ve {g} gün para iade garantisiyle."
+  ],
+  sl:[
+    {t:["%{d} İndirim","Bugün %{d} İndirim"], l1:["İnternete Özel İndirim"], l2:["Tükenmeden Acele Edin"]},
+    {t:["Kampanya Yakında Biter"], l1:["Bugüne Özel Fiyat"], l2:["Sınırlı Süreli Fırsat"]},
+    {t:["{g} Gün Garanti"], l1:["Tam Para İade Güvencesi"], l2:["Risksiz Alışveriş"]},
+    {t:["^Ücretsiz Kargo"], l1:["^Siparişinizde Kargo Bedava"], l2:["Kapınıza Kadar Teslimat"]},
+    {t:["Şimdi Sadece {pr}"], l1:["Flaş İndirim – Fiyat Düştü"], l2:["Özel Online İndirim"]},
+    {t:["!Resmi Web Sitesi","{p} Online Mağaza"], l1:["!Resmi Siteden Direkt Sipariş","Dakikalar İçinde Sipariş"], l2:["Kolay ve Güvenli Sipariş"]},
+    {t:["Bugün {m} Tasarruf"], l1:["Siparişinizde Büyük Tasarruf"], l2:["Sınırlı Fırsatı Yakalayın"]},
+    {t:["Güvenli Ödeme"], l1:["Güvenli Online Alışveriş"], l2:["Gönül Rahatlığıyla Ödeyin"]},
+    {t:["~Risksiz Deneyin"], l1:["Para İade Garantisi Dahil"], l2:["Güvenle Sipariş Verin"]},
+    {t:["Paketinizi Seçin"], l1:["Size En Uygun Seçenek"], l2:["Büyük Paket, Büyük Tasarruf"]},
+    {t:["Online Sipariş"], l1:["Dakikalar İçinde Sipariş Verin"], l2:["Kolay ve Net Ödeme"]},
+    {t:["Paketleri İnceleyin"], l1:["Boyut ve Fiyatları Karşılaştırın"], l2:["Doğru Seçeneği Bulun"]},
+    {t:["İndiriminizi Alın"], l1:["{p} İndirimini Kaçırmayın","İndiriminizi Hemen Alın"], l2:["Stoklarla Sınırlıdır"]},
+    {t:["En İyi Fiyat: {pr}"], l1:["Acele Edin – Teklif Bitiyor"], l2:["İndirimde Son Saatler"]},
+    {t:["^Bugün Kargo Bedava"], l1:["{p} Siparişinizi Verin","Hemen Sipariş Verin"], l2:["^Kargo Bizden"]},
+    {t:["Anında {m} Tasarruf"], l1:["Özel Fırsat – Kaçırmayın"], l2:["İndirimli {us} Stokta"]}
+  ],
+  call:["%{d} Dev İndirim","{g} Gün Garanti","Şimdi Sadece {pr}","~Risksiz Alışveriş","^Ücretsiz Kargo","!Resmi Web Sitesi","Bugün Flaş İndirim","İndiriminizi Alın","Bugün {m} Tasarruf","Güvenli Ödeme","Sınırlı Süreli Teklif","İnternete Özel Fırsat","{c} İçin Özel Teklif","Dakikalar İçinde Sipariş","Kolay Online Ödeme","Farklı Paket Seçenekleri","Net Teslimat Bilgisi","Sadece Bugün %{d} İndirim","{m} Tasarruf Fırsatı","^Ücretsiz Kargo Dahil","En İyi Fiyat: {pr}","Bugüne Özel İndirim","Tasarrufta Son Saatler"],
+  snipHeader:"Types",
+  snip:["!Resmi Web Sitesi","Online Sipariş","%{d} İndirim","^Ücretsiz Kargo","{m} Tasarruf","Sadece {pr}","{g} Gün Garanti","Sınırlı Teklif","Özel Teklif: {c}","{p} {t}","Güvenli Ödeme","Online Mağaza","Paket Seçenekleri","Direkt Sipariş"],
+  promo:["{p} {t}","!{p} Resmi","{p}","{p} Online","{p} Fırsat"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} satın al","{p} resmi site","{p} fiyat","{p} yorumlar"],
+    ph:["{p} nereden alınır","{p} online satın al","{p} resmi satış sitesi","{p} indirim","{p} {tl} yorumlar","{p} sipariş ver"],
+    br:["{p}","{p} {tl}","{p} satın al"],
+    ex2:["{p} {c}","{p} ne kadar","{p} mağaza","{p} orijinal"],
+    ph2:["{p} {c}","{p} satış","{p} online mağaza","{p} en uygun fiyat","{p} ücretsiz kargo","{p} indirim kodu","{p} nasıl kullanılır","{p} işe yarıyor mu","{p} sonuçlar","{p} kullanıcı yorumları","{p} alınır mı","{p} internetten al","{p} nerede satılıyor","{p} resmi mağaza"],
+    br2:["{p} online","{p} yorum","{p} fiyatı","{p} {c}","{p} sipariş"]
+  }
+},
+tl:{
+  types:{ecommerce:["",""],capsules:["Capsules","capsules"],gummies:["Gummies","gummies"],drops:["Drops","drops"],powder:["Powder","powder"],tablets:["Tablets","tablets"],tea:["Tea","tea"],cream:["Cream","cream"],spray:["Spray","spray"],oil:["Oil","oil"],patches:["Patches","patches"]},
+  units:{ecommerce:["Piraso","Piraso"],capsules:["Bote","Bote"],gummies:["Bote","Bote"],drops:["Bote","Bote"],powder:["Garapon","Garapon"],tablets:["Bote","Bote"],tea:["Pack","Pack"],cream:["Garapon","Garapon"],spray:["Bote","Bote"],oil:["Bote","Bote"],patches:["Kahon","Kahon"]},
+  hp:["!{p} [Opisyal na Site]","Makatipid ng {d}% sa {p}","{p} sa Halagang {pr}","{p} – {pr} Lang","{p} sa {LC}","{p} [Hanggang {d}% Off]","!{p} Official Store","{p} – {g}-Araw Garantiya","~{p}: Walang Risk","^{p} + Libreng Shipping","{p} [{pr} Deal]","{p} Flash Sale","{p} Exclusive Offer","{p}: Tipid {m} Ngayon","Order na ng {p} Online","{p} Special Price","{p} [Limitadong Alok]","!Opisyal na {p} Shop","Tuklasin ang {p}","{p} {t} Sale","Bili na ng {p} Online","{p} Online Store","{p} Deal Ngayon","{p} – Ligtas na Pagbili","{p} – Madaling Order","{p} {t} Online","Silipin ang {p} Offer","!{p} Official Website","{p} Ngayon – {pr} Lang","{p} – {d}% Off Ngayon","{p}: {pr} Bawat {u}","^{p} – Libreng Shipping","{p} – Paubos Na","Ngayon Lang: {p} {pr}"],
+  hk:["Bilis – Limitado ang Alok","Kunin ang Discount Mo Ngayon","{g}-Araw Money-Back Guarantee","Tipid Hanggang {d}% Ngayon","Pinakamababang Presyo Ngayon","Kunin Bago Maubos","Bili na sa Halagang {pr}","Malapit Nang Matapos","Tipid {m} sa Order Mo","^Kasama ang Libreng Shipping","Flash Deal – Paubos Na","Bumaba ang Presyo: {pr}","Exclusive Online Deal","Promo sa {LC}","Ligtas na Online Checkout","Naghihintay ang Discount Mo","~{g}-Araw na Walang Risk","Order Ngayon, Mas Makatipid","Huwag Palampasin ang Presyo","Mag-Stock at Makatipid","Silipin ang Kasalukuyang Alok","Order sa Ilang Click Lang","Pinakamagandang Deal Ngayon","Panatag na Online Shopping","^Libreng Shipping Ngayon Lang","Tipid {m} – Ngayon Lang","{d}% Off – Limitadong Alok","{pr} Bawat {u} Ngayon","^{d}% Off + Libreng Shipping","Discounted na {us}","Huling Tsansa – {d}% Off","Sulit na Presyo: {pr}/{u}","Ngayon Lang: {d}% Off","Huling Oras – Tipid {m}","Discount Hanggang Ngayon Lang","Pinakamurang Presyo: {pr}"],
+  short:{suf:["{c}","{d}%","Sale","Deal","Shop","Promo","Ngayon","Online","Presyo","Bago","Offer","Store","Kit","-{d}%","{g} Araw","{pr}"], pre:["Bilhin","Kunin","Tuklasin","Silipin"]},
+  desc:[
+    "May {g}-araw na money-back guarantee ang {p}. Bilis, limitado lang ang alok.",
+    "Huwag nang maghintay! Kunin ang {p} sa {pr} lang at tipid ng {d}% ngayon.",
+    "!{p} sa opisyal na site, {pr} lang. Tipid {d}% at may {g}-araw na garantiya.",
+    "^Order na ng {p}: libreng shipping at {d}% off. Walang risk sa loob ng {g} araw.",
+    "May {g}-araw na garantiya ang {p}. Mag-order na at kunin ang {pr} deal mo.",
+    "~Subukan ang {p} nang walang risk. May money-back guarantee at {d}% off ngayon.",
+    "Tipid {m} sa {p} ngayon. Ligtas na checkout at {g}-araw na money-back guarantee.",
+    "!Bilhin ang {p} sa opisyal na site na may {d}% off. Tipid {m} sa order mo ngayon.",
+    "Tuklasin ang {p} ngayon. Mag-order online sa ilang minuto at kunin ang alok.",
+    "I-order ang {p} online sa ilang minuto. Simpleng checkout, malinaw na delivery.",
+    "Alamin ang alok ng {p} ngayon. Tingnan ang kasalukuyang presyo bago mag-order.",
+    "Piliin ang package mo ng {p}. Tapusin ang order online nang ligtas at mabilis.",
+    "Naghahanap ng {p}? Ikumpara ang mga package at mag-order sa ilang click.",
+    "!^Bilhin ang {p} sa opisyal na site: {d}% off at libreng shipping – ngayon lang.",
+    "^Kunin ang {p} ngayon sa {pr} bawat {ul}. Tipid {m} + libreng shipping.",
+    "I-order ang {p} sa {d}% off – {pr} lang bawat {ul}. Paubos na ang alok.",
+    "^Huling oras: {d}% off ang {p} na may libreng shipping at {g}-araw na garantiya."
+  ],
+  sl:[
+    {t:["Hanggang {d}% Off","{d}% Off Ngayon"], l1:["Exclusive na Online Discount"], l2:["Bilis Bago Maubos"]},
+    {t:["Malapit Nang Matapos"], l1:["Espesyal na Presyo Ngayon"], l2:["Limitadong Alok Lang"]},
+    {t:["{g}-Araw na Garantiya"], l1:["Buong Refund ang Pangako"], l2:["Mamili Nang Walang Risk"]},
+    {t:["^Libreng Shipping"], l1:["^Libreng Shipping sa Order Mo"], l2:["Hanggang sa Pintuan Mo"]},
+    {t:["{pr} Lang Ngayon"], l1:["Flash Sale – Bumaba ang Presyo"], l2:["Espesyal na Online Discount"]},
+    {t:["!Opisyal na Website","{p} Online Store"], l1:["!Direktang Order sa Opisyal na Site","Mag-order Online sa Ilang Minuto"], l2:["Simple at Ligtas na Order"]},
+    {t:["Tipid {m} Ngayon"], l1:["Malaking Tipid sa Order Mo"], l2:["Kunin ang Limitadong Deal"]},
+    {t:["Ligtas na Checkout"], l1:["Ligtas na Online na Pagbili"], l2:["Magbayad Nang Panatag"]},
+    {t:["~Subukan Nang Walang Risk"], l1:["May Money-Back Guarantee"], l2:["Mag-order Nang Panatag"]},
+    {t:["Piliin ang Package Mo"], l1:["Ang Pinakamainam Para sa Iyo"], l2:["Mas Malaki, Mas Makatipid"]},
+    {t:["Order Online"], l1:["Mag-order sa Ilang Minuto"], l2:["Simple at Malinaw na Checkout"]},
+    {t:["Tingnan ang mga Package"], l1:["Ikumpara ang Sukat at Presyo"], l2:["Piliin ang Tamang Opsyon"]},
+    {t:["Kunin ang {d}% Off"], l1:["Kunin ang Discount sa {p}","Kunin ang Discount Mo"], l2:["Habang May Stock Pa"]},
+    {t:["Sulit na Presyo: {pr}"], l1:["Bilis – Paubos na ang Alok"], l2:["Huling Oras ng Discount"]},
+    {t:["^Libreng Shipping Ngayon"], l1:["I-order ang {p} Ngayon","Mag-order Ka Na Ngayon"], l2:["^Sagot Namin ang Shipping"]},
+    {t:["Tipid {m} Agad"], l1:["Espesyal na Deal – Huwag Palampasin"], l2:["May Discounted na {us}"]}
+  ],
+  call:["Malaking {d}% Discount","{g}-Araw na Garantiya","Bili na sa {pr}","~Walang Risk na Pagbili","^Libreng Shipping","!Opisyal na Website","Flash Sale Ngayon","Kunin ang Discount Mo","Tipid {m} Ngayon","Ligtas na Checkout","Limitadong Alok","Exclusive Online Deal","Promo sa {c}","Mabilis na Online Order","Simpleng Online Checkout","Iba't Ibang Package","Malinaw na Delivery Info","{d}% Off Ngayon Lang","Tipid Hanggang {m}","^May Libreng Shipping","Sulit: {pr}/{ul}","Discount Ngayon Lang","Huling Oras ng Tipid"],
+  snipHeader:"Types",
+  snip:["!Opisyal na Website","Online Order","{d}% Discount","^Libreng Shipping","Tipid na {m}","{pr} Lang","{g}-Araw na Garantiya","Limitadong Alok","Promo sa {c}","{p} {t}","Ligtas na Checkout","Online Shop","Mga Package","Direktang Order"],
+  promo:["{p} {t}","!{p} Official","{p}","{p} Online","{p} Deal"],
+  kw:{
+    ex:["{p}","{p} {tl}","{p} price","{p} official website","{p} presyo","{p} review"],
+    ph:["saan makakabili ng {p}","{p} buy online","{p} official store","{p} discount","{p} {tl} review","order {p} online"],
+    br:["{p}","{p} {tl}","bili {p}"],
+    ex2:["{p} {c}","{p} magkano","{p} store","{p} original"],
+    ph2:["{p} {c}","{p} for sale","{p} online shop","{p} best price","{p} free shipping","{p} promo code","{p} paano gamitin","{p} effective ba","{p} results","{p} feedback","{p} legit ba","{p} saan mabibili","{p} cash on delivery","{p} official seller"],
+    br2:["{p} online","{p} review","{p} presyo","{p} {c}","order {p}"]
+  }
+},
+bg:{
+  types:{ecommerce:["",""],capsules:["Капсули","капсули"],gummies:["Желета","желета"],drops:["Капки","капки"],powder:["Прах","прах"],tablets:["Таблетки","таблетки"],tea:["Чай","чай"],cream:["Крем","крем"],spray:["Спрей","спрей"],oil:["Масло","масло"],patches:["Пластири","пластири"]},
+  units:{ecommerce:["Брой","Бройки"],capsules:["Флакон","Флакони"],gummies:["Флакон","Флакони"],drops:["Флакон","Флакони"],powder:["Кутия","Кутии"],tablets:["Флакон","Флакони"],tea:["Пакет","Пакети"],cream:["Бурканче","Бурканчета"],spray:["Флакон","Флакони"],oil:["Флакон","Флакони"],patches:["Кутия","Кутии"]},
+  hp:["!{p} [Официален сайт]","{p} с до {d}% отстъпка","{p} днес за {pr}","{p} само за {pr}","{p} – {LC}","{p} [До -{d}%]","!{p} официален магазин","{p} с {g} дни гаранция","~Опитайте {p} без риск","{p} [Оферта {pr}]","{p} – флаш промоция","{p} ексклузивна оферта","{p}: спестете {m}","Поръчайте {p} онлайн","{p} на специална цена","{p} [Ограничена оферта]","!Официален магазин {p}","Открийте {p} сега","{p} {t} в промоция","Купете {p} онлайн днес","{p} онлайн магазин","{p} – оферта на деня","Купете {p} с доверие","{p} – бърза поръчка","{p} {t} онлайн","Вижте офертата за {p}","!{p} – официален сайт","{p} днес с -{d}%","{p}: само {pr}/{u}","{p} – офертата изтича","Днес: {p} за {pr}","{p} на изгодна цена","Поръчайте {p} сега"],
+  hk:["Побързайте – ограничена оферта","Вземете отстъпката си сега","{g} дни гаранция за връщане","Спестете до {d}% днес","Най-добрата цена сега","Вземете го, преди да свърши","Купете сега за {pr}","Скоро изтича – не пропускайте","Спестете {m} от поръчката","^Безплатна доставка включена","Флаш оферта – изтича скоро","Намалена цена: сега {pr}","Ексклузивна онлайн оферта","Специална оферта {LC}","Сигурно онлайн плащане","Вашата отстъпка ви чака","~{g} дни без риск","Поръчайте днес и спестете","Не пропускайте тази цена","Възползвайте се от офертата","Поръчка с няколко клика","Вижте днешната оферта","Пазарувайте онлайн с доверие","^Безплатна доставка само днес","Спестете {m} – само днес","-{d}% – ограничена оферта","Само {pr}/{u} днес","^-{d}% + безплатна доставка","Последен шанс – {d}% отстъпка","Най-добра цена: {pr}/{u}","Само днес: {d}% отстъпка","Отстъпката изтича днес","{us} с отстъпка"],
+  short:{suf:["{c}","{d}%","{g} дни","Топ","Сега","Промо","Оферта","Магазин","Комплект","Ново","Днес","Онлайн","Цена","-{d}%","{pr}"], pre:["Купете","Поръчайте","Вижте"]},
+  desc:[
+    "{p} с {g} дни гаранция за връщане на парите. Побързайте, офертата изтича скоро.",
+    "Не чакайте! Вземете {p} само за {pr} и спестете до {d}% днес.",
+    "!{p} на официалния сайт само за {pr}. До -{d}% и {g} дни гаранция.",
+    "^Поръчайте {p} с безплатна доставка и до -{d}%. Опитайте без риск {g} дни.",
+    "{p} идва с {g} дни гаранция. Поръчайте сега и се възползвайте от цена {pr}.",
+    "~Опитайте {p} без риск. Гаранция за връщане на парите и {d}% отстъпка.",
+    "Спестете {m} от {p} днес. Сигурно плащане и {g} дни гаранция за връщане.",
+    "!Купете {p} на официалния сайт с {d}% отстъпка. Спестете {m} от поръчката днес.",
+    "Открийте {p} днес. Поръчайте онлайн за минути и вземете текущата оферта.",
+    "Поръчайте {p} онлайн за минути. Лесно плащане и ясна информация за доставка.",
+    "Вижте какво предлага {p} днес. Проверете актуалната цена, преди да поръчате.",
+    "Изберете своя пакет {p}. Завършете поръчката онлайн със сигурно плащане.",
+    "Търсите {p}? Сравнете пакетите, изберете и поръчайте с няколко клика.",
+    "!^Купете {p} на официалния сайт с {d}% отстъпка и безплатна доставка – само днес.",
+    "^Вземете {p} днес само за {pr}/{ul}. Спестете {m} с безплатна доставка.",
+    "{p} с -{d}% – само {pr}/{ul}. Офертата изтича скоро, не чакайте.",
+    "^Последни часове: {p} с -{d}%, безплатна доставка и {g} дни гаранция."
+  ],
+  sl:[
+    {t:["До {d}% отстъпка","-{d}% днес"], l1:["Ексклузивна онлайн отстъпка"], l2:["Побързайте, докато има"]},
+    {t:["Промоцията изтича скоро"], l1:["Специална цена за днес"], l2:["Оферта за ограничено време"]},
+    {t:["{g} дни гаранция"], l1:["Пълно връщане на парите"], l2:["Пазарувайте без риск"]},
+    {t:["^Безплатна доставка"], l1:["^Безплатна доставка на поръчката"], l2:["До вратата ви"]},
+    {t:["Сега само {pr}"], l1:["Флаш оферта – по-ниска цена"], l2:["Специална онлайн отстъпка"]},
+    {t:["!Официален сайт","{p} онлайн магазин"], l1:["!Поръчайте от официалния сайт","Поръчайте онлайн за минути"], l2:["Лесна и сигурна поръчка"]},
+    {t:["Спестете {m} днес"], l1:["Голяма икономия от поръчката"], l2:["Вземете ограничената оферта"]},
+    {t:["Сигурно плащане"], l1:["Безопасно пазаруване онлайн"], l2:["Плащайте сигурно онлайн"]},
+    {t:["~Опитайте без риск"], l1:["С гаранция за връщане на парите"], l2:["Поръчайте с доверие"]},
+    {t:["Изберете пакет"], l1:["Най-добрият вариант за вас"], l2:["По-голям пакет, повече икономия"]},
+    {t:["Поръчка онлайн"], l1:["Поръчайте за няколко минути"], l2:["Лесно и ясно плащане"]},
+    {t:["Вижте пакетите"], l1:["Сравнете размери и цени"], l2:["Изберете точния вариант"]},
+    {t:["{d}% отстъпка днес"], l1:["Вземете отстъпка за {p}","Вземете отстъпката си"], l2:["До изчерпване на количествата"]},
+    {t:["Най-добра цена: {pr}"], l1:["Побързайте – офертата изтича"], l2:["Последни часове с отстъпка"]},
+    {t:["^Безплатна доставка днес"], l1:["Поръчайте {p} сега","Поръчайте още сега"], l2:["^Доставката е от нас"]},
+    {t:["Спестете {m} веднага"], l1:["Специална оферта – не пропускайте"], l2:["{us} с отстъпка"]}
+  ],
+  call:["Голяма отстъпка {d}%","{g} дни гаранция","Купете сега за {pr}","~Покупка без риск","^Безплатна доставка","!Официален сайт","Флаш оферта днес","Вземете отстъпката","Спестете {m} днес","Сигурно плащане","Ограничена оферта","Ексклузивна онлайн оферта","Специална оферта {c}","Поръчка за минути","Лесно онлайн плащане","Пакети по избор","Ясни условия за доставка","-{d}% само днес","Спестете до {m}","^С безплатна доставка","Най-добра цена: {pr}","Отстъпка само днес","Последен шанс за отстъпка"],
+  snipHeader:"Types",
+  snip:["!Официален сайт","Онлайн поръчка","{d}% отстъпка","^Безплатна доставка","Спестявате {m}","Само {pr}","{g} дни гаранция","Ограничена оферта","Специална оферта {c}","{p} {t}","Сигурно плащане","Онлайн магазин","Избор на пакет","Директна поръчка"],
+  promo:["{p} {t}","!{p} официален","{p}","{p} онлайн","{p} оферта"],
+  kw:{
+    ex:["{p}","{p} {tl}","купи {p}","{p} официален сайт","{p} цена","{p} мнения"],
+    ph:["откъде да купя {p}","купи {p} онлайн","{p} официален сайт","{p} отстъпка","{p} {tl} мнения","поръчай {p} онлайн"],
+    br:["{p}","{p} {tl}","купи {p}"],
+    ex2:["{p} {c}","{p} цена в аптеки","{p} магазин","{p} оригинал"],
+    ph2:["{p} {c}","{p} продава","{p} онлайн магазин","{p} най-добра цена","{p} безплатна доставка","{p} код за отстъпка","{p} начин на употреба","{p} действа ли","{p} резултати","{p} отзиви","{p} форум","{p} купи онлайн","{p} къде се продава","{p} официален магазин"],
+    br2:["{p} онлайн","{p} отзиви","{p} цена","{p} {c}","поръчай {p}"]
+  }
 }
 };
 
@@ -1511,7 +2353,21 @@ const STOP = new Set(("a an the and or for with to on of in at by your you our i
   "og til et " +
   "ja " +
   "på med av en er " +
-  "של את עם על").split(" "));
+  "של את עם על " +
+  "i w z ze we na do dla od po o a że to się nie jak za przez lub oraz ale twój twoja twoje swój swoją swoje ten ta te tym " +
+  "i u na za od do sa s po iz o a ali ili da je su se vaš vaša vaše vam vas ti te ne uz bez kod pre ste svoj svoju " +
+  "i u na za od do sa s po iz o a ali ili da je su se vaš vaša vaše vam vas ti te ne uz bez kod prije ste svoj svoju " +
+  "a az egy és vagy de is hogy meg nem ön önnek az mint se " +
+  "in ali za z s v na pri do od po iz o k h je so se si vi vaš vaša vaše naš ta to ki da še že " +
+  "a i v vo z zo s so na do pre od po o k ku u za že to je ako alebo ale váš vaša vás vám si " +
+  "ο η το οι τα του της των τον την με σε για και ή από στο στη στην στα στον σας μας να θα που αυτό " +
+  "i u na za od do sa s po iz o a ali ili da je su se vaš vaša vaše vam vas ti te ne uz bez kod prije ste svoj svoju " +
+  "a i v ve z ze s se na do pro od po o k ke u za že to je jak nebo ale váš vaše vás vám si " +
+  "ir ar bei su be už iš į per prie po nuo iki apie tik jūsų jūs mūsų tai kad kol jau " +
+  "și sau de la cu în pe din pentru al ale a un o cel cea te ta tău să nu " +
+  "ve ile için bir bu da de mi mu çok en daha şu o siz sizin her ya veya ama gibi hemen " +
+  "ang ng sa na at mga ay si ni ko mo ka ito iyan para may lang din rin po kung nang " +
+  "и или с за на в от по до във със към да не се ви ваш вашата вашия ").split(" ").filter(Boolean));
 
 /* ---------- Motor ---------- */
 const $ = id => document.getElementById(id);
@@ -1617,7 +2473,7 @@ function shuffle(arr, seed){
      https://support.google.com/adspolicy/answer/6084196
    - inserção de local: 1 por título, até 2 por descrição, e ao menos 3 títulos sem ela
      https://support.google.com/google-ads/answer/9773001 */
-const CAPS_OK = new Set(["US","UK","NZ","SA","CA","AU","IE","BR","PT","ES","MX","CO","FR","DE","AT","CH","IT","NL","BE","SE","DK","FI","USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS","SSL","ASAP","IVA"]);
+const CAPS_OK = new Set(["US","UK","NZ","SA","CA","AU","IE","BR","PT","ES","MX","CO","FR","DE","AT","CH","IT","NL","BE","SE","DK","FI","USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS","SSL","ASAP","IVA","PLN","RSD","BAM","HUF","CZK","RON","TRY","PHP","BIH","DPH","ÁFA","PDV","KDV","TVA","ΦΠΑ"]);
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}]/u;
 
 function policyIssues(s, kind, productTokens){
@@ -2117,6 +2973,7 @@ $("form").addEventListener("input", e => {
     book.fields = readSheetFields(); saveSheet();
     return;
   }
+  if(e.target.matches(".msel-q")) return;   // busca de país só filtra a lista
   if(e.target.matches("[data-country-cb]") && e.target.closest("#f-country-box")){
     const before = $("f-country").value.split(",")[0], sel = pickCountry(e.target);
     // idioma e moeda seguem o primeiro país; com mundo, ficam como estão
@@ -3213,7 +4070,7 @@ $("btn-sheet-add").addEventListener("click", sheetAdd);
    Aparecem ao clicar para digitar (e ao passar o mouse): o que colocar em cada campo. */
 const TIPS = {
   "f-product":"Nome do produto como deve aparecer no anúncio, por exemplo <code>ResQVac</code>. Ele entra em 10 títulos; nomes curtos cabem em mais modelos.",
-  "f-country":"Países onde a campanha vai rodar. Marque um ou vários, ou <b>Mundo</b> para todos os países. O primeiro marcado preenche o idioma e a moeda. Com mais de um país (ou Mundo), os textos não citam o nome do país; ligue a <b>inserção de local</b> para o Google pôr o país de quem vê.",
+  "f-country":"Países onde a campanha vai rodar. Digite o nome na busca (Enter marca o primeiro da lista) ou marque um ou vários, ou <b>Mundo</b> para todos os países. O primeiro marcado preenche o idioma e a moeda. Com mais de um país (ou Mundo), os textos não citam o nome do país; ligue a <b>inserção de local</b> para o Google pôr o país de quem vê.",
   "f-currency":"Moeda dos preços e descontos em valor. Muda sozinha com o país, mas dá para trocar.",
   "f-price":"Preço de venda, só o número: <code>24.99</code> ou <code>24,99</code>. Vazio, os textos com preço não aparecem.",
   "f-guarantee":"Dias de garantia de reembolso, por exemplo <code>30</code>. Vazio, não aparece texto de garantia nem de \"sem risco\".",

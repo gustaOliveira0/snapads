@@ -87,7 +87,7 @@ setInterval(() => { const t = Date.now(); for(const [k, v] of hits){ if(!v.some(
 
 /* ---------- Validação ---------- */
 const BIDS = ["Maximize clicks", "Maximize Conversions", "Target CPA", "Maximize conversion value", "Target ROAS", "Manual CPC"];
-const LANGS = ["en","pt","es","fr","de","it","nl","sv","da","fi","no","ja","zh_TW","iw"];
+const LANGS = ["en","pt","es","fr","de","it","nl","sv","da","fi","no","ja","zh_TW","iw","pl","sr","bs","hu","sl","sk","el","hr","cs","lt","ro","tr","tl","bg"];
 // cabeçalho "Tipos" do snippet estruturado, no idioma do anúncio (lista oficial do Google)
 const SNIP_HEADERS = ["Types","Tipos","Typen","Tipi","Typer","Tyypit","タイプ","類型","סוגים"];
 const MATCH = ["BROAD","PHRASE","EXACT"];
@@ -145,7 +145,8 @@ function cleanItem(it){
   if(it.create){
     const c = it.create;
     if(!BIDS.includes(c.bid)) throw new Error("Lances: opção inválida.");
-    if(c.lang !== "all" && !LANGS.includes(c.lang)) throw new Error("Idioma inválido.");   // "all" = todos os idiomas
+    // "all" = todos os idiomas; bósnio não é idioma de segmentação no Google Ads
+    if(c.lang !== "all" && (!LANGS.includes(c.lang) || c.lang === "bs")) throw new Error("Idioma inválido.");
     // "US", vários "US,UK" ou "WW" = mundo todo
     if(!/^(WW|[A-Z]{2}(,[A-Z]{2}){0,49})$/.test(c.country || "")) throw new Error("País inválido.");
     out.create = {budget: num(c.budget, 0.01, 1e6, "Orçamento"), bid: c.bid, lang: c.lang, country: c.country,
