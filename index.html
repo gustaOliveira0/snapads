@@ -1519,13 +1519,22 @@ const LIMITS = {h:30, d:90, slt:25, sll:35, call:25, snip:25, promo:20};
 const LOC_COUNTRY = "{LOCATION(Country)}", LOC_STATE = "{LOCATION(State)}";
 let LOC_TAG = "US";
 
-// Tamanho que o Google conta: {LOCATION(...)} vira uma estimativa do valor real.
+// Tamanho que o Google conta: {LOCATION(...)} vira o pior caso do valor real, para o título
+// nunca passar do limite. O Google pode inserir o nome em inglês ("United States", não "US"),
+// então vale o maior entre a sigla e o nome de cada país escolhido. Mundo: qualquer país
+// ("Central African Republic", 24). Estado/cidade: nomes como "North Rhine-Westphalia" (22).
 // Chinês, japonês e coreano são "largura dupla": cada caractere conta 2
 const WIDE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303F\uFF01-\uFF60\uFFE0-\uFFE6]/u;
+const LOC_WORLD_LEN = 24, LOC_STATE_LEN = 22;
+let LOC_LEN = 13;
+function rawLen(s){ let n = 0; for(const ch of s) n += WIDE.test(ch) ? 2 : 1; return n; }
+function locLen(country){
+  if(country.world) return LOC_WORLD_LEN;
+  return country.ids.map(id => COUNTRIES.find(c => c.id === id)).filter(Boolean)
+    .reduce((n, c) => Math.max(n, rawLen(c.tag), rawLen(c.geo)), 0) || LOC_WORLD_LEN;
+}
 function effLen(s){
-  let n = 0;
-  for(const ch of s.replace(/\{LOCATION\(Country\)\}/g, LOC_TAG).replace(/\{LOCATION\((State|City)\)\}/g, "x".repeat(12))) n += WIDE.test(ch) ? 2 : 1;
-  return n;
+  return rawLen(s.replace(/\{LOCATION\(Country\)\}/g, "x".repeat(LOC_LEN)).replace(/\{LOCATION\((State|City)\)\}/g, "x".repeat(LOC_STATE_LEN)));
 }
 const isEst = s => s.includes("{LOCATION(");
 
@@ -1711,13 +1720,36 @@ function keywordSet(dict, v){
 function shortTemplates(dict){
   return dict.short.suf.map(x => "{p} " + x).concat(dict.short.pre.map(x => x + " {p}"), ["{p}"]);
 }
+// Cada modelo de descrição tem duas frases. Aqui elas viram peças soltas e são juntadas de duas em duas
+// (de modelos diferentes) até caber nos 90; primeiro as que citam o produto, depois as sem ele,
+// e por último cada frase sozinha. Assim sempre sai descrição, por maior que seja o nome.
+function shortDescs(dict, v, taken, seed){
+  const ptk = new Set(tokens(v.p, new Set()));
+  const parts = [];
+  dict.desc.forEach((tpl, k) => {
+    const s = fill(tpl, v, null);
+    if(s) for(const x of s.split(/(?<=[.!?])\s+|(?<=[。！？])/)) if(x.trim()) parts.push({s:x.trim(), k, p:x.includes(v.p), w:new Set(tokens(x, ptk))});
+  });
+  const join = (a, b) => /[。！？]$/.test(a) ? a + b : a + " " + b;
+  const ok = s => effLen(s) <= LIMITS.d && !policyIssues(s, "description", ptk).length;
+  const pairs = [];
+  for(const a of parts) for(const b of parts) if(a.k !== b.k && !(a.p && b.p) && ![...a.w].some(w => b.w.has(w))){   // sem repetir palavra entre as duas
+    const s = join(a.s, b.s);
+    if(ok(s)) pairs.push({s, p:a.p || b.p});
+  }
+  const seen = new Set(taken.map(s => s.toLowerCase()));
+  const cands = shuffle(pairs.filter(x => x.p), seed).concat(shuffle(pairs.filter(x => !x.p), seed))
+    .map(x => x.s).concat(parts.map(x => x.s).filter(ok))
+    .filter(s => !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase()));
+  return selectDiverse(cands, 4, v);
+}
 function generate(f, seed){
   const dict = L[f.lang];
   const country = countrySel(f.country, f.lang);
   let [t, tl] = dict.types[f.type] || ["",""];
   const product = f.product.trim() || "Product";
   if(t && product.toLowerCase().includes(t.toLowerCase())){ t = ""; tl = ""; }
-  LOC_TAG = country.locTag;
+  LOC_TAG = country.locTag; LOC_LEN = locLen(country);
   const units = dict.units[f.type] || dict.units.ecommerce;
   const v = {
     p: product, t, tl, c: country.tag,
@@ -1753,6 +1785,8 @@ function generate(f, seed){
   const headlines = A.concat(B);
 
   const descs = selectDiverse(shuffle(fits(dict.desc, LIMITS.d, v, null, "description"), sd(3)), 4, v);
+  // nome de produto longo não cabe nos modelos inteiros: completa as 4 com frases dos modelos recombinadas
+  if(descs.length < 4) descs.push(...shortDescs(dict, v, descs, sd(13)).slice(0, 4 - descs.length));
 
   const kw = keywordSet(dict, v);
 
@@ -2263,7 +2297,7 @@ function sheetAdd(){
   const headlines = sheetHeadlines().map(val);
   const descs = m.descs.map((_,i) => val("o-d-"+i)).filter(Boolean);
   if(headlines.length < 3 || descs.length < 2) return stop("O anúncio precisa de pelo menos 3 títulos e 2 descrições.");
-  const long = headlines.map(t => [t, LIMITS.h]).concat(descs.map(t => [t, LIMITS.d])).find(([t,l]) => !isEst(t) && effLen(t) > l);
+  const long = headlines.map(t => [t, LIMITS.h]).concat(descs.map(t => [t, LIMITS.d])).find(([t,l]) => effLen(t) > l);
   if(long) return stop(`Passou do limite: "${long[0]}"`);
 
   const item = {
@@ -2385,6 +2419,7 @@ function openEdit(p, index){
   const i = p.items[index];
   editing = {p, index};
   const c = i.create || {}, country = itemCountry(i) || "US", pr = i.promo || {};
+  LOC_LEN = locLen(countrySel(country));   // contadores e validação com o país deste anúncio
   const kw = (i.keywords || []).map(k => k.match === "EXACT" ? `[${k.text}]` : k.match === "PHRASE" ? `"${k.text}"` : k.text).join("\n");
   $("edit-title").textContent = `Editar anúncio · ${i.campaign}`;
   $("edit-body").innerHTML = `
@@ -2453,7 +2488,7 @@ function saveEdit(){
   if(!v("e-campaign")) errs.push("A campanha precisa de um nome.");
   if(!v("e-adgroup")) errs.push("O grupo de anúncios precisa de um nome.");
   if(!/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(v("e-url"))) errs.push("A URL final precisa começar com https:// e ter um domínio.");
-  const long = (arr, lim, what) => arr.forEach(t => { if(!isEst(t) && effLen(t) > lim) errs.push(`${what} com mais de ${lim} caracteres: "${t}"`); });
+  const long = (arr, lim, what) => arr.forEach(t => { if(effLen(t) > lim) errs.push(`${what} com mais de ${lim} caracteres: "${t}"`); });
   const headlines = Array.from({length:15}, (_, k) => v("e-h-" + k)).filter(Boolean);
   const descs = Array.from({length:4}, (_, k) => v("e-d-" + k)).filter(Boolean);
   if(headlines.length < 3) errs.push("O anúncio precisa de pelo menos 3 títulos.");
