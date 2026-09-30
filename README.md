@@ -1,6 +1,6 @@
 # SnapADS
 
-Gerador de anúncios de pesquisa (RSA) para o Google Ads. Você preenche os dados do produto e ele devolve palavras-chave, títulos, descrições, sitelinks, callouts, snippets estruturados e extensões de promoção, cada linha já dentro do limite de caracteres e com botão de copiar.
+Gerador de anúncios de pesquisa (RSA) para o Google Ads. Você preenche os dados do produto e ele devolve títulos, descrições, sitelinks, callouts, snippets estruturados e extensões de promoção, cada linha já dentro do limite de caracteres e com botão de copiar.
 
 É um arquivo HTML único, sem backend e sem dependências. Abrir `index.html` no navegador já funciona, inclusive offline.
 
@@ -8,7 +8,6 @@ Gerador de anúncios de pesquisa (RSA) para o Google Ads. Você preenche os dado
 
 | Seção | Quantidade | Limite |
 | --- | --- | --- |
-| Palavras-chave | 13 a 15 recomendadas + ~23 de reserva | 80 caracteres e 10 palavras |
 | Títulos com o nome do produto | 10 | 30 caracteres |
 | Títulos sem o nome do produto | 15 | 30 caracteres |
 | Descrições | 4 | 90 caracteres |
@@ -27,7 +26,6 @@ A geração é por modelos de texto, um conjunto por idioma, guardados no objeto
 - `{LC}` país e `{LS}` estado viram `{LOCATION(Country)}` e `{LOCATION(State)}` quando a inserção de local está ligada
 - prefixo `!` marca o modelo que usa "site oficial" (há uma caixa para desligar)
 - prefixo `^` marca o modelo que só aparece com frete grátis
-- `kw` guarda os modelos de palavra-chave: `ex`/`ph`/`br` são o núcleo recomendado (exata, frase, ampla) e `ex2`/`ph2`/`br2`, o banco de reserva
 
 Modelos sem dado preenchido ou acima do limite de caracteres são descartados antes da seleção.
 
@@ -38,23 +36,6 @@ Cada idioma tem modelos que não dependem de desconto, preço ou garantia, entã
 **Nova variação** embaralha todas as seções de uma vez: títulos, descrições, sitelinks, callouts, snippets e promoção. Cada seção usa uma semente derivada do contador de variação, então um clique troca todo o conjunto.
 
 Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, sueco, dinamarquês, finlandês, norueguês, japonês, chinês tradicional e hebraico (as chaves são os códigos de idioma do Google Ads: `no`, `ja`, `zh_TW`, `iw`). Mercados: 26 países, com a moeda e o idioma preenchidos automaticamente; dá para marcar vários ou **Mundo**. Em japonês e chinês cada caractere conta 2 no limite, como no Google Ads (um título de 30 cabe uns 15 caracteres).
-
-## Palavras-chave
-
-A primeira seção do resultado, antes dos títulos, é a de palavras-chave, montada a partir do nome do produto, do tipo e do país, já na notação do Google Ads: `[assim]` é exata, `"assim"` é frase, e sem sinal é ampla ([correspondências](https://support.google.com/google-ads/answer/7478529)). Cada uma respeita o limite do Google: 80 caracteres e 10 palavras.
-
-Ela vem em duas partes:
-
-- **Recomendadas** (barra laranja): de 13 a 15, na intenção que mais converte — a marca exata, "comprar", "preço", "site oficial", "avaliações" e as variantes em frase. É esse núcleo que preenche o campo **Palavras-chave** da planilha.
-- **Banco de reserva**: mais umas 23, com país, cupom, frete, "vale a pena", "como usar", "melhor preço" e afins, para trocar uma ou outra ou abrir um segundo grupo de anúncios.
-
-O tamanho do núcleo segue a recomendação atual para a Pesquisa: grupo de anúncios com **um tema só e de 5 a 15 palavras-chave**, porque grupo inchado dilui a relevância e grupo picado demais tira do Smart Bidding o volume de que ele precisa. O resto vira grupo novo em vez de entrar neste.
-
-Cada linha é editável e o rótulo à direita mostra a correspondência que o texto tem naquele momento: apagar os colchetes muda de exata para ampla na hora. **Usar as recomendadas**, no cabeçalho da seção, joga o núcleo no campo da planilha; se você escrever as suas lá, o SnapADS não mexe mais. Diferente das outras seções, **Nova variação** não muda as palavras-chave: elas dependem do produto, não do sorteio.
-
-A caixa **Usar termos site oficial** não muda essa seção: ela vale para o texto do anúncio, e palavra-chave é o que a pessoa digita na busca, não o que o anúncio diz. "site oficial" é uma das buscas que mais convertem, então continua na lista.
-
-Palavras-chave só vão no envio direto ao Google Ads — não existe CSV de palavra-chave no upload manual.
 
 ## Planilha para o Google Ads
 
