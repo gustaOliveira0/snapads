@@ -26,7 +26,7 @@ var SNAPADS = {
   key: '__SNAPADS_KEY__'
 };
 // o servidor só entrega envios a partir desta versão (SCRIPT_MIN em server/fila.mjs)
-var VERSAO = 8;
+var VERSAO = 9;
 
 // o upload em massa do Google processa cada arquivo em segundo plano e o Script não tem como
 // perguntar o status dele. Então, depois das campanhas e dos grupos, o script consulta a conta
@@ -326,6 +326,10 @@ function create(item){
     // um critério por país; "WW" (mundo) fica sem critério, e a campanha vale para todos os países
     if(c.country !== 'WW') c.country.split(',').forEach(function(pais){
       ops.push({campaignCriterionOperation:{create:{campaign:campaign, location:{geoTargetConstant:geoTarget(pais)}}}});
+    });
+    // países excluídos: critério de local negativo (Locais › Excluir)
+    if(c.exclude) c.exclude.split(',').forEach(function(pais){
+      ops.push({campaignCriterionOperation:{create:{campaign:campaign, negative:true, location:{geoTargetConstant:geoTarget(pais)}}}});
     });
     // sem critério de idioma a campanha vale para todos os idiomas
     if(c.lang && c.lang !== 'all')

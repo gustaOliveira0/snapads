@@ -40,7 +40,7 @@ const MAX_JOBS = 2000, MAX_SHEETS = 300, MAX_SHEET_ITEMS = 500, MAX_ACCOUNTS = 5
 const HOUR = 3600e3, DAY = 24 * HOUR;
 // versão mínima do script da MCC; suba junto com VERSAO em google-ads/snapads-google-ads.js
 // sempre que o script precisar entender algo novo que o app manda
-const SCRIPT_MIN = 8;
+const SCRIPT_MIN = 9;
 const SESSION_SHORT = 12 * HOUR, SESSION_LONG = 30 * DAY;
 
 /* ---------- Dados ---------- */
@@ -149,7 +149,11 @@ function cleanItem(it){
     if(c.lang !== "all" && (!LANGS.includes(c.lang) || c.lang === "bs")) throw new Error("Idioma inválido.");
     // "US", vários "US,UK" ou "WW" = mundo todo
     if(!/^(WW|[A-Z]{2}(,[A-Z]{2}){0,49})$/.test(c.country || "")) throw new Error("País inválido.");
-    out.create = {budget: num(c.budget, 0.01, 1e6, "Orçamento"), bid: c.bid, lang: c.lang, country: c.country,
+    // países excluídos (exclusão de local do Google Ads): vazio ou "AR,BR", nunca um país incluído
+    const exclude = String(c.exclude || "");
+    if(!/^([A-Z]{2}(,[A-Z]{2}){0,199})?$/.test(exclude)) throw new Error("Países excluídos: valor inválido.");
+    if(exclude && exclude.split(",").some(x => c.country.split(",").includes(x))) throw new Error("Um país não pode ser incluído e excluído ao mesmo tempo.");
+    out.create = {budget: num(c.budget, 0.01, 1e6, "Orçamento"), bid: c.bid, lang: c.lang, country: c.country, exclude,
       cpc: c.cpc === "" || c.cpc == null ? null : num(c.cpc, 0.01, 1e4, "CPC máximo"),
       cpa: c.bid === "Target CPA" ? num(c.cpa, 0.01, 1e6, "CPA desejado") : null,
       roas: c.bid === "Target ROAS" ? num(c.roas, 1, 1e6, "ROAS desejado (%)") : null,
@@ -158,7 +162,7 @@ function cleanItem(it){
   return out;
 }
 // envio da planilha pronta: o app monta os CSVs e o script aplica no upload em massa da conta
-const FILE_SLUGS = ["campanhas","localizacao","grupos","anuncios","sitelinks","callouts","snippets"];
+const FILE_SLUGS = ["campanhas","localizacao","exclusoes","grupos","anuncios","sitelinks","callouts","snippets"];
 function cleanUpload(it){
   const account = str(it.account, 12, "Conta", {min:1}).replace(/-/g, "");
   if(!/^\d{10}$/.test(account)) throw new Error("Conta: use o ID de 10 dígitos, como 123-456-7890.");
