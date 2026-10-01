@@ -197,18 +197,11 @@ input[type=text],input[type=number],input[type=password],input[type=search],sele
 .check input{width:18px;height:18px;accent-color:var(--accent)}
 .hint{font-size:12px;color:var(--muted);grid-column:1/-1;margin:0}
 .acc-row{display:flex;gap:6px}
-.msel{position:relative}
-.msel summary{list-style:none;cursor:pointer;font-size:14px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:8px 28px 8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
-.msel summary::-webkit-details-marker{display:none}
-.msel summary::after{content:"▾";position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px}
-.field.key .msel summary{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--surface)}
-.msel-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:280px;overflow:auto;padding:4px}
-.msel-list label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:14px;font-weight:400;color:var(--ink);cursor:pointer}
-.msel-list label:hover{background:var(--sunk)}
-.msel-list label.world{border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-bottom:4px;font-weight:600}
-.msel-list input{width:16px;height:16px;accent-color:var(--accent);flex:none}
-.msel-list input.msel-q{position:sticky;top:0;z-index:1;width:100%;height:auto;margin-bottom:4px;background:var(--surface)}
-.msel-none{padding:6px 8px;font-size:13px;color:var(--muted)}
+.ctags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ctags:empty{display:none}
+.ctag{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1;background:var(--accent-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:999px;padding:4px 4px 4px 10px}
+.ctag-x{display:inline-grid;place-items:center;width:16px;height:16px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:13px;line-height:1;cursor:pointer}
+.ctag-x:hover,.ctag-x:focus-visible{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}
 .acc-row .btn{flex:none;width:38px;padding:0;font-size:18px;line-height:1}
 
 .results{display:flex;flex-direction:column;gap:18px;min-width:0}
@@ -317,7 +310,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
       <fieldset>
         <legend><span class="dot"></span>Campanha</legend>
         <div class="field full key"><label for="f-product">Nome do produto</label><input type="text" id="f-product"></div>
-        <div class="field full key"><label for="f-country-sum">País da campanha <small>(um ou vários)</small></label><div id="f-country-box"></div></div>
+        <div class="field full key"><label for="f-country-sel">País da campanha <small>(um ou vários)</small></label><div id="f-country-box"></div></div>
         <div class="field key"><label for="f-currency">Moeda</label><select id="f-currency"></select></div>
         <div class="field key"><label for="f-price">Preço</label><input type="text" id="f-price" inputmode="decimal" placeholder="24.99"></div>
         <div class="field key"><label for="f-guarantee">Garantia (dias)</label><input type="number" id="f-guarantee" min="0" placeholder="30"></div>
@@ -768,71 +761,51 @@ function countrySel(value, lang){
     locale: base.locale, cur: base.cur, lang: base.lang,
     geo: list.map(c => c.geo)};
 }
-// caixa de seleção com "Mundo" + países; o valor fica no campo escondido <id>: "US,UK" ou "WW".
-// No topo, uma busca: digitar o nome filtra a lista e Enter marca o primeiro país encontrado
+// País: um select para adicionar ("Mundo" ou um país) e, embaixo, uma tag por país escolhido, com × para tirar.
+// O valor fica no campo escondido <id>: "US,UK" ou "WW". Nunca fica vazio: a última tag não tem ×
+const COUNTRY_OPTS = COUNTRIES.slice().sort((a, b) => a.name.localeCompare(b.name, "pt"));
 function countryPicker(id, value){
-  const sel = countrySel(value), on = c => sel.world ? c === WORLD : sel.ids.includes(c);
-  return `<details class="msel" data-msel="${id}"><summary id="${id}-sum" tabindex="0">${esc(sel.name)}</summary><div class="msel-list">
-    <input type="search" class="msel-q" placeholder="Digite o país…" aria-label="Buscar país" autocomplete="off">
-    <label class="world"><input type="checkbox" id="${id}-cb-${WORLD}" value="${WORLD}" data-country-cb ${on(WORLD) ? "checked" : ""}>Mundo (todos os países)</label>
-    ${COUNTRIES.map(c => `<label data-find="${esc(findKey([c.name, c.id, c.tag, c.geo, c.id === "UK" ? "GB" : ""].join(" ")))}"><input type="checkbox" id="${id}-cb-${c.id}" value="${c.id}" data-country-cb ${on(c.id) ? "checked" : ""}>${esc(c.name)}</label>`).join("")}
-    <div class="msel-none" hidden>Nenhum país com esse nome.</div>
-  </div></details><input type="hidden" id="${id}" value="${esc(sel.id)}">`;
+  return `<div data-csel="${id}"><select id="${id}-sel" aria-label="Adicionar país"></select>
+    <div class="ctags" id="${id}-tags"></div><input type="hidden" id="${id}" data-country></div>`;
 }
-// Mundo exclui os países e vice-versa; nunca fica vazio
-function pickCountry(cb){
-  const box = cb.closest("[data-msel]"), cbs = [...box.querySelectorAll("[data-country-cb]")];
-  if(cb.value === WORLD && cb.checked) cbs.forEach(x => x.checked = x === cb);
-  else if(cb.checked) cbs.forEach(x => { if(x.value === WORLD) x.checked = false; });
-  if(!cbs.some(x => x.checked)) cb.checked = true;
-  const sel = countrySel(cbs.filter(x => x.checked).map(x => x.value).join(","));
-  $(box.dataset.msel).value = sel.id;
-  box.querySelector("summary").textContent = sel.name;
+// grava o valor e redesenha select e tags; o primeiro país (data-prev guarda o anterior) define idioma e moeda
+function setCountries(id, value){
+  const hidden = $(id), sel = countrySel(value);
+  hidden.dataset.prev = hidden.value.split(",")[0];
+  hidden.value = sel.id;
+  const on = c => sel.world ? c === WORLD : sel.ids.includes(c);
+  $(id + "-sel").innerHTML = `<option value="">${sel.world || sel.ids.length ? "Adicionar outro país…" : "Escolha o país…"}</option>` +
+    `<option value="${WORLD}" ${on(WORLD) ? "disabled" : ""}>Mundo (todos os países)</option>` +
+    COUNTRY_OPTS.map(c => `<option value="${c.id}" ${on(c.id) ? "disabled" : ""}>${esc(c.name)}</option>`).join("");
+  const tags = sel.world ? [[WORLD, "Mundo (todos os países)"]] : sel.ids.map(c => [c, COUNTRIES.find(x => x.id === c).name]);
+  $(id + "-tags").innerHTML = tags.map(([c, name]) => `<span class="ctag">${esc(name)}${tags.length > 1
+    ? `<button type="button" class="ctag-x" data-country-x="${c}" aria-label="Tirar ${esc(name)}" title="Tirar">×</button>` : ""}</span>`).join("");
   return sel;
 }
-document.addEventListener("click", e => {
-  // clicar fora fecha a lista
-  document.querySelectorAll("details.msel[open]").forEach(d => { if(!d.contains(e.target)) d.open = false; });
-});
-// busca sem acento nem maiúscula, pelo nome em português, sigla, nome local ou em inglês
-const findKey = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-function filterCountries(q){
-  const box = q.closest("[data-msel]"), k = findKey(q.value.trim());
-  const labels = [...box.querySelectorAll("label[data-find], label.world")];
-  labels.forEach(l => l.hidden = !!k && !findKey(l.textContent + " " + (l.dataset.find || "")).includes(k));
-  box.querySelector(".msel-none").hidden = labels.some(l => !l.hidden);
+// avisa o formulário ("input") e o editor ("change") pelo campo escondido
+function countryChanged(id, value){
+  setCountries(id, value);
+  for(const t of ["input", "change"]) $(id).dispatchEvent(new Event(t, {bubbles:true}));
 }
-document.addEventListener("input", e => { if(e.target.matches(".msel-q")) filterCountries(e.target); });
-document.addEventListener("keydown", e => {
-  const q = e.target.closest && e.target.closest(".msel-q");
-  if(q && e.key === "Enter"){
-    e.preventDefault();
-    const box = q.closest("[data-msel]");
-    const first = [...box.querySelectorAll("label:not([hidden]) [data-country-cb]")][0];
-    if(q.value.trim() && first){
-      first.checked = !first.checked;
-      // o formulário escuta "input" e o editor "change"
-      first.dispatchEvent(new Event("input", {bubbles:true})); first.dispatchEvent(new Event("change", {bubbles:true}));
-      q.value = ""; filterCountries(q);
-    }
-  }
-  if(q && e.key === "Escape"){ q.closest("details").open = false; q.closest("details").querySelector("summary").focus(); }
-  // começar a digitar com a caixa fechada abre a lista já na busca
-  const sum = e.target.closest && e.target.closest(".msel summary");
-  if(sum && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey){
-    e.preventDefault();
-    const d = sum.parentElement; d.open = true;
-    const box = d.querySelector(".msel-q"); box.value = e.key; box.focus(); filterCountries(box);
-  }
-});
-// abrir a lista põe o cursor na busca
-document.addEventListener("toggle", e => {
-  const d = e.target;
-  if(!d.matches || !d.matches("details.msel")) return;
-  const q = d.querySelector(".msel-q");
-  if(d.open) setTimeout(() => { if(document.activeElement !== q) q.focus(); }, 0);
-  else if(q.value){ q.value = ""; filterCountries(q); }
+// Mundo substitui os países e vice-versa
+document.addEventListener("change", e => {
+  const box = e.target.matches && e.target.matches("[data-csel] select") && e.target.closest("[data-csel]");
+  if(!box) return;
+  e.stopPropagation();
+  const id = box.dataset.csel, pick = e.target.value, cur = $(id).value.split(",").filter(c => c && c !== WORLD);
+  if(pick) countryChanged(id, pick === WORLD ? WORLD : cur.concat(pick).join(","));
+  const s = $(id + "-sel");
+  if(s) s.focus();   // dá para adicionar o próximo direto pelo teclado
 }, true);
+document.addEventListener("input", e => { if(e.target.matches && e.target.matches("[data-csel] select")) e.stopPropagation(); }, true);
+document.addEventListener("click", e => {
+  const x = e.target.closest && e.target.closest("[data-country-x]");
+  if(!x) return;
+  const id = x.closest("[data-csel]").dataset.csel;
+  countryChanged(id, $(id).value.split(",").filter(c => c !== x.dataset.countryX).join(","));
+  const s = $(id + "-sel");
+  if(s) s.focus();
+});
 // as de sempre primeiro, depois as dos países da biblioteca nativa
 const CURRENCIES = [...new Set(["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS","PLN","RSD","BAM","HUF","CZK","RON","TRY","PHP"]
   .concat(COUNTRIES.map(c => c.cur)))];
@@ -2701,7 +2674,7 @@ let seed = 0;
 
 function esc(s){ return String(s ?? "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
 function opt(sel, pairs){ sel.innerHTML = pairs.map(([v,t]) => `<option value="${v}">${esc(t)}</option>`).join(""); }
-$("f-country-box").innerHTML = countryPicker("f-country", "US");
+$("f-country-box").innerHTML = countryPicker("f-country"); setCountries("f-country", "US");
 opt($("f-currency"), CURRENCIES.map(c => [c,c]));
 opt($("f-lang"), Object.entries(LANGS));
 opt($("s-bid"), BIDS);
@@ -2722,7 +2695,7 @@ function readRaw(){
     official:$("f-official").checked, loc:$("f-loc").checked};
 }
 function writeRaw(r){
-  $("f-product").value = r.product; $("f-country-box").innerHTML = countryPicker("f-country", r.country); $("f-currency").value = r.currency;
+  $("f-product").value = r.product; setCountries("f-country", r.country); $("f-currency").value = r.currency;
   $("f-price").value = r.price; $("f-guarantee").value = r.guarantee; $("f-shipping").value = r.shipping;
   $("f-discount").value = r.discount; $("f-money").value = r.money; $("f-type").value = r.type;
   $("f-lang").value = r.lang; $("f-sitelinks").value = r.sitelinks;
@@ -2934,11 +2907,10 @@ $("form").addEventListener("input", e => {
     book.fields = readSheetFields(); saveSheet();
     return;
   }
-  if(e.target.matches(".msel-q")) return;   // busca de país só filtra a lista
-  if(e.target.matches("[data-country-cb]") && e.target.closest("#f-country-box")){
-    const before = $("f-country").value.split(",")[0], sel = pickCountry(e.target);
+  if(e.target.id === "f-country"){
+    const sel = countrySel(e.target.value);
     // idioma e moeda seguem o primeiro país; com mundo, ficam como estão
-    if(!sel.world && sel.ids[0] !== before){ $("f-lang").value = sel.lang; $("f-currency").value = sel.cur; }
+    if(!sel.world && sel.ids[0] !== e.target.dataset.prev){ $("f-lang").value = sel.lang; $("f-currency").value = sel.cur; }
   }
   seed = 0;
   render();
@@ -3243,7 +3215,7 @@ function openEdit(p, index){
       ${efield("e-cpc", "CPC máximo (CPC manual)", c.cpc != null ? String(c.cpc) : "")}
       ${efield("e-cpa", "CPA desejado", c.cpa != null ? String(c.cpa) : "")}
       ${efield("e-roas", "ROAS desejado (%)", c.roas != null ? String(c.roas) : "")}
-      <div class="efield"><label for="e-country-sum">Países</label>${countryPicker("e-country", country)}</div>
+      <div class="efield"><label for="e-country-sel">Países</label>${countryPicker("e-country")}</div>
       ${efield("e-status", "Como a campanha sobe", c.status === "ENABLED" ? "ENABLED" : "PAUSED", {select:[["PAUSED","Pausada (você ativa depois)"],["ENABLED","Ativa, já veiculando"]]})}
       ${efield("e-lang", "Idioma da campanha", c.lang || "all", {select:campLangs()})}
     </div>
@@ -3275,6 +3247,7 @@ function openEdit(p, index){
     <p class="note" data-promo>Vai na campanha, com a URL final do anúncio. Se outro anúncio da mesma campanha já levou uma promoção com o mesmo item, ela não se repete.</p>
     <div id="edit-errs"></div>
     <div class="edit-foot"><button class="btn" type="button" data-dlg-close>Cancelar</button><button class="btn primary" type="submit">Salvar alterações</button></div>`;
+  setCountries("e-country", country);
   togglePromo("e-");
   $("edit-dlg").showModal();
   $("edit-dlg").scrollTop = 0;
@@ -3347,7 +3320,6 @@ function saveEdit(){
 }
 $("edit-dlg").addEventListener("submit", e => { e.preventDefault(); saveEdit(); });
 $("edit-dlg").addEventListener("change", e => {
-  if(e.target.matches("[data-country-cb]")) pickCountry(e.target);
   if(e.target.id === "e-create") $("e-create-box").hidden = !e.target.checked;
   if(e.target.id.startsWith("e-promo")) togglePromo("e-");
 });
@@ -4015,7 +3987,7 @@ $("btn-sheet-add").addEventListener("click", sheetAdd);
    Aparecem ao clicar para digitar (e ao passar o mouse): o que colocar em cada campo. */
 const TIPS = {
   "f-product":"Nome do produto como deve aparecer no anúncio, por exemplo <code>ResQVac</code>. Ele entra em 10 títulos; nomes curtos cabem em mais modelos.",
-  "f-country":"Países onde a campanha vai rodar. Digite o nome na busca (Enter marca o primeiro da lista) ou marque um ou vários, ou <b>Mundo</b> para todos os países. O primeiro marcado preenche o idioma e a moeda. Com mais de um país (ou Mundo), os textos não citam o nome do país; ligue a <b>inserção de local</b> para o Google pôr o país de quem vê.",
+  "f-country":"Países onde a campanha vai rodar. Escolha na lista para adicionar (digitar o começo do nome pula até ele); cada país vira uma tag embaixo, e o <b>×</b> da tag tira. <b>Mundo</b> vale para todos os países. O primeiro país preenche o idioma e a moeda. Com mais de um país (ou Mundo), os textos não citam o nome do país; ligue a <b>inserção de local</b> para o Google pôr o país de quem vê.",
   "f-currency":"Moeda dos preços e descontos em valor. Muda sozinha com o país, mas dá para trocar.",
   "f-price":"Preço de venda, só o número: <code>24.99</code> ou <code>24,99</code>. Vazio, os textos com preço não aparecem.",
   "f-guarantee":"Dias de garantia de reembolso, por exemplo <code>30</code>. Vazio, não aparece texto de garantia nem de \"sem risco\".",
@@ -4068,7 +4040,7 @@ const TIPS = {
 ["account","campaign","adgroup","url","path1","path2","create","budget","bid","cpc","cpa","roas","status","promo"].concat(PROMO_KEYS.map(k => "promo-" + k)).forEach(k => TIPS["e-" + k] = TIPS["s-" + k]);
 // no editor os três ficam sempre à vista: cada um diz com qual estratégia vale
 TIPS["e-account"] = TIPS["e-account"].replace(/ Use o <b>\+<\/b>.*$/, "");
-TIPS["e-country"] = "Países da campanha nova. Marque um ou vários, ou <b>Mundo</b> para todos os países. Cada país vira uma localização no Google Ads.";
+TIPS["e-country"] = "Países da campanha nova. Escolha na lista para adicionar e use o <b>×</b> da tag para tirar, ou <b>Mundo</b> para todos os países. Cada país vira uma localização no Google Ads.";
 TIPS["e-cpa"] += " Só vale com a estratégia <b>CPA desejado</b>.";
 TIPS["e-roas"] += " Só vale com a estratégia <b>ROAS desejado</b>.";
 function tipFor(el){
@@ -4076,8 +4048,8 @@ function tipFor(el){
   if(TIPS[id]) return TIPS[id];
   const pre = [
     [/^s-account-/, "Outra conta que também recebe este anúncio, no formato <code>123-456-7890</code>. O <b>−</b> remove."],
-    [/^f-country-cb-/, TIPS["f-country"]],
-    [/^e-country-cb-/, TIPS["e-country"]],
+    [/^f-country-sel$/, TIPS["f-country"]],
+    [/^e-country-sel$/, TIPS["e-country"]],
     [/^e-h-/, `Título do anúncio, até ${LIMITS.h} caracteres. O Google combina os títulos entre si, então cada um precisa fazer sentido sozinho e não pode repetir outro.`],
     [/^e-d-/, `Descrição, até ${LIMITS.d} caracteres. Frase completa, que funcione em qualquer ordem.`],
     [/^o-h-/, `Título com o nome do produto, até ${LIMITS.h} caracteres. Pode editar: o que está na tela é o que vai para a planilha.`],
