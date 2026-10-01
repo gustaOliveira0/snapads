@@ -40,7 +40,7 @@ const MAX_JOBS = 2000, MAX_SHEETS = 300, MAX_SHEET_ITEMS = 500, MAX_ACCOUNTS = 5
 const HOUR = 3600e3, DAY = 24 * HOUR;
 // versão mínima do script da MCC; suba junto com VERSAO em google-ads/snapads-google-ads.js
 // sempre que o script precisar entender algo novo que o app manda
-const SCRIPT_MIN = 10;
+const SCRIPT_MIN = 11;
 const SESSION_SHORT = 12 * HOUR, SESSION_LONG = 30 * DAY;
 
 /* ---------- Dados ---------- */
@@ -143,7 +143,8 @@ function cleanItem(it){
       return {text: str(k.text, 80, n, {min:1}), match:k.match};
     }),
     create: null,
-    promo: cleanPromo(it.promo)
+    // várias promoções por campanha; envios antigos mandavam uma só, em "promo"
+    promos: list(it.promos != null ? it.promos : (it.promo ? [it.promo] : []), 10, "Promoção", x => cleanPromo(x)).filter(Boolean)
   };
   if(it.create){
     const c = it.create;

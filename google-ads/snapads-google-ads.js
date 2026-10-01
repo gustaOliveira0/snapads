@@ -26,7 +26,7 @@ var SNAPADS = {
   key: '__SNAPADS_KEY__'
 };
 // o servidor só entrega envios a partir desta versão (SCRIPT_MIN em server/fila.mjs)
-var VERSAO = 10;
+var VERSAO = 11;
 
 // o upload em massa do Google processa cada arquivo em segundo plano e o Script não tem como
 // perguntar o status dele. Então, depois das campanhas e dos grupos, o script consulta a conta
@@ -383,10 +383,12 @@ function create(item){
     link(ops, rn('assets'), campaign, 'STRUCTURED_SNIPPET', {structuredSnippetAsset:{header:header, values:item.snippets.slice(0, 10)}});
     novos.snippets = Math.min(item.snippets.length, 10);
   }
-  if(item.promo && falta('PROMOTION', item.promo.item)){
-    link(ops, rn('assets'), campaign, 'PROMOTION', promotionAsset(item.promo, item.url));
-    novos.promos = 1;
-  }
+  // várias promoções; a que a campanha já tem (mesmo item, ocasião e início) não se repete
+  (item.promos || []).forEach(function(p){
+    if(!falta('PROMOTION', promoKey(p.item, p.occasion, p.start))) return;
+    link(ops, rn('assets'), campaign, 'PROMOTION', promotionAsset(p, item.url));
+    novos.promos = (novos.promos || 0) + 1;
+  });
 
   var results = AdsApp.mutateAll(ops, {partialFailure:false});
   var errors = [];
@@ -415,12 +417,13 @@ function campaignAssets(camps){
   var tem = {};
   chunks(camps).forEach(function(parte){
     var it = AdsApp.search("SELECT campaign.name, campaign_asset.field_type, asset.sitelink_asset.link_text, asset.callout_asset.callout_text, " +
-      "asset.structured_snippet_asset.header, asset.promotion_asset.promotion_target FROM campaign_asset WHERE campaign.name IN (" + parte.map(q).join(",") +
+      "asset.structured_snippet_asset.header, asset.promotion_asset.promotion_target, asset.promotion_asset.occasion, asset.promotion_asset.start_date FROM campaign_asset WHERE campaign.name IN (" + parte.map(q).join(",") +
       ") AND campaign_asset.status != 'REMOVED' AND campaign_asset.field_type IN ('SITELINK', 'CALLOUT', 'STRUCTURED_SNIPPET', 'PROMOTION')");
     while(it.hasNext()){
       var r = it.next(), a = r.asset || {}, type = r.campaignAsset.fieldType;
       var t = type === 'SITELINK' ? (a.sitelinkAsset || {}).linkText : type === 'CALLOUT' ? (a.calloutAsset || {}).calloutText :
-        type === 'PROMOTION' ? (a.promotionAsset || {}).promotionTarget : (a.structuredSnippetAsset || {}).header;
+        type === 'PROMOTION' ? promoKey((a.promotionAsset || {}).promotionTarget, (a.promotionAsset || {}).occasion, (a.promotionAsset || {}).startDate) :
+        (a.structuredSnippetAsset || {}).header;
       if(t) tem[assetKey(type, r.campaign.name, t)] = true;
     }
   });
@@ -449,7 +452,7 @@ function uploadPromos(list, campanhas){
   });
   var tem = campaignAssets(campanhas), cid = AdsApp.currentAccount().getCustomerId().replace(/-/g, ''), tmp = 0, ops = [], n = 0, faltou = [];
   list.forEach(function(x){
-    var k = assetKey('PROMOTION', x.campaign, x.promo.item);
+    var k = assetKey('PROMOTION', x.campaign, promoKey(x.promo.item, x.promo.occasion, x.promo.start));
     if(tem[k]) return;
     if(!rnByName[x.campaign]){ faltou.push(x.campaign); return; }
     tem[k] = true; n++;
@@ -486,6 +489,11 @@ function sitelinkCount(tem, campaign){
   return Object.keys(tem).filter(function(k){ return k.indexOf(pre) === 0; }).length;
 }
 function assetKey(type, campaign, t){ return type + '|' + campaign + '|' + String(t).toLowerCase(); }
+// promoção igual = mesmo item, ocasião e início (como no SnapADS)
+function promoKey(item, occasion, start){
+  if(!item) return '';
+  return [item, occasion && occasion !== 'UNSPECIFIED' && occasion !== 'UNKNOWN' ? occasion : '', start || ''].join('|');
+}
 
 /* ---------- Consultas ---------- */
 var cache = {};
