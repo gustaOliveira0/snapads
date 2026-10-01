@@ -489,8 +489,20 @@ function assetKey(type, campaign, t){ return type + '|' + campaign + '|' + Strin
 var cache = {};
 function geoTarget(country){
   var k = 'geo:' + country;
-  if(!cache[k]) cache[k] = findOne("SELECT geo_target_constant.resource_name FROM geo_target_constant WHERE geo_target_constant.country_code = " +
-    q(country === 'UK' ? 'GB' : country) + " AND geo_target_constant.target_type = 'Country' AND geo_target_constant.status = 'ENABLED'", 'geoTargetConstant');
+  // o Google cadastra alguns como "Region", não "Country" (Hong Kong, Taiwan, Porto Rico, Palestina…):
+  // vale o local do topo, cujo nome canônico não tem vírgula ("Hong Kong", não "Lombardy,Italy")
+  if(!cache[k]){
+    var rows = AdsApp.search("SELECT geo_target_constant.resource_name, geo_target_constant.target_type, geo_target_constant.canonical_name FROM geo_target_constant" +
+      " WHERE geo_target_constant.country_code = " + q(country === 'UK' ? 'GB' : country) +
+      " AND geo_target_constant.target_type IN ('Country', 'Region') AND geo_target_constant.status = 'ENABLED'");
+    var regiao = null;
+    while(rows.hasNext()){
+      var g = rows.next().geoTargetConstant;
+      if(g.targetType === 'Country'){ cache[k] = g.resourceName; break; }
+      if(!regiao && g.canonicalName.indexOf(',') < 0) regiao = g.resourceName;
+    }
+    if(!cache[k]) cache[k] = regiao;
+  }
   if(!cache[k]) throw new Error('País ' + country + ' não encontrado no Google Ads.');
   return cache[k];
 }
