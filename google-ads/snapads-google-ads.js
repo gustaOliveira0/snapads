@@ -26,7 +26,7 @@ var SNAPADS = {
   key: '__SNAPADS_KEY__'
 };
 // o servidor só entrega envios a partir desta versão (SCRIPT_MIN em server/fila.mjs)
-var VERSAO = 9;
+var VERSAO = 10;
 
 // o upload em massa do Google processa cada arquivo em segundo plano e o Script não tem como
 // perguntar o status dele. Então, depois das campanhas e dos grupos, o script consulta a conta
@@ -332,8 +332,10 @@ function create(item){
       ops.push({campaignCriterionOperation:{create:{campaign:campaign, negative:true, location:{geoTargetConstant:geoTarget(pais)}}}});
     });
     // sem critério de idioma a campanha vale para todos os idiomas
-    if(c.lang && c.lang !== 'all')
-      ops.push({campaignCriterionOperation:{create:{campaign:campaign, language:{languageConstant:language(c.lang)}}}});
+    // um critério por idioma ("pt,es"); "all" fica sem critério
+    if(c.lang && c.lang !== 'all') c.lang.split(',').forEach(function(lang){
+      ops.push({campaignCriterionOperation:{create:{campaign:campaign, language:{languageConstant:language(lang)}}}});
+    });
     made.campaign = true;
   }
 

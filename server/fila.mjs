@@ -40,7 +40,7 @@ const MAX_JOBS = 2000, MAX_SHEETS = 300, MAX_SHEET_ITEMS = 500, MAX_ACCOUNTS = 5
 const HOUR = 3600e3, DAY = 24 * HOUR;
 // versão mínima do script da MCC; suba junto com VERSAO em google-ads/snapads-google-ads.js
 // sempre que o script precisar entender algo novo que o app manda
-const SCRIPT_MIN = 9;
+const SCRIPT_MIN = 10;
 const SESSION_SHORT = 12 * HOUR, SESSION_LONG = 30 * DAY;
 
 /* ---------- Dados ---------- */
@@ -87,6 +87,9 @@ setInterval(() => { const t = Date.now(); for(const [k, v] of hits){ if(!v.some(
 
 /* ---------- Validação ---------- */
 const BIDS = ["Maximize clicks", "Maximize Conversions", "Target CPA", "Maximize conversion value", "Target ROAS", "Manual CPC"];
+// idiomas de segmentação de campanha do Google Ads (developers.google.com/google-ads/api/data/codes-formats#languages)
+const CAMP_LANGS = ["ar","bn","bg","ca","zh_CN","zh_TW","hr","cs","da","nl","en","et","tl","fi","fr","de","el","gu","iw","hi","hu","is","id","it","ja","kn","ko",
+  "lv","lt","ms","ml","mr","no","fa","pl","pt","pa","ro","ru","sr","sk","sl","es","sv","ta","te","th","tr","uk","ur","vi"];
 const LANGS = ["en","pt","es","fr","de","it","nl","sv","da","fi","no","ja","zh_TW","iw","pl","sr","bs","hu","sl","sk","el","hr","cs","lt","ro","tr","tl","bg","ar"];
 // cabeçalho "Tipos" do snippet estruturado, no idioma do anúncio (lista oficial do Google)
 const SNIP_HEADERS = ["Types","Tipos","Typen","Tipi","Typer","Tyypit","タイプ","類型","סוגים"];
@@ -145,8 +148,9 @@ function cleanItem(it){
   if(it.create){
     const c = it.create;
     if(!BIDS.includes(c.bid)) throw new Error("Lances: opção inválida.");
-    // "all" = todos os idiomas; bósnio não é idioma de segmentação no Google Ads
-    if(c.lang !== "all" && (!LANGS.includes(c.lang) || c.lang === "bs")) throw new Error("Idioma inválido.");
+    // idiomas de quem vê: "all" (todos) ou vários, "pt,es", da lista de segmentação do Google Ads
+    if(c.lang !== "all" && !(String(c.lang || "").split(",").every(x => CAMP_LANGS.includes(x)) && new Set(String(c.lang).split(",")).size === String(c.lang).split(",").length))
+      throw new Error("Idioma da campanha inválido.");
     // "US", vários "US,UK" ou "WW" = mundo todo
     if(!/^(WW|[A-Z]{2}(,[A-Z]{2}){0,49})$/.test(c.country || "")) throw new Error("País inválido.");
     // países excluídos (exclusão de local do Google Ads): vazio ou "AR,BR", nunca um país incluído

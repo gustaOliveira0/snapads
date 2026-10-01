@@ -352,7 +352,7 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
         <div class="field" data-create data-bid="Manual CPC"><label for="s-cpc">CPC máximo</label><input type="text" id="s-cpc" inputmode="decimal" placeholder="1.00"></div>
         <div class="field" data-create data-bid="Target CPA"><label for="s-cpa">CPA desejado</label><input type="text" id="s-cpa" inputmode="decimal" placeholder="25.00"></div>
         <div class="field" data-create data-bid="Target ROAS"><label for="s-roas">ROAS desejado <small>(%)</small></label><input type="text" id="s-roas" inputmode="decimal" placeholder="400"></div>
-        <div class="field" data-create><label for="s-lang">Idioma da campanha</label><select id="s-lang"></select></div>
+        <div class="field full" data-create><label for="s-lang-sel">Idiomas da campanha</label><div id="s-lang-box"></div></div>
         <div class="field full" data-create><label for="s-status">Como a campanha sobe</label><select id="s-status"><option value="PAUSED">Pausada (você ativa depois)</option><option value="ENABLED">Ativa, já veiculando</option></select></div>
         <p class="hint">Sem marcar, a campanha e o grupo já precisam existir na conta com esse nome exato. Marcando, a campanha é criada só na Pesquisa Google, com o país escolhido acima e o idioma e os lances daqui.</p>
         <label class="check field full" for="s-promo"><input type="checkbox" id="s-promo">Adicionar promoção à campanha</label>
@@ -855,68 +855,96 @@ function countrySel(value, lang){
     locale: base.locale, cur: base.cur, lang: base.lang,
     geo: list.map(c => c.geo)};
 }
-// País: um select para adicionar e, embaixo, uma tag por país escolhido, com × para tirar e "Limpar tudo".
-// Dois modos, como no Google Ads:
-// - países da campanha (<id>): "US,UK" ou "WW" (Mundo). Nunca fica vazio: a última tag não tem ×
+// Campo de tags: um select para adicionar e, embaixo, uma tag por item escolhido, com × para tirar e "Limpar tudo".
+// Três usos, como no Google Ads:
+// - países da campanha (countryPicker): "US,UK" ou "WW" (Mundo). Nunca fica vazio: a última tag não tem ×
 //   e "Limpar tudo" volta para Mundo
-// - países excluídos (<id> com data-excl="<id dos países>"): "AR,BR" ou vazio. A campanha não aparece
+// - países excluídos (countryPicker com o id dos países): "AR,BR" ou vazio. A campanha não aparece
 //   para quem está neles. Um país não pode estar nos dois: incluir um excluído o tira da exclusão
-const COUNTRY_OPTS = COUNTRIES.slice().sort((a, b) => a.name.localeCompare(b.name, "pt"));
-function countryPicker(id, excludeOf){
-  return `<div data-csel="${id}" ${excludeOf ? `data-excl="${excludeOf}"` : ""}><select id="${id}-sel" aria-label="${excludeOf ? "Excluir país" : "Adicionar país"}"></select>
-    <div class="ctags" id="${id}-tags"></div><input type="hidden" id="${id}" data-country></div>`;
+// - idiomas da campanha (langPicker): "pt,es" ou "all" (todos os idiomas, sem restrição), igual aos países
+const COUNTRY_OPTS = COUNTRIES.slice().sort((a, b) => a.name.localeCompare(b.name, "pt")).map(c => [c.id, c.name]);
+// idiomas de segmentação do Google Ads (lista oficial: developers.google.com/google-ads/api/data/codes-formats#languages),
+// com o nome em português. É a língua de quem vê, independente da língua dos textos
+const CAMP_LANG_CODES = ["ar","bn","bg","ca","zh_CN","zh_TW","hr","cs","da","nl","en","et","tl","fi","fr","de","el","gu","iw","hi","hu","is","id","it","ja","kn","ko",
+  "lv","lt","ms","ml","mr","no","fa","pl","pt","pa","ro","ru","sr","sk","sl","es","sv","ta","te","th","tr","uk","ur","vi"];
+const CAMP_LANGS = (() => {
+  const bcp = {iw:"he", zh_CN:"zh-Hans", zh_TW:"zh-Hant", no:"nb", tl:"fil"}, dn = new Intl.DisplayNames(["pt-BR"], {type:"language"});
+  const fixo = {no:"Norueguês", tl:"Filipino", zh_CN:"Chinês (simplificado)", zh_TW:"Chinês (tradicional)"};
+  return CAMP_LANG_CODES.map(c => { const n = fixo[c] || dn.of(bcp[c] || c); return [c, n[0].toUpperCase() + n.slice(1)]; })
+    .sort((a, b) => a[1].localeCompare(b[1], "pt"));
+})();
+const TAG_KINDS = {
+  country: {all:WORLD, allName:"Mundo (todos os países)", opts:COUNTRY_OPTS, add:"Adicionar outro país…", label:"Adicionar país",
+    clear:"Tirar todos e voltar para Mundo"},
+  exclude: {opts:COUNTRY_OPTS, add:"Excluir outro país…", first:"Nenhum país excluído — escolha para excluir…", label:"Excluir país",
+    clear:"Tirar todas as exclusões"},
+  lang: {all:"all", allName:"Todos os idiomas", opts:CAMP_LANGS, add:"Adicionar idioma…", label:"Adicionar idioma",
+    clear:"Tirar todos e voltar para Todos os idiomas"}
+};
+function tagPicker(id, kind, excludeOf){
+  return `<div data-csel="${id}" data-kind="${kind}" ${excludeOf ? `data-excl="${excludeOf}"` : ""}><select id="${id}-sel" aria-label="${TAG_KINDS[kind].label}"></select>
+    <div class="ctags" id="${id}-tags"></div><input type="hidden" id="${id}" data-tags></div>`;
 }
+const countryPicker = (id, excludeOf) => tagPicker(id, excludeOf ? "exclude" : "country", excludeOf);
+const langPicker = id => tagPicker(id, "lang");
 const countryName = c => c === WORLD ? "Mundo (todos os países)" : (COUNTRIES.find(x => x.id === c) || {name:c}).name;
 // exclusões válidas: países conhecidos, sem repetir e fora dos países da campanha
 function excludeIds(value, target){
   const inc = new Set(String(target || "").split(","));
   return [...new Set(String(value || "").split(","))].filter(c => c && COUNTRIES.some(x => x.id === c) && !inc.has(c));
 }
-const excludeOf = id => { const box = $(id) && $(id).closest("[data-csel]"); return box ? box.dataset.excl || "" : ""; };
+// idiomas válidos da campanha: "all" ou a lista de códigos do Google, sem repetir
+function campLangIds(value){
+  const ids = [...new Set(String(value || "").split(","))].filter(c => CAMP_LANG_CODES.includes(c));
+  return ids.length ? ids : ["all"];
+}
+const langName = l => campLangIds(l)[0] === "all" ? "todos os idiomas" : campLangIds(l).map(c => (CAMP_LANGS.find(x => x[0] === c) || [c, c])[1]).join("/");
 // grava o valor e redesenha select e tags; o primeiro país (data-prev guarda o anterior) define idioma e moeda
-function setCountries(id, value){
-  const hidden = $(id), of = excludeOf(id);
+function setTags(id, value){
+  const hidden = $(id), box = hidden.closest("[data-csel]"), kind = box.dataset.kind, K = TAG_KINDS[kind], of = box.dataset.excl || "";
   hidden.dataset.prev = hidden.value.split(",")[0];
-  let ids, world = false;
-  if(of) ids = excludeIds(value, $(of) ? $(of).value : "");
-  else { const sel = countrySel(value); world = sel.world; ids = world ? [WORLD] : sel.ids; }
+  let ids;
+  if(kind === "exclude") ids = excludeIds(value, $(of) ? $(of).value : "");
+  else if(kind === "lang") ids = campLangIds(value);
+  else { const sel = countrySel(value); ids = sel.world ? [WORLD] : sel.ids; }
   hidden.value = ids.join(",");
   const off = new Set(ids.concat(of && $(of) ? $(of).value.split(",") : []));
-  $(id + "-sel").innerHTML = `<option value="">${of ? (ids.length ? "Excluir outro país…" : "Nenhum país excluído — escolha para excluir…")
-      : "Adicionar outro país…"}</option>` +
-    (of ? "" : `<option value="${WORLD}" ${off.has(WORLD) ? "disabled" : ""}>Mundo (todos os países)</option>`) +
-    COUNTRY_OPTS.map(c => `<option value="${c.id}" ${off.has(c.id) ? "disabled" : ""}>${esc(c.name)}</option>`).join("");
-  const removable = of || ids.length > 1;
-  $(id + "-tags").innerHTML = ids.map(c => `<span class="ctag${of ? " excl" : ""}"><span>${esc(countryName(c))}</span>${removable
-      ? `<button type="button" class="ctag-x" data-country-x="${c}" aria-label="Tirar ${esc(countryName(c))}" title="Tirar">×</button>` : ""}</span>`).join("") +
-    (ids.length > 1 ? `<button type="button" class="ctag-clear" data-country-clear title="${of ? "Tirar todas as exclusões" : "Tirar todos e voltar para Mundo"}">Limpar tudo</button>` : "");
+  const name = c => c === K.all ? K.allName : (K.opts.find(x => x[0] === c) || [c, c])[1];
+  $(id + "-sel").innerHTML = `<option value="">${!ids.length && K.first ? K.first : K.add}</option>` +
+    (K.all ? `<option value="${K.all}" ${off.has(K.all) ? "disabled" : ""}>${esc(K.allName)}</option>` : "") +
+    K.opts.map(([c, n]) => `<option value="${c}" ${off.has(c) ? "disabled" : ""}>${esc(n)}</option>`).join("");
+  const removable = !K.all || ids.length > 1;
+  $(id + "-tags").innerHTML = ids.map(c => `<span class="ctag${kind === "exclude" ? " excl" : ""}"><span>${esc(name(c))}</span>${removable
+      ? `<button type="button" class="ctag-x" data-tag-x="${c}" aria-label="Tirar ${esc(name(c))}" title="Tirar">×</button>` : ""}</span>`).join("") +
+    (ids.length > 1 ? `<button type="button" class="ctag-clear" data-tag-clear title="${K.clear}">Limpar tudo</button>` : "");
   // mudou a lista de países da campanha: a exclusão ligada a ela tira os que agora estão incluídos
-  const pair = document.querySelector(`[data-excl="${id}"] [data-country]`);
-  if(pair) setCountries(pair.id, pair.value);
+  const pair = document.querySelector(`[data-excl="${id}"] [data-tags]`);
+  if(pair) setTags(pair.id, pair.value);
   return ids;
 }
-// avisa o formulário ("input") e o editor ("change") pelo campo escondido
-function countryChanged(id, value){
-  setCountries(id, value);
+// avisa o formulário e a planilha ("input") e o editor ("change") pelo campo escondido
+function tagsChanged(id, value){
+  setTags(id, value);
   for(const t of ["input", "change"]) $(id).dispatchEvent(new Event(t, {bubbles:true}));
   const s = $(id + "-sel");
   if(s) s.focus();   // dá para seguir pelo teclado
 }
-// Mundo substitui os países e vice-versa
+// "Mundo" / "Todos os idiomas" substitui os itens e vice-versa
 document.addEventListener("change", e => {
   const box = e.target.matches && e.target.matches("[data-csel] select") && e.target.closest("[data-csel]");
   if(!box) return;
   e.stopPropagation();
-  const id = box.dataset.csel, pick = e.target.value, cur = $(id).value.split(",").filter(c => c && c !== WORLD);
-  if(pick) countryChanged(id, pick === WORLD ? WORLD : cur.concat(pick).join(","));
+  const id = box.dataset.csel, all = TAG_KINDS[box.dataset.kind].all, pick = e.target.value;
+  const cur = $(id).value.split(",").filter(c => c && c !== all);
+  if(pick) tagsChanged(id, pick === all ? all : cur.concat(pick).join(","));
 }, true);
 document.addEventListener("input", e => { if(e.target.matches && e.target.matches("[data-csel] select")) e.stopPropagation(); }, true);
 document.addEventListener("click", e => {
-  const x = e.target.closest && e.target.closest("[data-country-x], [data-country-clear]");
+  const x = e.target.closest && e.target.closest("[data-tag-x], [data-tag-clear]");
   if(!x) return;
   const box = x.closest("[data-csel]"), id = box.dataset.csel;
-  if(x.dataset.countryX) countryChanged(id, $(id).value.split(",").filter(c => c !== x.dataset.countryX).join(","));
-  else countryChanged(id, box.dataset.excl ? "" : WORLD);
+  if(x.dataset.tagX) tagsChanged(id, $(id).value.split(",").filter(c => c !== x.dataset.tagX).join(","));
+  else tagsChanged(id, TAG_KINDS[box.dataset.kind].all || "");
 });
 // as de sempre primeiro, depois as dos países da biblioteca nativa
 const CURRENCIES = [...new Set(["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS","PLN","RSD","BAM","HUF","CZK","RON","TRY","PHP"]
@@ -925,10 +953,6 @@ const CURRENCIES = [...new Set(["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL",
 const BIDS = [["Maximize clicks","Maximizar cliques"],["Maximize Conversions","Maximizar conversões"],["Target CPA","CPA desejado"],
   ["Maximize conversion value","Maximizar valor da conversão"],["Target ROAS","ROAS desejado"],["Manual CPC","CPC manual"]];
 const bidName = b => (BIDS.find(x => x[0] === b) || [b, b])[1];
-// idioma de quem vê a campanha; "all" = sem restrição de idioma (padrão do Google)
-// bósnio não existe como idioma de segmentação no Google Ads: o anúncio sai em bósnio, a campanha não filtra por ele
-const campLangs = () => [["all","Todos os idiomas"]].concat(Object.entries(LANGS).filter(([k]) => !NO_TARGET.includes(k)));
-const langName = l => !l || l === "all" ? "todos os idiomas" : LANGS[l] || l;
 // promoção da campanha, nos moldes do recurso de promoção do Google Ads
 const PROMO_TYPES = [["PERCENT","Desconto percentual"],["UPTO_PERCENT","Até X% (percentual máximo)"],
   ["MONEY","Desconto monetário (valor)"],["UPTO_MONEY","Até X em valor (valor máximo)"]];
@@ -980,7 +1004,6 @@ const LANGS = {en:"English (en)", pt:"Português (pt)", es:"Español (es)", fr:"
   no:"Norsk (no)", ja:"日本語 (ja)", zh_TW:"中文 繁體 (zh_TW)", iw:"עברית (iw)", pl:"Polski (pl)", sr:"Srpski (sr)", bs:"Bosanski (bs)",
   hu:"Magyar (hu)", sl:"Slovenščina (sl)", sk:"Slovenčina (sk)", el:"Ελληνικά (el)", hr:"Hrvatski (hr)", cs:"Čeština (cs)", lt:"Lietuvių (lt)",
   ro:"Română (ro)", tr:"Türkçe (tr)", tl:"Filipino (tl)", bg:"Български (bg)", ar:"العربية (ar)"};   // códigos de idioma do Google Ads
-const NO_TARGET = ["bs"];
 const TYPES = [
   ["ecommerce","Ecommerce"],["capsules","Encapsulado"],["gummies","Gomas"],["drops","Gotas"],["powder","Pó"],
   ["tablets","Comprimidos"],["tea","Chá"],["cream","Creme"],["spray","Spray"],["oil","Óleo"],["patches","Adesivos"]
@@ -2787,11 +2810,11 @@ let seed = 0;
 function esc(s){ return String(s ?? "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
 function opt(sel, pairs){ sel.innerHTML = pairs.map(([v,t]) => `<option value="${v}">${esc(t)}</option>`).join(""); }
 $("f-country-box").innerHTML = countryPicker("f-country"); $("f-exclude-box").innerHTML = countryPicker("f-exclude", "f-country");
-setCountries("f-country", "US");
+setTags("f-country", "US");
 opt($("f-currency"), CURRENCIES.map(c => [c,c]));
 opt($("f-lang"), Object.entries(LANGS));
 opt($("s-bid"), BIDS);
-opt($("s-lang"), campLangs());
+$("s-lang-box").innerHTML = langPicker("s-lang"); setTags("s-lang", "all");
 opt($("s-promo-occasion"), OCCASIONS); opt($("s-promo-type"), PROMO_TYPES); opt($("s-promo-details"), PROMO_DETAILS);
 opt($("s-promo-currency"), CURRENCIES.map(c => [c,c]));
 togglePromo("s-");
@@ -2808,7 +2831,7 @@ function readRaw(){
     official:$("f-official").checked, loc:$("f-loc").checked};
 }
 function writeRaw(r){
-  $("f-product").value = r.product; setCountries("f-country", r.country); setCountries("f-exclude", r.exclude || ""); $("f-currency").value = r.currency;
+  $("f-product").value = r.product; setTags("f-country", r.country); setTags("f-exclude", r.exclude || ""); $("f-currency").value = r.currency;
   $("f-price").value = r.price; $("f-guarantee").value = r.guarantee; $("f-shipping").value = r.shipping;
   $("f-discount").value = r.discount; $("f-money").value = r.money; $("f-type").value = r.type;
   $("f-lang").value = r.lang; $("f-sitelinks").value = r.sitelinks;
@@ -3085,6 +3108,7 @@ function readSheetFields(){
 }
 function writeSheetFields(o){
   for(const k of SHEET_FIELDS) if(o[k]) $("s-"+k).value = o[k];
+  setTags("s-lang", o.lang || "all");
   $("s-accounts").innerHTML = "";
   (o.accounts || []).forEach(a => addAccountField(a));
   $("s-create").checked = !!o.create;
@@ -3331,7 +3355,7 @@ function openEdit(p, index){
       <div class="efield"><label for="e-country-sel">Países</label>${countryPicker("e-country")}</div>
       <div class="efield"><label for="e-exclude-sel">Países excluídos</label>${countryPicker("e-exclude", "e-country")}</div>
       ${efield("e-status", "Como a campanha sobe", c.status === "ENABLED" ? "ENABLED" : "PAUSED", {select:[["PAUSED","Pausada (você ativa depois)"],["ENABLED","Ativa, já veiculando"]]})}
-      ${efield("e-lang", "Idioma da campanha", c.lang || "all", {select:campLangs()})}
+      <div class="efield"><label for="e-lang-sel">Idiomas da campanha</label>${langPicker("e-lang")}</div>
     </div>
     <h3><span>2</span>Títulos <small style="font-weight:400;color:var(--muted)">(mínimo 3, até ${LIMITS.h} caracteres · os 7 primeiros vão fixados na posição 1)</small></h3>
     ${elines("e-h", i.headlines, 15, LIMITS.h)}
@@ -3361,7 +3385,7 @@ function openEdit(p, index){
     <p class="note" data-promo>Vai na campanha, com a URL final do anúncio. Se outro anúncio da mesma campanha já levou uma promoção com o mesmo item, ela não se repete.</p>
     <div id="edit-errs"></div>
     <div class="edit-foot"><button class="btn" type="button" data-dlg-close>Cancelar</button><button class="btn primary" type="submit">Salvar alterações</button></div>`;
-  setCountries("e-country", country); setCountries("e-exclude", c.exclude || "");
+  setTags("e-country", country); setTags("e-exclude", c.exclude || ""); setTags("e-lang", c.lang || "all");
   togglePromo("e-");
   $("edit-dlg").showModal();
   $("edit-dlg").scrollTop = 0;
@@ -3472,7 +3496,7 @@ function sheetFiles(p){
       head:["Campaign","Campaign type","Campaign status","Budget","Bid strategy type","Bid strategy","Languages","Networks","EU political ads"]
         .concat(created.some(i => i.create.cpa) ? ["Target CPA"] : [], created.some(i => i.create.roas) ? ["Target ROAS"] : []),
       rows: uniq(created.map(i => [i.campaign,"Search",i.create.status === "ENABLED" ? "Enabled" : "Paused",String(Math.round(i.create.budget * 100) / 100),
-        CSV_BID[i.create.bid] || i.create.bid,"",i.create.lang === "all" ? "" : i.create.lang,"Google Search","No"]
+        CSV_BID[i.create.bid] || i.create.bid,"",campLangIds(i.create.lang)[0] === "all" ? "" : campLangIds(i.create.lang).join("; "),"Google Search","No"]
         .concat(created.some(x => x.create.cpa) ? [i.create.cpa ? String(i.create.cpa) : ""] : [], created.some(x => x.create.roas) ? [i.create.roas ? i.create.roas + "%" : ""] : [])), r => [r[0]])},
     // o modelo de campanha não leva país; sem isso a campanha miraria o mundo todo (que é o que "Mundo" quer).
     // Vai no modelo oficial "Create New Location(s)", logo depois da campanha: uma linha por país
@@ -4114,7 +4138,7 @@ const TIPS = {
   "f-discount":"Desconto em porcentagem, só o número: <code>50</code> vira \"50% Off\". Vazio, sem textos de desconto percentual.",
   "f-money":"Desconto em valor fixo, por exemplo <code>20</code> para \"Economize $20\". Deixe vazio se não tiver.",
   "f-type":"Formato do produto (cápsulas, gomas, creme…). Entra em alguns textos e nas unidades (frasco, pote). Use Ecommerce para produto comum.",
-  "f-lang":"Idioma dos <b>textos gerados</b>. Muda sozinho com o país. Para escolher o idioma de quem vê a campanha, use <b>Idioma da campanha</b>, na parte da planilha.",
+  "f-lang":"Idioma dos <b>textos gerados</b>. Muda sozinho com o país. Para escolher o idioma de quem vê a campanha, use <b>Idiomas da campanha</b>, na parte da planilha.",
   "f-sitelinks":"Quantos sitelinks gerar (links extras embaixo do anúncio). Cada um leva à URL final com um número no fim: <code>#1</code>, <code>#2</code>… até o último.",
   "f-official":"Marque só se você é o dono da marca ou revendedor autorizado. Afiliado que se passa por site oficial pode ter a conta suspensa.",
   "f-loc":"Troca o nome do país por <code>{LOCATION(Country)}</code>, que o Google preenche com o país de quem vê o anúncio.",
@@ -4140,7 +4164,7 @@ const TIPS = {
   "s-promo-code":"Código que o cliente usa no site, até 15 caracteres: <code>BLACK50</code>. Precisa funcionar no checkout.",
   "s-promo-start":"Primeiro dia em que a promoção aparece. Vazio, começa assim que for aprovada.",
   "s-promo-end":"Último dia da promoção. Vazio, fica sem data de fim. A oferta precisa ser real no site enquanto aparecer.",
-  "s-lang":"Idioma de <b>quem vai ver</b> a campanha. <b>Todos os idiomas</b> é o padrão e não restringe ninguém. Não confunda com o <b>Idioma</b> lá em cima, que só escolhe a língua dos textos gerados.",
+  "s-lang-sel":"Idiomas de <b>quem vai ver</b> a campanha: escolha um ou vários (cada um vira uma tag; o <b>×</b> tira e <b>Limpar tudo</b> volta para Todos os idiomas). <b>Todos os idiomas</b> é o padrão e não restringe ninguém. Não confunda com o <b>Idioma</b> lá em cima, que só escolhe a língua dos textos gerados.",
   "s-cpc":"Quanto você aceita pagar por clique, só o número: <code>0.80</code>. Só vale com CPC manual.",
   "s-status":"<b>Pausada</b> é o normal: a campanha é criada mas não gasta, e você ativa depois de conferir. <b>Ativa</b> começa a veicular e a gastar assim que o Google aprovar.",
   "s-keywords":"Uma palavra-chave por linha. <code>[assim]</code> é exata, <code>\"assim\"</code> é frase, sem nada é ampla. Sem palavras-chave a campanha não veicula.",
@@ -4149,7 +4173,7 @@ const TIPS = {
   "name-input":"Nome para reconhecer a planilha depois, por exemplo <code>Lançamento EUA</code> ou <code>Cliente X – Setembro</code>.",
   "pick-name":"Nome da planilha nova, por exemplo <code>Lançamento EUA</code>. Vazio, vira \"Planilha N\".",
   "e-product":"Nome do produto, só para identificar o anúncio aqui. Não muda os textos.",
-  "e-lang":"Idioma de <b>quem vai ver</b> a campanha nova. <b>Todos os idiomas</b> é o padrão e não restringe ninguém.",
+  "e-lang-sel":"Idiomas de <b>quem vai ver</b> a campanha nova, um ou vários. <b>Todos os idiomas</b> é o padrão e não restringe ninguém.",
   "e-sitelinks":"Um sitelink por linha: <code>Título | Linha 1 | Linha 2</code>. Título até 25 caracteres, linhas até 35. As duas linhas vão juntas ou nenhuma. O link de cada um é a URL final com <code>#1</code>, <code>#2</code>… na ordem das linhas.",
   "e-callouts":"Uma frase curta por linha, até 25 caracteres: <code>Frete Grátis</code>, <code>Pagamento Seguro</code>.",
   "e-snippets":"Tipos do produto, um por linha, até 25 caracteres. De 3 a 10 valores, senão não vai. Evite texto promocional aqui.",
