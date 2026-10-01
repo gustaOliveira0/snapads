@@ -87,7 +87,7 @@ setInterval(() => { const t = Date.now(); for(const [k, v] of hits){ if(!v.some(
 
 /* ---------- Validação ---------- */
 const BIDS = ["Maximize clicks", "Maximize Conversions", "Target CPA", "Maximize conversion value", "Target ROAS", "Manual CPC"];
-const LANGS = ["en","pt","es","fr","de","it","nl","sv","da","fi","no","ja","zh_TW","iw","pl","sr","bs","hu","sl","sk","el","hr","cs","lt","ro","tr","tl","bg"];
+const LANGS = ["en","pt","es","fr","de","it","nl","sv","da","fi","no","ja","zh_TW","iw","pl","sr","bs","hu","sl","sk","el","hr","cs","lt","ro","tr","tl","bg","ar"];
 // cabeçalho "Tipos" do snippet estruturado, no idioma do anúncio (lista oficial do Google)
 const SNIP_HEADERS = ["Types","Tipos","Typen","Tipi","Typer","Tyypit","タイプ","類型","סוגים"];
 const MATCH = ["BROAD","PHRASE","EXACT"];

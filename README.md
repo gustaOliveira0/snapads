@@ -27,7 +27,7 @@ A geração é por modelos de texto, um conjunto por idioma, guardados no objeto
 - prefixo `!` marca o modelo que usa "site oficial" (há uma caixa para desligar)
 - prefixo `^` marca o modelo que só aparece com frete grátis
 
-Modelos sem dado preenchido ou acima do limite de caracteres são descartados antes da seleção.
+Modelos sem dado preenchido ou acima do limite de caracteres são descartados antes da seleção. Callouts e snippets saem sempre 8: se os modelos da seção acabam (por dado vazio ou por repetirem o anúncio), completam os da outra seção e os textos de sitelink não usados, sem repetir texto entre seções.
 
 Na escolha dos títulos, uma palavra relevante aparece no máximo 2 vezes no conjunto (números e preço, 3 vezes) e frases com quase as mesmas palavras de uma já escolhida são descartadas. Se faltar texto para preencher as vagas, esses limites afrouxam em passes seguintes.
 
@@ -35,7 +35,9 @@ Cada idioma tem modelos que não dependem de desconto, preço ou garantia, entã
 
 **Nova variação** embaralha todas as seções de uma vez: títulos, descrições, sitelinks, callouts, snippets e promoção. Cada seção usa uma semente derivada do contador de variação, então um clique troca todo o conjunto.
 
-Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, sueco, dinamarquês, finlandês, norueguês, japonês, chinês tradicional e hebraico (as chaves são os códigos de idioma do Google Ads: `no`, `ja`, `zh_TW`, `iw`). Mercados: 26 países, com a moeda e o idioma preenchidos automaticamente; dá para marcar vários ou **Mundo**. Em japonês e chinês cada caractere conta 2 no limite, como no Google Ads (um título de 30 cabe uns 15 caracteres).
+Idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês, sueco, dinamarquês, finlandês, norueguês, japonês, chinês tradicional e hebraico (as chaves são os códigos de idioma do Google Ads: `no`, `ja`, `zh_TW`, `iw`). Mercados: 152 países, com a moeda e o idioma preenchidos automaticamente; dá para marcar vários ou **Mundo**. Em japonês e chinês cada caractere conta 2 no limite, como no Google Ads (um título de 30 cabe uns 15 caracteres).
+
+**Biblioteca nativa** (`NATIVE` em `index.html`, da *EUROADS Global Native Copy Library v2*): os modelos da biblioteca já escritos em cada idioma são somados aos do `L`, nas mesmas regras: "site oficial" com `!`, frete grátis com `^`, e preço, desconto e garantia só quando preenchidos. Estoque limitado fica de fora (o formulário não tem esse dado), e os blocos que a biblioteca marca para traduzir na hora (`NATIVE_GENERATION_REQUIRED`) não entram, porque o gerador não traduz. O índice de países da biblioteca trouxe os mercados cujo idioma o gerador já escreve (América Latina, Caribe, África, Pacífico, Luxemburgo, Chipre, Moldávia…) e os 17 de língua árabe, com a Arábia Saudita somada à lista (`ar`; preços com algarismos ocidentais); com mais de um idioma oficial, vale o primeiro da lista da biblioteca que o gerador tem.
 
 ## Planilha para o Google Ads
 

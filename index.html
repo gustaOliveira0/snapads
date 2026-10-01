@@ -634,7 +634,122 @@ const COUNTRIES = [
   {id:"RO", name:"Romênia", lang:"ro", locale:"ro-RO", cur:"RON", tag:"România", geo:"Romania"},
   {id:"TR", name:"Turquia", lang:"tr", locale:"tr-TR", cur:"TRY", tag:"Türkiye", geo:"Turkey"},
   {id:"PH", name:"Filipinas", lang:"tl", locale:"fil-PH", cur:"PHP", tag:"Pilipinas", geo:"Philippines"},
-  {id:"BG", name:"Bulgária", lang:"bg", locale:"bg-BG", cur:"EUR", tag:"България", geo:"Bulgaria"}   // euro desde 2026
+  {id:"BG", name:"Bulgária", lang:"bg", locale:"bg-BG", cur:"EUR", tag:"България", geo:"Bulgaria"},   // euro desde 2026
+  // Do índice de países da biblioteca nativa (EUROADS v2): os mercados cujo idioma o gerador já escreve.
+  // Com mais de um idioma oficial, vale o primeiro da lista da biblioteca que o gerador tem.
+  {id:"AR", name:"Argentina", lang:"es", locale:"es-AR", cur:"ARS", tag:"Argentina", geo:"Argentina"},
+  {id:"BO", name:"Bolívia", lang:"es", locale:"es-BO", cur:"BOB", tag:"Bolivia", geo:"Bolivia"},
+  {id:"CL", name:"Chile", lang:"es", locale:"es-CL", cur:"CLP", tag:"Chile", geo:"Chile"},
+  {id:"CR", name:"Costa Rica", lang:"es", locale:"es-CR", cur:"CRC", tag:"Costa Rica", geo:"Costa Rica"},
+  {id:"DO", name:"República Dominicana", lang:"es", locale:"es-DO", cur:"DOP", tag:"RD", geo:"Dominican Republic"},
+  {id:"EC", name:"Equador", lang:"es", locale:"es-EC", cur:"USD", tag:"Ecuador", geo:"Ecuador"},
+  {id:"SV", name:"El Salvador", lang:"es", locale:"es-SV", cur:"USD", tag:"El Salvador", geo:"El Salvador"},
+  {id:"GT", name:"Guatemala", lang:"es", locale:"es-GT", cur:"GTQ", tag:"Guatemala", geo:"Guatemala"},
+  {id:"HN", name:"Honduras", lang:"es", locale:"es-HN", cur:"HNL", tag:"Honduras", geo:"Honduras"},
+  {id:"NI", name:"Nicarágua", lang:"es", locale:"es-NI", cur:"NIO", tag:"Nicaragua", geo:"Nicaragua"},
+  {id:"PA", name:"Panamá", lang:"es", locale:"es-PA", cur:"USD", tag:"Panamá", geo:"Panama"},
+  {id:"PY", name:"Paraguai", lang:"es", locale:"es-PY", cur:"PYG", tag:"Paraguay", geo:"Paraguay"},
+  {id:"PE", name:"Peru", lang:"es", locale:"es-PE", cur:"PEN", tag:"Perú", geo:"Peru"},
+  {id:"UY", name:"Uruguai", lang:"es", locale:"es-UY", cur:"UYU", tag:"Uruguay", geo:"Uruguay"},
+  {id:"VE", name:"Venezuela", lang:"es", locale:"es-VE", cur:"USD", tag:"Venezuela", geo:"Venezuela"},
+  {id:"GQ", name:"Guiné Equatorial", lang:"es", locale:"es-GQ", cur:"XAF", tag:"Guinea Ecuatorial", geo:"Equatorial Guinea"},
+  {id:"AG", name:"Antígua e Barbuda", lang:"en", locale:"en-AG", cur:"XCD", tag:"Antigua", geo:"Antigua and Barbuda"},
+  {id:"BS", name:"Bahamas", lang:"en", locale:"en-BS", cur:"BSD", tag:"Bahamas", geo:"The Bahamas"},
+  {id:"BB", name:"Barbados", lang:"en", locale:"en-BB", cur:"BBD", tag:"Barbados", geo:"Barbados"},
+  {id:"BZ", name:"Belize", lang:"en", locale:"en-BZ", cur:"BZD", tag:"Belize", geo:"Belize"},
+  {id:"DM", name:"Dominica", lang:"en", locale:"en-DM", cur:"XCD", tag:"Dominica", geo:"Dominica"},
+  {id:"GD", name:"Granada", lang:"en", locale:"en-GD", cur:"XCD", tag:"Grenada", geo:"Grenada"},
+  {id:"JM", name:"Jamaica", lang:"en", locale:"en-JM", cur:"JMD", tag:"Jamaica", geo:"Jamaica"},
+  {id:"LC", name:"Santa Lúcia", lang:"en", locale:"en-LC", cur:"XCD", tag:"St Lucia", geo:"Saint Lucia"},
+  {id:"KN", name:"São Cristóvão e Névis", lang:"en", locale:"en-KN", cur:"XCD", tag:"St Kitts", geo:"Saint Kitts and Nevis"},
+  {id:"VC", name:"São Vicente e Granadinas", lang:"en", locale:"en-VC", cur:"XCD", tag:"St Vincent", geo:"Saint Vincent and the Grenadines"},
+  {id:"TT", name:"Trinidad e Tobago", lang:"en", locale:"en-TT", cur:"TTD", tag:"Trinidad", geo:"Trinidad and Tobago"},
+  {id:"GY", name:"Guiana", lang:"en", locale:"en-GY", cur:"GYD", tag:"Guyana", geo:"Guyana"},
+  {id:"MT", name:"Malta", lang:"en", locale:"en-MT", cur:"EUR", tag:"Malta", geo:"Malta"},
+  {id:"IN", name:"Índia", lang:"en", locale:"en-IN", cur:"INR", tag:"India", geo:"India"},
+  {id:"PK", name:"Paquistão", lang:"en", locale:"en-PK", cur:"PKR", tag:"Pakistan", geo:"Pakistan"},
+  {id:"SG", name:"Singapura", lang:"en", locale:"en-SG", cur:"SGD", tag:"Singapore", geo:"Singapore"},
+  {id:"FJ", name:"Fiji", lang:"en", locale:"en-FJ", cur:"FJD", tag:"Fiji", geo:"Fiji"},
+  {id:"KI", name:"Kiribati", lang:"en", locale:"en-KI", cur:"AUD", tag:"Kiribati", geo:"Kiribati"},
+  {id:"FM", name:"Micronésia", lang:"en", locale:"en-FM", cur:"USD", tag:"Micronesia", geo:"Federated States of Micronesia"},
+  {id:"NR", name:"Nauru", lang:"en", locale:"en-NR", cur:"AUD", tag:"Nauru", geo:"Nauru"},
+  {id:"PW", name:"Palau", lang:"en", locale:"en-PW", cur:"USD", tag:"Palau", geo:"Palau"},
+  {id:"PG", name:"Papua-Nova Guiné", lang:"en", locale:"en-PG", cur:"PGK", tag:"Papua New Guinea", geo:"Papua New Guinea"},
+  {id:"WS", name:"Samoa", lang:"en", locale:"en-WS", cur:"WST", tag:"Samoa", geo:"Samoa"},
+  {id:"TO", name:"Tonga", lang:"en", locale:"en-TO", cur:"TOP", tag:"Tonga", geo:"Tonga"},
+  {id:"TV", name:"Tuvalu", lang:"en", locale:"en-TV", cur:"AUD", tag:"Tuvalu", geo:"Tuvalu"},
+  {id:"VU", name:"Vanuatu", lang:"en", locale:"en-VU", cur:"VUV", tag:"Vanuatu", geo:"Vanuatu"},
+  {id:"BW", name:"Botsuana", lang:"en", locale:"en-BW", cur:"BWP", tag:"Botswana", geo:"Botswana"},
+  {id:"SZ", name:"Essuatíni", lang:"en", locale:"en-SZ", cur:"SZL", tag:"Eswatini", geo:"Eswatini"},
+  {id:"GM", name:"Gâmbia", lang:"en", locale:"en-GM", cur:"GMD", tag:"Gambia", geo:"The Gambia"},
+  {id:"GH", name:"Gana", lang:"en", locale:"en-GH", cur:"GHS", tag:"Ghana", geo:"Ghana"},
+  {id:"KE", name:"Quênia", lang:"en", locale:"en-KE", cur:"KES", tag:"Kenya", geo:"Kenya"},
+  {id:"LS", name:"Lesoto", lang:"en", locale:"en-LS", cur:"LSL", tag:"Lesotho", geo:"Lesotho"},
+  {id:"LR", name:"Libéria", lang:"en", locale:"en-LR", cur:"LRD", tag:"Liberia", geo:"Liberia"},
+  {id:"MW", name:"Malawi", lang:"en", locale:"en-MW", cur:"MWK", tag:"Malawi", geo:"Malawi"},
+  {id:"MU", name:"Maurício", lang:"en", locale:"en-MU", cur:"MUR", tag:"Mauritius", geo:"Mauritius"},
+  {id:"NA", name:"Namíbia", lang:"en", locale:"en-NA", cur:"NAD", tag:"Namibia", geo:"Namibia"},
+  {id:"NG", name:"Nigéria", lang:"en", locale:"en-NG", cur:"NGN", tag:"Nigeria", geo:"Nigeria"},
+  {id:"SC", name:"Seicheles", lang:"en", locale:"en-SC", cur:"SCR", tag:"Seychelles", geo:"Seychelles"},
+  {id:"SL", name:"Serra Leoa", lang:"en", locale:"en-SL", cur:"SLE", tag:"Sierra Leone", geo:"Sierra Leone"},
+  {id:"SD", name:"Sudão", lang:"en", locale:"en-SD", cur:"SDG", tag:"Sudan", geo:"Sudan"},
+  {id:"SS", name:"Sudão do Sul", lang:"en", locale:"en-SS", cur:"SSP", tag:"South Sudan", geo:"South Sudan"},
+  {id:"TZ", name:"Tanzânia", lang:"en", locale:"en-TZ", cur:"TZS", tag:"Tanzania", geo:"Tanzania"},
+  {id:"UG", name:"Uganda", lang:"en", locale:"en-UG", cur:"UGX", tag:"Uganda", geo:"Uganda"},
+  {id:"ZM", name:"Zâmbia", lang:"en", locale:"en-ZM", cur:"ZMW", tag:"Zambia", geo:"Zambia"},
+  {id:"ZW", name:"Zimbábue", lang:"en", locale:"en-ZW", cur:"USD", tag:"Zimbabwe", geo:"Zimbabwe"},
+  {id:"AO", name:"Angola", lang:"pt", locale:"pt-AO", cur:"AOA", tag:"Angola", geo:"Angola"},
+  {id:"MZ", name:"Moçambique", lang:"pt", locale:"pt-MZ", cur:"MZN", tag:"Moçambique", geo:"Mozambique"},
+  {id:"CV", name:"Cabo Verde", lang:"pt", locale:"pt-CV", cur:"CVE", tag:"Cabo Verde", geo:"Cape Verde"},
+  {id:"GW", name:"Guiné-Bissau", lang:"pt", locale:"pt-GW", cur:"XOF", tag:"Guiné-Bissau", geo:"Guinea-Bissau"},
+  {id:"ST", name:"São Tomé e Príncipe", lang:"pt", locale:"pt-ST", cur:"STN", tag:"São Tomé", geo:"Sao Tome and Principe"},
+  {id:"TL", name:"Timor-Leste", lang:"pt", locale:"pt-TL", cur:"USD", tag:"Timor-Leste", geo:"Timor-Leste"},
+  {id:"LU", name:"Luxemburgo", lang:"fr", locale:"fr-LU", cur:"EUR", tag:"Luxembourg", geo:"Luxembourg"},
+  {id:"MC", name:"Mônaco", lang:"fr", locale:"fr-MC", cur:"EUR", tag:"Monaco", geo:"Monaco"},
+  {id:"BJ", name:"Benin", lang:"fr", locale:"fr-BJ", cur:"XOF", tag:"Bénin", geo:"Benin"},
+  {id:"BF", name:"Burkina Faso", lang:"fr", locale:"fr-BF", cur:"XOF", tag:"Burkina Faso", geo:"Burkina Faso"},
+  {id:"BI", name:"Burundi", lang:"fr", locale:"fr-BI", cur:"BIF", tag:"Burundi", geo:"Burundi"},
+  {id:"CM", name:"Camarões", lang:"fr", locale:"fr-CM", cur:"XAF", tag:"Cameroun", geo:"Cameroon"},
+  {id:"TD", name:"Chade", lang:"fr", locale:"fr-TD", cur:"XAF", tag:"Tchad", geo:"Chad"},
+  {id:"KM", name:"Comores", lang:"fr", locale:"fr-KM", cur:"KMF", tag:"Comores", geo:"Comoros"},
+  {id:"CI", name:"Costa do Marfim", lang:"fr", locale:"fr-CI", cur:"XOF", tag:"Côte d'Ivoire", geo:"Cote d'Ivoire"},
+  {id:"DJ", name:"Djibuti", lang:"fr", locale:"fr-DJ", cur:"DJF", tag:"Djibouti", geo:"Djibouti"},
+  {id:"GA", name:"Gabão", lang:"fr", locale:"fr-GA", cur:"XAF", tag:"Gabon", geo:"Gabon"},
+  {id:"GN", name:"Guiné", lang:"fr", locale:"fr-GN", cur:"GNF", tag:"Guinée", geo:"Guinea"},
+  {id:"MG", name:"Madagascar", lang:"fr", locale:"fr-MG", cur:"MGA", tag:"Madagascar", geo:"Madagascar"},
+  {id:"ML", name:"Mali", lang:"fr", locale:"fr-ML", cur:"XOF", tag:"Mali", geo:"Mali"},
+  {id:"NE", name:"Níger", lang:"fr", locale:"fr-NE", cur:"XOF", tag:"Niger", geo:"Niger"},
+  {id:"CF", name:"República Centro-Africana", lang:"fr", locale:"fr-CF", cur:"XAF", tag:"Centrafrique", geo:"Central African Republic"},
+  {id:"CD", name:"RD Congo", lang:"fr", locale:"fr-CD", cur:"CDF", tag:"RD Congo", geo:"Democratic Republic of the Congo"},
+  {id:"CG", name:"República do Congo", lang:"fr", locale:"fr-CG", cur:"XAF", tag:"Congo", geo:"Republic of the Congo"},
+  {id:"RW", name:"Ruanda", lang:"fr", locale:"fr-RW", cur:"RWF", tag:"Rwanda", geo:"Rwanda"},
+  {id:"SN", name:"Senegal", lang:"fr", locale:"fr-SN", cur:"XOF", tag:"Sénégal", geo:"Senegal"},
+  {id:"TG", name:"Togo", lang:"fr", locale:"fr-TG", cur:"XOF", tag:"Togo", geo:"Togo"},
+  {id:"LI", name:"Liechtenstein", lang:"de", locale:"de-LI", cur:"CHF", tag:"Liechtenstein", geo:"Liechtenstein"},
+  {id:"SM", name:"San Marino", lang:"it", locale:"it-SM", cur:"EUR", tag:"San Marino", geo:"San Marino"},
+  {id:"VA", name:"Vaticano", lang:"it", locale:"it-VA", cur:"EUR", tag:"Vaticano", geo:"Vatican City"},
+  {id:"SR", name:"Suriname", lang:"nl", locale:"nl-SR", cur:"SRD", tag:"Suriname", geo:"Suriname"},
+  {id:"CY", name:"Chipre", lang:"el", locale:"el-CY", cur:"EUR", tag:"Κύπρος", geo:"Cyprus"},
+  {id:"MD", name:"Moldávia", lang:"ro", locale:"ro-MD", cur:"MDL", tag:"Moldova", geo:"Moldova"},
+  // árabe: algarismos ocidentais nos preços (-u-nu-latn), como nos anúncios da região
+  {id:"AE", name:"Emirados Árabes Unidos", lang:"ar", locale:"ar-AE-u-nu-latn", cur:"AED", tag:"الإمارات", geo:"United Arab Emirates"},
+  {id:"SA", name:"Arábia Saudita", lang:"ar", locale:"ar-SA-u-nu-latn", cur:"SAR", tag:"السعودية", geo:"Saudi Arabia"},
+  {id:"QA", name:"Catar", lang:"ar", locale:"ar-QA-u-nu-latn", cur:"QAR", tag:"قطر", geo:"Qatar"},
+  {id:"BH", name:"Bahrein", lang:"ar", locale:"ar-BH-u-nu-latn", cur:"BHD", tag:"البحرين", geo:"Bahrain"},
+  {id:"KW", name:"Kuwait", lang:"ar", locale:"ar-KW-u-nu-latn", cur:"KWD", tag:"الكويت", geo:"Kuwait"},
+  {id:"OM", name:"Omã", lang:"ar", locale:"ar-OM-u-nu-latn", cur:"OMR", tag:"عُمان", geo:"Oman"},
+  {id:"JO", name:"Jordânia", lang:"ar", locale:"ar-JO-u-nu-latn", cur:"JOD", tag:"الأردن", geo:"Jordan"},
+  {id:"LB", name:"Líbano", lang:"ar", locale:"ar-LB-u-nu-latn", cur:"USD", tag:"لبنان", geo:"Lebanon"},
+  {id:"IQ", name:"Iraque", lang:"ar", locale:"ar-IQ-u-nu-latn", cur:"IQD", tag:"العراق", geo:"Iraq"},
+  {id:"PS", name:"Palestina", lang:"ar", locale:"ar-PS-u-nu-latn", cur:"ILS", tag:"فلسطين", geo:"Palestine"},
+  {id:"EG", name:"Egito", lang:"ar", locale:"ar-EG-u-nu-latn", cur:"EGP", tag:"مصر", geo:"Egypt"},
+  {id:"LY", name:"Líbia", lang:"ar", locale:"ar-LY-u-nu-latn", cur:"LYD", tag:"ليبيا", geo:"Libya"},
+  {id:"TN", name:"Tunísia", lang:"ar", locale:"ar-TN-u-nu-latn", cur:"TND", tag:"تونس", geo:"Tunisia"},
+  {id:"DZ", name:"Argélia", lang:"ar", locale:"ar-DZ-u-nu-latn", cur:"DZD", tag:"الجزائر", geo:"Algeria"},
+  {id:"MA", name:"Marrocos", lang:"ar", locale:"ar-MA-u-nu-latn", cur:"MAD", tag:"المغرب", geo:"Morocco"},
+  {id:"MR", name:"Mauritânia", lang:"ar", locale:"ar-MR-u-nu-latn", cur:"MRU", tag:"موريتانيا", geo:"Mauritania"},
+  {id:"SO", name:"Somália", lang:"ar", locale:"ar-SO-u-nu-latn", cur:"USD", tag:"الصومال", geo:"Somalia"},
+  {id:"ER", name:"Eritreia", lang:"ar", locale:"ar-ER-u-nu-latn", cur:"ERN", tag:"إريتريا", geo:"Eritrea"}
 ];
 // "WW" = mundo todo. Vários países ou mundo: os textos não citam país e a campanha mira todos eles
 const WORLD = "WW";
@@ -718,7 +833,9 @@ document.addEventListener("toggle", e => {
   if(d.open) setTimeout(() => { if(document.activeElement !== q) q.focus(); }, 0);
   else if(q.value){ q.value = ""; filterCountries(q); }
 }, true);
-const CURRENCIES = ["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS","PLN","RSD","BAM","HUF","CZK","RON","TRY","PHP"];
+// as de sempre primeiro, depois as dos países da biblioteca nativa
+const CURRENCIES = [...new Set(["USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS","PLN","RSD","BAM","HUF","CZK","RON","TRY","PHP"]
+  .concat(COUNTRIES.map(c => c.cur)))];
 // estratégias de lance da campanha nova: valor guardado (nome no Google Ads) → rótulo na tela
 const BIDS = [["Maximize clicks","Maximizar cliques"],["Maximize Conversions","Maximizar conversões"],["Target CPA","CPA desejado"],
   ["Maximize conversion value","Maximizar valor da conversão"],["Target ROAS","ROAS desejado"],["Manual CPC","CPC manual"]];
@@ -777,7 +894,7 @@ const sitelinkUrl = (url, k) => url.replace(/#.*$/, "") + "#" + (k + 1);
 const LANGS = {en:"English (en)", pt:"Português (pt)", es:"Español (es)", fr:"Français (fr)", de:"Deutsch (de)", it:"Italiano (it)", nl:"Nederlands (nl)", sv:"Svenska (sv)", da:"Dansk (da)", fi:"Suomi (fi)",
   no:"Norsk (no)", ja:"日本語 (ja)", zh_TW:"中文 繁體 (zh_TW)", iw:"עברית (iw)", pl:"Polski (pl)", sr:"Srpski (sr)", bs:"Bosanski (bs)",
   hu:"Magyar (hu)", sl:"Slovenščina (sl)", sk:"Slovenčina (sk)", el:"Ελληνικά (el)", hr:"Hrvatski (hr)", cs:"Čeština (cs)", lt:"Lietuvių (lt)",
-  ro:"Română (ro)", tr:"Türkçe (tr)", tl:"Filipino (tl)", bg:"Български (bg)"};   // códigos de idioma do Google Ads
+  ro:"Română (ro)", tr:"Türkçe (tr)", tl:"Filipino (tl)", bg:"Български (bg)", ar:"العربية (ar)"};   // códigos de idioma do Google Ads
 const NO_TARGET = ["bs"];
 const TYPES = [
   ["ecommerce","Ecommerce"],["capsules","Encapsulado"],["gummies","Gomas"],["drops","Gotas"],["powder","Pó"],
@@ -2108,8 +2225,151 @@ bg:{
   snipHeader:"Types",
   snip:["!Официален сайт","Онлайн поръчка","{d}% отстъпка","^Безплатна доставка","Спестявате {m}","Само {pr}","{g} дни гаранция","Ограничена оферта","Специална оферта {c}","{p} {t}","Сигурно плащане","Онлайн магазин","Избор на пакет","Директна поръчка"],
   promo:["{p} {t}","!{p} официален","{p}","{p} онлайн","{p} оферта"]
+},
+ar:{
+  types:{ecommerce:["",""],capsules:["كبسولات","كبسولات"],gummies:["حلوى مطاطية","حلوى مطاطية"],drops:["قطرات","قطرات"],powder:["مسحوق","مسحوق"],tablets:["أقراص","أقراص"],tea:["شاي","شاي"],cream:["كريم","كريم"],spray:["بخاخ","بخاخ"],oil:["زيت","زيت"],patches:["لصقات","لصقات"]},
+  units:{ecommerce:["وحدة","وحدات"],capsules:["عبوة","عبوات"],gummies:["عبوة","عبوات"],drops:["عبوة","عبوات"],powder:["علبة","علب"],tablets:["عبوة","عبوات"],tea:["علبة","علب"],cream:["علبة","علب"],spray:["عبوة","عبوات"],oil:["عبوة","عبوات"],patches:["علبة","علب"]},
+  hp:["!{p} [الموقع الرسمي]","وفّر حتى {d}% مع {p}","احصل على {p} بسعر {pr}","{p} بسعر {pr} فقط","!{p} الرسمي في {LC}","{p} [خصم حتى {d}%]","!متجر {p} الرسمي","{p} بضمان {g} يومًا","~جرّب {p} بدون مخاطرة","^{p} + شحن مجاني","{p} [عرض {pr}]","عرض خاطف على {p}","{p}: وفّر {m} اليوم","اطلب {p} أونلاين","{p} بسعر خاص","{p} [عرض محدود]","اكتشف {p} الآن","تخفيضات {t} {p}","تسوّق {p} أونلاين اليوم","متجر {p} أونلاين","عرض اليوم على {p}","اشترِ {p} بثقة","{p} – اطلب في دقائق","{t} {p} أونلاين","شاهد عرض {p}","!{p} – الموقع الرسمي","اليوم فقط: {p} بسعر {pr}","{p} – خصم {d}% اليوم","{p}: {pr} فقط لكل {u}","^{p} – شحن مجاني اليوم","عرض {p} ينتهي قريبًا"],
+  hk:["أسرع – عرض لفترة محدودة","احصل على خصمك الآن","ضمان استرداد {g} يومًا","وفّر حتى {d}% اليوم","^شحن مجاني إلى {LS}","اطلب الآن بأفضل سعر","احصل عليه قبل انتهاء العرض","اشترِ الآن بسعر {pr}","ينتهي قريبًا – لا تفوّته","وفّر {m} على طلبك","^الشحن المجاني مشمول","عرض خاطف – ينتهي قريبًا","انخفض السعر: الآن {pr}","عرض حصري أونلاين","عرض خاص في {LC}","دفع آمن أونلاين","خصمك في انتظارك","~{g} يومًا بدون مخاطرة","اطلب اليوم ووفّر أكثر","لا تفوّت هذا السعر","تسوّق العرض الحالي","اطلب ببضع نقرات","شاهد أفضل عرض اليوم","تسوّق أونلاين بثقة","^شحن مجاني اليوم فقط","وفّر {m} – اليوم فقط","خصم {d}% – عرض محدود","{pr} فقط لكل {u} اليوم","^خصم {d}% + شحن مجاني","الفرصة الأخيرة – خصم {d}%","أفضل سعر: {pr} لكل {u}","اليوم فقط: خصم {d}%","الخصم ينتهي اليوم","اطلب {us} بخصم"],
+  short:{suf:["{c}","{d}%","الآن","عرض","متجر","جديد","اليوم","أونلاين","السعر","خصم {d}%","{pr}","{g} يومًا"], pre:["اشترِ","اطلب","اكتشف","تسوّق"]},
+  desc:[
+    "{p} الآن مع ضمان استرداد الأموال لمدة {g} يومًا. أسرع، العرض لن يدوم طويلاً.",
+    "لا تنتظر! احصل على {p} بسعر {pr} فقط ووفّر حتى {d}% اليوم.",
+    "!احصل على {p} من الموقع الرسمي بسعر {pr} فقط. خصم حتى {d}% وضمان {g} يومًا.",
+    "^اطلب {p} مع شحن مجاني وخصم حتى {d}%. جرّبه بدون مخاطرة لمدة {g} يومًا.",
+    "{p} مدعوم بضمان {g} يومًا. اطلب الآن واحصل على عرض {pr}.",
+    "~جرّب {p} بدون مخاطرة. ضمان استرداد الأموال وخصم {d}% طوال فترة العرض.",
+    "وفّر {m} على {p} اليوم. دفع آمن وضمان استرداد لمدة {g} يومًا.",
+    "!اشترِ {p} من الموقع الرسمي بخصم {d}%. وفّر {m} على طلبك اليوم.",
+    "اكتشف {p} اليوم. أكمل طلبك أونلاين في دقائق واستفد من العرض الحالي.",
+    "اطلب {p} أونلاين في دقائق. خطوات شراء بسيطة وتفاصيل توصيل واضحة.",
+    "تعرّف على ما يقدمه {p} اليوم. اطّلع على السعر الحالي قبل تقديم طلبك.",
+    "اختر باقة {p} المناسبة لك. أكمل طلبك أونلاين مع دفع آمن.",
+    "تبحث عن {p}؟ قارن الباقات واختر ما يناسبك واطلب ببضع نقرات.",
+    "!^اشترِ {p} من الموقع الرسمي بخصم {d}% وشحن مجاني – العرض لليوم فقط.",
+    "^احصل على {p} اليوم بسعر {pr} لكل {ul} فقط. وفّر {m} مع شحن مجاني.",
+    "اطلب {p} بخصم {d}% – {pr} فقط لكل {ul}. العرض ينتهي قريبًا، لا تنتظر."
+  ],
+  sl:[
+    {t:["خصم حتى {d}%","خصم {d}% اليوم"], l1:["خصم حصري أونلاين"], l2:["أسرع قبل انتهاء العرض"]},
+    {t:["العرض ينتهي قريبًا"], l1:["سعر خاص لليوم"], l2:["عرض لفترة محدودة"]},
+    {t:["ضمان {g} يومًا"], l1:["استرداد كامل للمبلغ"], l2:["تسوّق بدون مخاطرة"]},
+    {t:["^شحن مجاني"], l1:["^شحن مجاني على طلبك"], l2:["توصيل حتى باب منزلك"]},
+    {t:["الآن {pr} فقط"], l1:["عرض خاطف – السعر انخفض"], l2:["خصم خاص أونلاين"]},
+    {t:["!الموقع الرسمي","متجر {p} أونلاين"], l1:["!اطلب مباشرة من الموقع الرسمي","اطلب أونلاين في دقائق"], l2:["طلب بسيط وآمن"]},
+    {t:["وفّر {m} اليوم"], l1:["توفير كبير على طلبك"], l2:["استفد من العرض المحدود"]},
+    {t:["دفع آمن"], l1:["شراء آمن أونلاين"], l2:["ادفع بأمان أونلاين"]},
+    {t:["~جرّب بدون مخاطرة"], l1:["ضمان استرداد الأموال مشمول"], l2:["اطلب بثقة"]},
+    {t:["اختر باقتك"], l1:["اختر الخيار الأنسب لك"], l2:["باقات أكبر، توفير أكثر"]},
+    {t:["اطلب أونلاين"], l1:["أكمل طلبك في دقائق"], l2:["دفع بسيط وواضح"]},
+    {t:["شاهد الباقات"], l1:["قارن الأحجام والأسعار"], l2:["اختر الخيار المناسب"]},
+    {t:["احصل على خصم {d}%"], l1:["احصل على خصم {p}","احصل على خصمك"], l2:["حتى نفاد الكمية"]},
+    {t:["أفضل سعر: {pr}"], l1:["أسرع – العرض ينتهي قريبًا"], l2:["الساعات الأخيرة للخصم"]},
+    {t:["^شحن مجاني اليوم"], l1:["اطلب {p} الآن","اطلب الآن"], l2:["^الشحن علينا"]},
+    {t:["وفّر {m} فورًا"], l1:["عرض خاص – لا تفوّته"], l2:["{us} بخصم متاحة الآن"]}
+  ],
+  call:["خصم كبير {d}%","ضمان {g} يومًا","اشترِ الآن بسعر {pr}","~شراء بدون مخاطرة","^شحن مجاني","!الموقع الرسمي","عرض خاطف اليوم","احصل على خصمك","وفّر {m} اليوم","دفع آمن","عرض لفترة محدودة","عرض حصري أونلاين","عرض خاص في {c}","اطلب أونلاين في دقائق","دفع بسيط أونلاين","باقات متعددة للاختيار","معلومات توصيل واضحة","خصم {d}% اليوم فقط","وفّر حتى {m}","^الشحن المجاني مشمول","أفضل سعر: {pr}","خصم لليوم فقط","الساعات الأخيرة للتوفير"],
+  snipHeader:"Types",
+  snip:["!الموقع الرسمي","طلب أونلاين","خصم {d}%","^شحن مجاني","توفير {m}","{pr} فقط","ضمان {g} يومًا","عرض محدود","عرض خاص في {c}","{t} {p}","دفع آمن","متجر أونلاين","خيارات الباقات","طلب مباشر"],
+  promo:["{t} {p}","!{p} الرسمي","{p}","{p} أونلاين","عرض {p}"]
 }
 };
+
+/* ---------- Biblioteca nativa (EUROADS Global Native Copy Library v2) ----------
+   Os modelos da biblioteca, por idioma, somados aos de cima: mais opções para a seleção
+   variar e completar as vagas. Só os modelos já escritos no idioma (NATIVE_LOCALIZED); os que
+   a biblioteca marca para traduzir na hora (hebraico, quíchua, guarani…) não entram, porque o
+   gerador não traduz. Seguem as regras de fato da biblioteca, com os prefixos de sempre:
+   "site oficial" leva "!", frete grátis leva "^", e preço, desconto e garantia só aparecem
+   preenchidos. Estoque limitado (SCARCITY, CALLOUT_5) fica de fora: o formulário não tem esse dado.
+   Modelos iguais aos que o idioma já tinha foram tirados; caixa e "{d} %" seguem cada idioma. */
+const NATIVE = {
+en:{hp:["{p} [{d}% Off]","Get {d}% Off {p}","{p} With {d}% Off","Order {p} Today"], hk:["Get {d}% Off Today","!Only on the Official Site"],
+  desc:["^{p} is now {pr} with {d}% off, free shipping and a {g}-day guarantee."],
+  sl:{t:["!Official {p} Site"], l1:["Order Directly for {pr}"], l2:["^Free Shipping Available"]}, call:["{d}% Off"]},
+pt:{hp:["{p} [{d}% de Desconto]","Compre {p} com {d}% de Desconto","Compre {p} Hoje"], hk:["Aproveite {d}% de Desconto","!Só no Site Oficial"],
+  desc:["^{p} está disponível por {pr} com {d}% de desconto, frete grátis e garantia de {g} dias."],
+  sl:{t:["!Site Oficial {p}"], l1:["Compre Diretamente por {pr}"], l2:["^Envio Grátis"]}, call:["{d}% de Desconto","^Envio Grátis"]},
+es:{hp:["{p} [{d}% de Descuento]","Compra {p} con {d}% de Descuento","Compra {p} Hoy"], hk:["Aprovecha {d}% de Descuento","!Solo en el Sitio Oficial"],
+  desc:["^{p} cuesta {pr} con {d}% de descuento, envío gratis y garantía de {g} días."],
+  sl:{t:["!Sitio Oficial {p}"], l1:["Compra Directa por {pr}"], l2:["^Envío Gratis"]}, call:["{d}% de Descuento","Garantía {g} Días"]},
+fr:{hp:["{p} [{d}% de réduction]","Profitez de -{d}% sur {p}","{p} avec {d}% de réduction","Commandez {p} aujourd'hui"], hk:["Profitez de {d}% de réduction","!Uniquement sur le site officiel"],
+  desc:["^{p} est à {pr} avec {d}% de réduction, livraison gratuite et garantie de {g} jours."],
+  sl:{t:["!Site officiel {p}"], l1:["Commandez pour {pr}"], l2:["^Livraison gratuite"]}, call:["{d}% de réduction","!Site officiel"]},
+de:{hp:["{p} [{d}% Rabatt]","{p} jetzt mit {d}% Rabatt","{p} mit {d}% Rabatt","{p} heute bestellen"], hk:["!Nur auf der offiziellen Seite"],
+  desc:["^{p} kostet jetzt {pr} mit {d}% Rabatt, kostenlosem Versand und {g} Tagen Garantie."],
+  sl:{t:["!Offizielle {p} Seite"], l1:["Direkt für {pr} bestellen"], l2:["^Kostenloser Versand"]}, call:["{d}% Rabatt","!Offizielle Website"]},
+it:{hp:["{p} [{d}% di sconto]","Acquista {p} con {d}% di sconto","{p} con {d}% di sconto","Ordina {p} oggi"], hk:["Approfitta del {d}% di sconto","!Solo sul sito ufficiale"],
+  desc:["^{p} costa {pr} con {d}% di sconto, spedizione gratuita e garanzia di {g} giorni."],
+  sl:{t:["!Sito ufficiale {p}"], l1:["Ordina direttamente a {pr}"], l2:["^Spedizione gratuita"]}, call:["{d}% di sconto"]},
+nl:{hp:["{p} [Met {d}% korting]","Bestel {p} met {d}% korting","Bestel {p} vandaag"], hk:["Profiteer van {d}% korting","!Alleen op de officiële site"],
+  desc:["^{p} kost nu {pr} met {d}% korting, gratis verzending en {g} dagen garantie."],
+  sl:{t:["!Officiële {p} site"], l1:["Bestel direct voor {pr}"], l2:["^Gratis verzending"]}, call:["{d}% korting"]},
+sv:{hp:["{p} [{d}% rabatt]","Köp {p} med {d}% rabatt","{p} med {d}% rabatt","Beställ {p} idag"], hk:["Få {d}% rabatt idag","!Endast på officiella sidan"],
+  desc:["^{p} kostar nu {pr} med {d}% rabatt, fri frakt och {g} dagars garanti."],
+  sl:{t:["!{p} officiella sida"], l1:["Beställ direkt för {pr}"], l2:["^Fri frakt"]}, call:["{d}% rabatt","^Fri frakt","!Officiell webbplats"]},
+da:{hp:["{p} [{d}% rabat]","Køb {p} med {d}% rabat","{p} med {d}% rabat","Bestil {p} i dag"], hk:["Få {d}% rabat i dag","!Kun på den officielle side"],
+  desc:["^{p} koster nu {pr} med {d}% rabat, gratis fragt og {g} dages garanti."],
+  sl:{t:["!{p} officiel side"], l1:["Bestil for {pr}"], l2:["^Gratis fragt"]}, call:["{d}% rabat","^Gratis fragt","!Officiel hjemmeside"]},
+fi:{hp:["{p} [{d}% alennus]","Osta {p} {d}% alennuksella","{p} {d}% alennuksella","Tilaa {p} tänään"], hk:["Saat nyt {d}% alennuksen","!Vain viralliselta sivulta"],
+  desc:["^{p} maksaa nyt {pr}, saat {d}% alennuksen, ilmaisen toimituksen ja {g} päivän takuun."],
+  sl:{t:["!{p} virallinen sivu"], l1:["Tilaa hintaan {pr}"], l2:["^Ilmainen toimitus"]}, call:["{d}% alennus","{g} päivän takuu"]},
+no:{hp:["{p} [{d}% rabatt]","Kjøp {p} med {d}% rabatt","{p} med {d}% rabatt","Bestill {p} i dag"], hk:["Få {d}% rabatt i dag","!Kun på den offisielle siden"],
+  desc:["^{p} koster nå {pr} med {d}% rabatt, gratis frakt og {g} dagers garanti."],
+  sl:{t:["!{p} offisiell side"], l1:["Bestill for {pr}"], l2:["^Gratis frakt"]}, call:["{d}% rabatt","^Gratis frakt","!Offisiell nettside"]},
+ja:{hp:["{p} [{d}%オフ]","{p}を{d}%オフで購入","{p}が{d}%オフ","{p}を本日注文"], hk:["今なら{d}%オフ","!公式サイト限定"],
+  desc:["^{p}は現在{pr}、{d}%オフ、送料無料、{g}日間保証付きです。"],
+  sl:{t:["!{p}公式サイト"], l1:["{pr}で直接注文"], l2:["^送料無料"]}, call:["{d}%オフ"]},
+pl:{hp:["{p} [{d}% zniżki]","Kup {p} z rabatem {d}%","Zamów {p} dzisiaj"], hk:["Skorzystaj z {d}% rabatu","!Tylko na oficjalnej stronie"],
+  desc:["^{p} kosztuje teraz {pr} z rabatem {d}%, darmową wysyłką i {g}-dniową gwarancją."],
+  sl:{t:["!Oficjalna strona {p}"], l1:["Zamów za {pr}"], l2:["^Darmowa wysyłka"]}, call:["{d}% rabatu","^Darmowa wysyłka"]},
+sr:{hp:["{p} [{d}% popusta]","Kupite {p} uz {d}% popusta","{p} uz {d}% popusta","Poručite {p} danas"], hk:["Iskoristite {d}% popusta","!Samo na zvaničnom sajtu"],
+  desc:["^{p} sada košta {pr} uz {d}% popusta, besplatnu dostavu i garanciju od {g} dana."],
+  sl:{t:["!Zvanični sajt {p}"], l1:["Poručite za {pr}"], l2:["^Besplatna dostava"]}, call:["{d}% popusta"]},
+bs:{hp:["{p} [{d}% popusta]","Kupite {p} uz {d}% popusta","{p} uz {d}% popusta","Naručite {p} danas"], hk:["Iskoristite {d}% popusta","!Samo na zvaničnoj stranici"],
+  desc:["^{p} sada košta {pr} uz {d}% popusta, besplatnu dostavu i garanciju od {g} dana."],
+  sl:{t:["!Zvanična stranica {p}"], l1:["Naručite za {pr}"], l2:["^Besplatna dostava"]}, call:["{d}% popusta"]},
+hu:{hp:["{p} [{d}% kedvezménnyel]","{p} most {d}% kedvezménnyel","{p} {d}% kedvezménnyel","Rendelje meg a {p} terméket ma"], hk:["Használja ki a {d}% kedvezményt","!Csak a hivatalos oldalon"],
+  desc:["^A {p} most {pr}, {d}% kedvezménnyel, ingyenes szállítással és {g} napos garanciával."],
+  sl:{t:["!{p} hivatalos oldala"], l1:["Rendelje meg {pr} áron"], l2:["^Ingyenes szállítás"]}, call:["{d}% kedvezmény","!Hivatalos oldal"]},
+sl:{hp:["{p} [{d} % popusta]","Kupite {p} z {d} % popustom","{p} z {d} % popustom","Naročite {p} danes"], hk:["Izkoristite {d} % popust","!Samo na uradni strani"],
+  desc:["^{p} zdaj stane {pr} z {d} % popustom, brezplačno dostavo in {g}-dnevno garancijo."],
+  sl:{t:["!Uradna stran {p}"], l1:["Naročite za {pr}"], l2:["^Brezplačna dostava"]}, call:["{d} % popusta"]},
+sk:{hp:["{p} [Zľava {d} %]","Kúpte {p} so zľavou {d} %","{p} so zľavou {d} %","Objednajte {p} dnes"], hk:["Využite zľavu {d} %","!Iba na oficiálnej stránke"],
+  desc:["^{p} teraz stojí {pr} so zľavou {d} %, dopravou zdarma a zárukou {g} dní."],
+  sl:{t:["!Oficiálna stránka {p}"], l1:["Objednajte za {pr}"], l2:["^Doprava zdarma"]}, call:["Zľava {d} %"]},
+el:{hp:["Αγοράστε {p} με {d}% έκπτωση","{p} με έκπτωση {d}%","Παραγγείλτε {p} σήμερα"], hk:["Κερδίστε έκπτωση {d}% τώρα","!Μόνο στην επίσημη ιστοσελίδα"],
+  desc:["^Το {p} κοστίζει τώρα {pr} με έκπτωση {d}%, δωρεάν αποστολή και εγγύηση {g} ημερών."],
+  sl:{t:["!Επίσημη σελίδα {p}"], l1:["Παραγγείλτε για {pr}"], l2:["^Δωρεάν αποστολή"]}, call:["Έκπτωση {d}%","!Επίσημη ιστοσελίδα"]},
+hr:{hp:["{p} [{d}% popusta]","Kupite {p} uz {d}% popusta","{p} uz {d}% popusta","Naručite {p} danas"], hk:["Iskoristite {d}% popusta","!Samo na službenoj stranici"],
+  desc:["^{p} sada košta {pr} uz {d}% popusta, besplatnu dostavu i jamstvo od {g} dana."],
+  sl:{t:["!Službena stranica {p}"], l1:["Naručite za {pr}"], l2:["^Besplatna dostava"]}, call:["{d}% popusta"]},
+cs:{hp:["{p} [Sleva {d} %]","Kupte {p} se slevou {d} %","{p} se slevou {d} %","Objednejte {p} dnes"], hk:["Získejte nyní slevu {d} %","!Pouze na oficiálním webu"],
+  desc:["^{p} nyní stojí {pr} se slevou {d} %, dopravou zdarma a zárukou {g} dní."],
+  sl:{t:["!Oficiální web {p}"], l1:["Objednejte za {pr}"], l2:["^Doprava zdarma"]}, call:["Sleva {d} %","!Oficiální web"]},
+lt:{hp:["{p} [{d} % nuolaida]","Pirkite {p} su {d} % nuolaida","{p} su {d} % nuolaida","Užsisakykite {p} šiandien"], hk:["Pasinaudokite {d} % nuolaida","!Tik oficialioje svetainėje"],
+  desc:["^{p} dabar kainuoja {pr} su {d} % nuolaida, nemokamu pristatymu ir {g} dienų garantija."],
+  sl:{t:["!Oficiali {p} svetainė"], l1:["Užsisakykite už {pr}"], l2:["^Nemokamas pristatymas"]}, call:["{d} % nuolaida","^Nemokamas pristatymas"]},
+ro:{hp:["{p} [Reducere de {d}%]","Comandă {p} cu {d}% reducere","{p} cu reducere de {d}%","Comandă {p} astăzi"], hk:["Profită acum de {d}% reducere","!Doar pe site-ul oficial"],
+  desc:["^{p} costă acum {pr} cu reducere de {d}%, livrare gratuită și garanție de {g} de zile."],
+  sl:{t:["!Site oficial {p}"], l1:["Comandă cu {pr}"], l2:["^Livrare gratuită"]}, call:["Reducere {d}%","Garanție {g} zile"]},
+tr:{hp:["{p} Ürününde %{d} İndirim","{p} %{d} İndirimle","{p} Ürününü Bugün Sipariş Edin"], hk:["Şimdi %{d} İndirimden Yararlanın","!Yalnızca Resmi Sitede"],
+  desc:["^{p} şimdi {pr}; %{d} indirim, ücretsiz kargo ve {g} gün garanti ile."],
+  sl:{t:["!Resmi {p} Sitesi"], l1:["{pr} Fiyatla Sipariş Verin"], l2:["^Ücretsiz Kargo"]}, call:["%{d} İndirim","!Resmi Site"]},
+tl:{hp:["{p} [{d}% Diskuwento]","Kunin ang {p} na may {d}% Diskuwento","{p} na may {d}% Diskuwento","Umorder ng {p} Ngayon"], hk:["Kunin Ngayon ang {d}% Diskuwento","!Sa Opisyal na Site Lamang"],
+  desc:["^Ang {p} ay {pr} ngayon na may {d}% diskuwento, libreng shipping at {g}-araw na garantiya."],
+  sl:{t:["!Opisyal na Site ng {p}"], l1:["Umorder Direkta sa {pr}"], l2:["^Libreng Shipping"]}, call:["{d}% Diskuwento"]},
+bg:{hp:["{p} [{d}% отстъпка]","Купете {p} с {d}% отстъпка","{p} с {d}% отстъпка","Поръчайте {p} днес"], hk:["Вземете {d}% отстъпка сега","!Само на официалния сайт"],
+  desc:["^{p} сега е {pr} с {d}% отстъпка, безплатна доставка и {g} дни гаранция."],
+  sl:{t:["!Официален сайт на {p}"], l1:["Поръчайте за {pr}"], l2:["^Безплатна доставка"]}, call:["{d}% отстъпка"]},
+ar:{hp:["{p} [خصم {d}%]","اشترِ {p} بخصم {d}%","{p} بخصم {d}%","اطلب {p} اليوم"], hk:["احصل على خصم {d}% الآن","!فقط على الموقع الرسمي"],
+  desc:["^{p} متوفر الآن بسعر {pr} مع خصم {d}% وشحن مجاني وضمان لمدة {g} يومًا."],
+  sl:{t:["!الموقع الرسمي لـ {p}"], l1:["اطلب مباشرة بسعر {pr}"], l2:["^شحن مجاني اليوم"]}, call:["خصم {d}%"]}
+};
+for(const [k, n] of Object.entries(NATIVE)){
+  const d = L[k];
+  d.hp.push(...n.hp); d.hk.push(...n.hk); d.desc.push(...n.desc); d.call.push(...n.call); d.sl.push(n.sl);
+}
 
 /* Palavras que não contam como repetição (artigos, preposições) */
 const STOP = new Set(("a an the and or for with to on of in at by your you our it is are be up " +
@@ -2137,7 +2397,8 @@ const STOP = new Set(("a an the and or for with to on of in at by your you our i
   "și sau de la cu în pe din pentru al ale a un o cel cea te ta tău să nu " +
   "ve ile için bir bu da de mi mu çok en daha şu o siz sizin her ya veya ama gibi hemen " +
   "ang ng sa na at mga ay si ni ko mo ka ito iyan para may lang din rin po kung nang " +
-  "и или с за на в от по до във със към да не се ви ваш вашата вашия ").split(" ").filter(Boolean));
+  "и или с за на в от по до във със към да не се ви ваш вашата вашия " +
+  "في من على مع إلى عن أو لكل لـ ما هذا هذه كل ").split(" ").filter(Boolean));
 
 /* ---------- Motor ---------- */
 const $ = id => document.getElementById(id);
@@ -2176,7 +2437,8 @@ function parseNum(s){
 function money(n, locale, cur){
   const whole = Math.round(n*100) % 100 === 0;
   try{
-    return new Intl.NumberFormat(locale,{style:"currency",currency:cur,minimumFractionDigits:whole?0:2,maximumFractionDigits:whole?0:2}).format(n).replace(/[  ]/g," ").replace(/[\u200e\u200f\u061c]/g,"");   // hebraico: sem as marcas invisíveis de direção
+    return new Intl.NumberFormat(locale,{style:"currency",currency:cur,minimumFractionDigits:whole?0:2,maximumFractionDigits:whole?0:2}).format(n).replace(/[  ]/g," ").replace(/[\u200e\u200f\u061c]/g,"")   // hebraico e árabe: sem as marcas invisíveis de direção
+      .replace(/(\p{Script=Arabic})\.$/u, "$1");   // "د.إ." sem o ponto final, que viraria ".." no fim da frase
   }catch(e){ return cur+" "+n; }
 }
 function fill(tpl, v, extra){
@@ -2243,7 +2505,7 @@ function shuffle(arr, seed){
      https://support.google.com/adspolicy/answer/6084196
    - inserção de local: 1 por título, até 2 por descrição, e ao menos 3 títulos sem ela
      https://support.google.com/google-ads/answer/9773001 */
-const CAPS_OK = new Set(["US","UK","NZ","SA","CA","AU","IE","BR","PT","ES","MX","CO","FR","DE","AT","CH","IT","NL","BE","SE","DK","FI","USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS","SSL","ASAP","IVA","PLN","RSD","BAM","HUF","CZK","RON","TRY","PHP","BIH","DPH","ÁFA","PDV","KDV","TVA","ΦΠΑ"]);
+const CAPS_OK = new Set(["US","UK","NZ","SA","CA","AU","IE","BR","PT","ES","MX","CO","FR","DE","AT","CH","IT","NL","BE","SE","DK","FI","USD","GBP","EUR","CAD","AUD","NZD","ZAR","BRL","MXN","COP","CHF","SEK","DKK","NOK","JPY","HKD","ILS","SSL","ASAP","IVA","PLN","RSD","BAM","HUF","CZK","RON","TRY","PHP","BIH","DPH","ÁFA","PDV","KDV","TVA","ΦΠΑ","CFA",...CURRENCIES]);
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}]/u;
 
 function policyIssues(s, kind, productTokens){
@@ -2407,8 +2669,20 @@ function generate(f, seed){
     sitelinks.push([title,l1,l2]);
   }
 
-  const callouts = assetPick(selectDiverse(shuffle(fits(dict.call, LIMITS.call, v, null, "asset"), sd(8)), 12, v), 8);
-  const snippets = assetPick(shuffle(fits(dict.snip, LIMITS.snip, v, null, "asset"), sd(9)), 8);
+  // Sempre 8 callouts: todos os modelos que cabem entram na fila, os mais variados primeiro, e o que
+  // repete o anúncio cede a vez ao próximo. Se ainda faltar, completam os textos dos snippets e títulos de sitelink
+  // Sempre 8 callouts e 8 snippets: todos os modelos que cabem entram na fila, os mais variados primeiro,
+  // e o que repete o anúncio cede a vez ao próximo. Se ainda faltar, completam os modelos da outra seção
+  // e os textos de sitelink que não foram usados (o mesmo texto nunca entra em duas seções)
+  const callCands = shuffle(fits(dict.call, LIMITS.call, v, null, "asset"), sd(8));
+  const inSl = new Set(sitelinks.flat().map(norm));
+  const reserve = shuffle(fits(dict.sl.flatMap(x => x.t.concat(x.l1, x.l2)), LIMITS.call, v, null, "asset"), sd(11))
+    .filter(s => !inSl.has(norm(s)));
+  const snipCands = shuffle(fits(dict.snip, LIMITS.snip, v, null, "asset"), sd(9));
+  const callouts = assetPick(selectDiverse(callCands, callCands.length, v), 8);
+  if(callouts.length < 8) callouts.push(...assetPick(snipCands.concat(reserve), 8 - callouts.length));
+  const snippets = assetPick(snipCands, 8);
+  if(snippets.length < 8) snippets.push(...assetPick(callCands.concat(reserve), 8 - snippets.length));
 
   const items = rotate(shuffle(fits(dict.promo, LIMITS.promo, v, null, "asset"), sd(10)), seed);
   const promos = [];
