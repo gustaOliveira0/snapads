@@ -207,6 +207,10 @@ input[type=text],input[type=number],input[type=password],input[type=search],sele
 .ctag-clear{border:0;background:none;padding:4px 6px;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer}
 .ctag-clear:hover,.ctag-clear:focus-visible{color:var(--ink)}
 .acc-row .btn{flex:none;width:38px;padding:0;font-size:18px;line-height:1}
+.acc-row input{min-width:0}
+.acc-row input[data-acc],#s-account{flex:0 0 8em}
+.acc-row input[data-url],#s-url{flex:1 1 auto}
+#s-accounts .acc-row{margin-top:6px}
 .promo-list,.promo-add{grid-column:1/-1}
 .promo-list{display:flex;flex-direction:column;gap:10px;min-width:0}
 .promo-block{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px}
@@ -345,13 +349,13 @@ section.sec{background:var(--surface);border:1px solid var(--line);border-radius
 
       <fieldset id="sheet-fields">
         <legend>Planilha Google Ads</legend>
-        <div class="field full"><label for="s-account">ID da conta Google Ads</label>
-          <div class="acc-row"><input type="text" id="s-account" inputmode="numeric" placeholder="123-456-7890"><button class="btn" type="button" id="s-acc-add" title="Adicionar outra conta" aria-label="Adicionar outra conta">+</button></div>
-          <div id="s-accounts" style="display:contents"></div>
+        <div class="field full"><label for="s-account">ID da conta Google Ads e URL final</label>
+          <div class="acc-row"><input type="text" id="s-account" inputmode="numeric" placeholder="123-456-7890"><input type="text" id="s-url" inputmode="url" placeholder="https://" aria-label="URL final"><button class="btn" type="button" id="s-acc-add" title="Adicionar outra conta e link" aria-label="Adicionar outra conta e link">+</button></div>
+          <div id="s-accounts"></div>
         </div>
+        <p class="hint" id="s-acc-hint" hidden>Cada conta recebe a campanha com o próprio link e uma variação diferente dos títulos, descrições, sitelinks, callouts e snippets. A primeira conta leva os textos que estão na tela.</p>
         <div class="field full"><label for="s-campaign">Campanha</label><input type="text" id="s-campaign"></div>
         <div class="field full"><label for="s-adgroup">Grupo de anúncios</label><input type="text" id="s-adgroup"></div>
-        <div class="field full"><label for="s-url">URL final</label><input type="text" id="s-url" inputmode="url" placeholder="https://"></div>
         <div class="field"><label for="s-path1">Caminho 1</label><input type="text" id="s-path1" maxlength="15"></div>
         <div class="field"><label for="s-path2">Caminho 2</label><input type="text" id="s-path2" maxlength="15"></div>
         <label class="check field full" for="s-create"><input type="checkbox" id="s-create">Criar a campanha e o grupo</label>
@@ -3187,7 +3191,8 @@ function touch(p){ p.updatedAt = new Date().toISOString(); markDirty(p.id); save
 function readSheetFields(){
   const o = {create:$("s-create").checked, promo:$("s-promo").checked};
   for(const k of SHEET_FIELDS) o[k] = $("s-"+k).value.trim();
-  o.accounts = [...document.querySelectorAll("#s-accounts input")].map(i => i.value.trim());
+  o.accounts = [...document.querySelectorAll("#s-accounts input[data-acc]")].map(i => i.value.trim());
+  o.urls = [...document.querySelectorAll("#s-accounts input[data-url]")].map(i => i.value.trim());
   o.promos = readPromosRaw("s-");
   return o;
 }
@@ -3195,27 +3200,31 @@ function writeSheetFields(o){
   for(const k of SHEET_FIELDS) if(o[k]) $("s-"+k).value = o[k];
   setTags("s-lang", o.lang || "all");
   $("s-accounts").innerHTML = "";
-  (o.accounts || []).forEach(a => addAccountField(a));
+  (o.accounts || []).forEach((a, k) => addAccountField(a, (o.urls || [])[k]));
+  accHint();
   $("s-create").checked = !!o.create;
   $("s-promo").checked = !!o.promo;
   // formato antigo: uma promoção só, nos campos "promo-<campo>"
   renderPromos("s-", o.promos || (o["promo-type"] ? [Object.fromEntries(PROMO_KEYS.map(k => [k, o["promo-" + k] || ""]))] : []));
   toggleCreate();
 }
-// contas extras: o mesmo anúncio vai para cada uma delas
-function addAccountField(value){
-  const n = document.querySelectorAll("#s-accounts .acc-row").length + 2;
+// contas extras: cada uma com o próprio link, e a campanha sai numa variação diferente dos textos
+function addAccountField(value, url){
+  const n = document.querySelectorAll("#s-accounts .acc-row").length + 2, id = uid();
   const row = document.createElement("div");
   row.className = "acc-row";
-  row.innerHTML = `<input type="text" id="s-account-${uid()}" inputmode="numeric" placeholder="123-456-7890" aria-label="ID da conta ${n}"><button class="btn" type="button" data-acc-del title="Remover esta conta" aria-label="Remover esta conta">−</button>`;
-  row.querySelector("input").value = value || "";
+  row.innerHTML = `<input type="text" id="s-account-${id}" data-acc inputmode="numeric" placeholder="123-456-7890" aria-label="ID da conta ${n}"><input type="text" id="s-url-${id}" data-url inputmode="url" placeholder="https://" aria-label="URL final da conta ${n}"><button class="btn" type="button" data-acc-del title="Remover esta conta" aria-label="Remover esta conta">−</button>`;
+  row.querySelector("[data-acc]").value = value || "";
+  row.querySelector("[data-url]").value = url || "";
   $("s-accounts").append(row);
   return row.querySelector("input");
 }
-$("s-acc-add").addEventListener("click", () => { addAccountField().focus(); book.fields = readSheetFields(); saveSheet(); });
+const accHint = () => { $("s-acc-hint").hidden = !$("s-accounts").children.length; };
+$("s-acc-add").addEventListener("click", () => { addAccountField().focus(); accHint(); book.fields = readSheetFields(); saveSheet(); });
 $("s-accounts").addEventListener("click", e => {
   if(!e.target.closest("[data-acc-del]")) return;
   e.target.closest(".acc-row").remove();
+  accHint();
   book.fields = readSheetFields(); saveSheet();
 });
 // ao ligar a promoção, parte do desconto e da moeda que já estão no gerador
@@ -3231,16 +3240,16 @@ function toggleCreate(){
   document.querySelectorAll("[data-create]").forEach(el => el.hidden = !on || (el.dataset.bid && el.dataset.bid !== bid));
 }
 
-function sheetHeadlines(){
-  if(!model) return [];
-  const A = model.hp.map((_,i) => "o-h-"+i), B = model.hk.map((_,i) => "o-k-"+i);
+function sheetHeadlines(m = model, get = val){
+  if(!m) return [];
+  const A = m.hp.map((_,i) => "o-h-"+i), B = m.hk.map((_,i) => "o-k-"+i);
   const nA = Math.min(A.length, Math.max(7, 15 - B.length));
   const ids = A.slice(0, nA).concat(B.slice(0, 15 - nA));
-  const loc = id => isEst(val(id));
-  const spare = A.slice(nA).concat(B.slice(15 - nA)).filter(id => !loc(id) && val(id).trim());
+  const loc = id => isEst(get(id));
+  const spare = A.slice(nA).concat(B.slice(15 - nA)).filter(id => !loc(id) && get(id).trim());
   for(let i = ids.length - 1; i >= 0 && spare.length && ids.filter(id => !loc(id)).length < 3; i--)
     if(loc(ids[i])) ids[i] = spare.shift();
-  return ids.filter(id => val(id).trim());
+  return ids.filter(id => get(id).trim());
 }
 function markSheet(){
   const on = new Set(sheetHeadlines());
@@ -3275,9 +3284,18 @@ function sheetAdd(){
   const stop = (msg, id) => { toast(msg); if(id) $(id).focus(); };
   if(!/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(s.url)) return stop("Preencha a URL final, começando com https://", "s-url");
   if(s.account && !accountId(s.account)) return stop("O ID da conta tem 10 dígitos, como 123-456-7890.", "s-account");
-  const extra = [...document.querySelectorAll("#s-accounts input")].find(i => i.value.trim() && !accountId(i.value));
-  if(extra){ toast("O ID da conta tem 10 dígitos, como 123-456-7890."); return extra.focus(); }
-  const accounts = [...new Set([s.account].concat(s.accounts).filter(Boolean).map(accountId))];
+  // cada conta extra vem com o próprio link
+  const targets = [{account:accountId(s.account), url:s.url}];
+  for(const row of document.querySelectorAll("#s-accounts .acc-row")){
+    const a = row.querySelector("[data-acc]"), u = row.querySelector("[data-url]");
+    const acc = a.value.trim(), url = u.value.trim();
+    if(!acc && !url) continue;
+    if(!accountId(acc)){ toast("O ID da conta tem 10 dígitos, como 123-456-7890."); return a.focus(); }
+    if(!/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(url)){ toast(`Preencha a URL final da conta ${accountId(acc)}, começando com https://`); return u.focus(); }
+    if(targets.some(t => t.account === accountId(acc))){ toast(`A conta ${accountId(acc)} está repetida.`); return a.focus(); }
+    targets.push({account:accountId(acc), url});
+  }
+  if(targets.length > 1 && !targets[0].account) return stop("Preencha o ID da primeira conta também.", "s-account");
   if(s.create && !(parseNum(s.budget) > 0)) return stop("Preencha o orçamento diário da campanha.", "s-budget");
   if(s.create && s.bid === "Manual CPC" && !(parseNum(s.cpc) > 0)) return stop("Com CPC manual, informe o CPC máximo do grupo.", "s-cpc");
   if(s.create && s.bid === "Target CPA" && !(parseNum(s.cpa) > 0)) return stop("Informe o CPA desejado, o custo por conversão na moeda da conta: 25.00", "s-cpa");
@@ -3292,14 +3310,13 @@ function sheetAdd(){
   const longKw = keywords.find(k => k.text.length > 80);
   if(longKw) return stop(`Palavra-chave com mais de 80 caracteres: "${longKw.text}"`, "s-keywords");
 
-  const headlines = sheetHeadlines().map(val);
-  const descs = m.descs.map((_,i) => val("o-d-"+i)).filter(Boolean);
-  if(headlines.length < 3 || descs.length < 2) return stop("O anúncio precisa de pelo menos 3 títulos e 2 descrições.");
-  const long = headlines.map(t => [t, LIMITS.h]).concat(descs.map(t => [t, LIMITS.d])).find(([t,l]) => effLen(t) > l);
+  const texts = adTexts(m, val);
+  if(texts.headlines.length < 3 || texts.descs.length < 2) return stop("O anúncio precisa de pelo menos 3 títulos e 2 descrições.");
+  const long = texts.headlines.map(t => [t, LIMITS.h]).concat(texts.descs.map(t => [t, LIMITS.d])).find(([t,l]) => effLen(t) > l);
   if(long) return stop(`Passou do limite: "${long[0]}"`);
 
   const item = {
-    account: accounts[0] || "",
+    account: targets[0].account,
     product: m.v.p, country: m.country.id,
     campaign: s.campaign || $("s-campaign").placeholder,
     adgroup: s.adgroup || $("s-adgroup").placeholder,
@@ -3307,13 +3324,43 @@ function sheetAdd(){
     path1: s.path1.replace(/\s+/g,"-"), path2: s.path2.replace(/\s+/g,"-"),
     create: s.create ? bidFields({budget:parseNum(s.budget), bid:s.bid, lang:s.lang || "all", country:m.country.id, exclude:excludeIds($("f-exclude").value, m.country.id).join(","),
       status: s.status === "ENABLED" ? "ENABLED" : "PAUSED"}, s) : null,
-    headlines, descs, keywords, promos,
-    sitelinks: m.sitelinks.map((_,i) => [0,1,2].map(j => val(`o-s-${i}-${j}`))).filter(g => g[0]),
-    callouts: m.callouts.map((_,i) => val("o-c-"+i)).filter(Boolean),
-    snippets: m.snippets.map((_,i) => val("o-n-"+i)).filter(Boolean),
+    ...texts, keywords, promos,
     lang: $("f-lang").value
   };
-  openPick(item, {accounts});
+  openPick(item, {items:targets.length > 1 ? accountVariants(item, targets) : [item]});
+}
+// textos que vão para a planilha, lidos da tela (val) ou de um modelo gerado (modelGet)
+function adTexts(m, get){
+  return {
+    headlines: sheetHeadlines(m, get).map(get),
+    descs: m.descs.map((_,i) => get("o-d-"+i)).filter(Boolean),
+    sitelinks: m.sitelinks.map((_,i) => [0,1,2].map(j => get(`o-s-${i}-${j}`))).filter(g => g[0]),
+    callouts: m.callouts.map((_,i) => get("o-c-"+i)).filter(Boolean),
+    snippets: m.snippets.map((_,i) => get("o-n-"+i)).filter(Boolean)
+  };
+}
+function modelGet(m){
+  const sec = {h:m.hp, k:m.hk, d:m.descs, c:m.callouts, n:m.snippets};
+  return id => { const [, k, i, j] = id.split("-"); return (k === "s" ? (m.sitelinks[i] || [])[j] : (sec[k] || [])[i]) || ""; };
+}
+// várias contas: a primeira leva os textos da tela; cada outra, uma variação nova (outra semente),
+// com títulos diferentes de todas as anteriores, e o próprio link
+function accountVariants(item, targets){
+  const f = toForm(readRaw()), used = new Set([item.headlines.join("|")]);
+  let next = seed;
+  const out = [{...item, account:targets[0].account, url:targets[0].url}];
+  for(const t of targets.slice(1)){
+    let texts = null;
+    for(let tries = 0; tries < 30; tries++){
+      const r = generate(f, ++next), x = adTexts(r, modelGet(r));
+      texts = x;
+      if(!used.has(x.headlines.join("|"))) break;
+    }
+    used.add(texts.headlines.join("|"));
+    out.push({...item, ...texts, account:t.account, url:t.url});
+  }
+  generate(f, seed);   // devolve o LOC_TAG/LOC_LEN do modelo da tela
+  return out;
 }
 const sameAd = (a, b) => (a.account || "") === (b.account || "") && a.campaign === b.campaign && a.adgroup === b.adgroup && a.headlines.join() === b.headlines.join() && a.descs.join() === b.descs.join();
 
@@ -3324,13 +3371,13 @@ const suggestName = () => { let n = book.sheets.length + 1; while(book.sheets.so
 const nameTaken = (name, except) => book.sheets.some(x => x !== except && x.name.toLowerCase() === name.toLowerCase());
 function openPick(item, opts = {}){
   const mode = opts.mode || "add", from = opts.from || null;
-  // várias contas: sai uma cópia do anúncio para cada uma
-  const items = (opts.accounts || []).length > 1 ? opts.accounts.map(a => ({...item, account:a})) : [item];
+  // várias contas: um anúncio para cada uma, com o próprio link e textos
+  const items = opts.items || [item];
   picking = {item, items, mode, from, index:opts.index};
   const c = mode === "add" ? cur() : null;
   $("pick-title").textContent = {add:"Adicionar à planilha", move:"Mover para outra planilha", copy:"Copiar para uma planilha"}[mode];
   $("pick-ok").textContent = {add:"Adicionar", move:"Mover", copy:"Copiar"}[mode];
-  $("pick-sum").textContent = `${item.campaign} › ${item.adgroup}${items.length > 1 ? ` · ${items.length} contas: ${items.map(i => i.account).join(", ")}` : item.account ? " · conta " + item.account : ""}`;
+  $("pick-sum").textContent = `${item.campaign} › ${item.adgroup}${items.length > 1 ? ` · ${items.length} contas, cada uma com o próprio link e uma variação dos textos: ${items.map(i => i.account).join(", ")}` : item.account ? " · conta " + item.account : ""}`;
   const options = book.sheets.filter(p => !(mode === "move" && p === from));
   $("pick-list").innerHTML = options.map((p, k) => `<label class="pick-opt">
       <input type="radio" name="pick" value="${p.id}" ${(c ? p.id === c.id : k === 0) ? "checked" : ""}>
@@ -3372,7 +3419,7 @@ function confirmPick(){
   if(mode === "add") book.active = p.id;
   picking = null; $("pick").close();
   renderSheet();
-  toast({add:items.length > 1 ? `${items.length} anúncios (um por conta) adicionados à planilha "${p.name}"` : `Adicionado à planilha "${p.name}"`, move:`Movido para "${p.name}"`, copy:`Copiado para "${p.name}"`}[mode]);
+  toast({add:items.length > 1 ? `${items.length} anúncios (um por conta, cada um com uma variação) adicionados à planilha "${p.name}"` : `Adicionado à planilha "${p.name}"`, move:`Movido para "${p.name}"`, copy:`Copiado para "${p.name}"`}[mode]);
 }
 $("pick").addEventListener("submit", e => { e.preventDefault(); confirmPick(); });
 $("pick").addEventListener("click", e => { if(e.target.closest("[data-pick-close]") || e.target === $("pick")) $("pick").close(); });
@@ -4218,7 +4265,7 @@ const TIPS = {
   "f-sitelinks":"Quantos sitelinks gerar (links extras embaixo do anúncio). Cada um leva à URL final com um número no fim: <code>#1</code>, <code>#2</code>… até o último.",
   "f-official":"Marque só se você é o dono da marca ou revendedor autorizado. Afiliado que se passa por site oficial pode ter a conta suspensa.",
   "f-loc":"Troca o nome do país por <code>{LOCATION(Country)}</code>, que o Google preenche com o país de quem vê o anúncio.",
-  "s-account":"ID da conta do Google Ads onde o anúncio vai ser criado, no formato <code>123-456-7890</code>. Fica no topo do Google Ads, ao lado do nome da conta, e precisa estar dentro da sua MCC. Use o <b>+</b> para mais contas: o mesmo anúncio entra na planilha uma vez para cada conta.",
+  "s-account":"ID da conta do Google Ads onde o anúncio vai ser criado, no formato <code>123-456-7890</code>. Fica no topo do Google Ads, ao lado do nome da conta, e precisa estar dentro da sua MCC. Ao lado, a <b>URL final</b> dessa conta. Use o <b>+</b> para mais contas: cada uma tem o próprio link, e a campanha entra na planilha uma vez por conta, cada vez com uma variação dos títulos, descrições, sitelinks, callouts e snippets.",
   "s-campaign":"Nome da campanha. Vazio, vira <code>Produto - PAÍS</code>. Se ela já existe na conta, escreva igualzinho, com as mesmas maiúsculas.",
   "s-adgroup":"Nome do grupo de anúncios dentro da campanha. Vazio, vira o nome do produto.",
   "s-url":"Página para onde o anúncio leva, começando com <code>https://</code>. Os sitelinks usam a mesma página.",
@@ -4270,7 +4317,8 @@ function tipFor(el){
   const pk = id.match(/^[se]-promo-\d+-(\w+)$/);
   if(pk) return TIPS["s-promo-" + pk[1]];
   const pre = [
-    [/^s-account-/, "Outra conta que também recebe este anúncio, no formato <code>123-456-7890</code>. O <b>−</b> remove."],
+    [/^s-account-/, "Outra conta que também recebe a campanha, no formato <code>123-456-7890</code>, com uma variação própria dos textos. O <b>−</b> remove."],
+    [/^s-url-/, "URL final da campanha nesta conta, começando com <code>https://</code>. Cada conta tem o seu link; os sitelinks dela usam o mesmo link com <code>#1</code>, <code>#2</code>…"],
     [/^f-country-sel$/, TIPS["f-country"]],
     [/^e-country-sel$/, TIPS["e-country"]],
     [/^f-exclude-sel$/, TIPS["f-exclude"]],

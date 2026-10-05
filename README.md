@@ -47,6 +47,8 @@ A aba **Planilhas** (`#planilhas`, ao lado de **Gerador** no topo) é o painel: 
 
 Com a chave salva, as planilhas ficam no servidor (`/var/lib/snapads/planilhas.json`, rotas `/api/sheets`) e sincronizam entre navegadores: cada mudança grava a planilha inteira, e vale a versão alterada por último. Excluídas ficam registradas para sumirem dos outros navegadores também. Sem a chave, ficam só no `localStorage` (`snapads-sheets-v2`). A fila única antiga (`snapads-sheet-v1`) vira "Minha planilha" na primeira visita.
 
+**Várias contas de uma vez**: no formulário, o ID da conta e a URL final ficam na mesma linha, e o **+** acrescenta outra linha de conta e link (o **−** tira). Com mais de uma conta, **Adicionar à planilha** põe um anúncio por conta, cada um com o próprio link e uma variação diferente dos textos: a primeira conta leva os textos da tela (com o que foi editado) e as outras são geradas com sementes seguintes, sem repetir o conjunto de títulos de outra conta; descrições, sitelinks, callouts e snippets também mudam. O resto (campanha, grupo, lances, promoções, palavras-chave) é igual em todas.
+
 Uma planilha sobe para o Google Ads de dois jeitos:
 
 - **Envio direto** (padrão): **Enviar N para o Google Ads** manda os anúncios ainda não enviados da planilha aberta para o script da MCC, que cria tudo nas contas. A planilha continua guardada, com cada anúncio marcado pela data de envio. Veja a seção seguinte.
