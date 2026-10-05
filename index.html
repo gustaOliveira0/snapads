@@ -3197,7 +3197,9 @@ function readSheetFields(){
   return o;
 }
 function writeSheetFields(o){
-  for(const k of SHEET_FIELDS) if(o[k]) $("s-"+k).value = o[k];
+  // palavras-chave não voltam: cada campanha começa com o campo vazio
+  for(const k of SHEET_FIELDS) if(o[k] && k !== "keywords") $("s-"+k).value = o[k];
+  $("s-keywords").value = "";
   setTags("s-lang", o.lang || "all");
   $("s-accounts").innerHTML = "";
   (o.accounts || []).forEach((a, k) => addAccountField(a, (o.urls || [])[k]));
